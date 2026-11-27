@@ -633,4 +633,4 @@ sampler:
     # ---------------------------------------------------------------------
     # ---------------------------------------------------------------------
     Rminus1_single_split: 4
-output: ./projects/des_y3/chains/EXAMPLE_EMUL2_MCMC2
+output: ./projects/desy1xplanck/chains/EXAMPLE_EMUL2_MCMC2

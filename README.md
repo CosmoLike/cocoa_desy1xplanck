@@ -268,11 +268,12 @@ BLAS limits before importing numerical libraries.
 | Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](EXAMPLE_EMUL2_NAUTILUS2.py) |
 | PolyChord | [EXAMPLE_EMUL2_POLY1.yaml](EXAMPLE_EMUL2_POLY1.yaml) | |
 
-Configuration **1** uses `desy1xplanck.cosmic_shear`, NLA, and `Y3xPlanckPR4.dataset`.
-Configuration **2** uses `desy1xplanck.combo_6x2pt`, NLA, and `Y3xPlanckPR4.dataset`.
-The PolyChord example runs `desy1xplanck.cosmic_shear` with TATT (`IA_model: 1`)
-and the baryon PC amplitudes (`use_baryon_pca: True`), and requires PolyChord's
-optional Cocoa installation component.
+Both configurations use `Y3xPlanckPR4.dataset`. Configuration **1** uses
+`desy1xplanck.cosmic_shear`. Its fixed evaluation and the drivers that read
+that input use NLA. Its Cobaya MCMC and PolyChord examples use TATT
+(`IA_model: 1`) and sample the baryon principal-component amplitudes
+(`use_baryon_pca: True`). PolyChord requires its optional Cocoa installation
+component. Configuration **2** uses `desy1xplanck.combo_6x2pt` with NLA.
 
 The minimization, profile and Nautilus scripts read the corresponding
 `EXAMPLE_EMUL2_EVALUATE1.yaml` or `2.yaml`; `--input` selects another evaluate

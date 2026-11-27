@@ -823,9 +823,10 @@ Gaussian approximation. The sampled pair $`w_0,w_0+w_a`$ has the same ellipse
 area. Gaussian prior curvature enters the Fisher matrix, and prior bounds
 limit the stencil positions.
 
-**Mechanism.** The test computes every derivative at the default
-settings. To estimate numerical noise it takes fourth differences of the
-five predictions used for each derivative. By default, the step is 2.5%
+**Mechanism.** The test disables non-Limber early exit throughout the
+baseline and both refinements. It computes the full derivative matrix at
+the default accuracy. Fourth differences of the five predictions used
+for each derivative estimate numerical noise. By default, the step is 2.5%
 of a nonzero fiducial magnitude or one tenth of the proposal width at
 zero. The shear benchmark supplies absolute photo-z steps of 0.0036,
 0.0030, 0.0022 and 0.0034 for source bins 1–4. All steps fit inside the priors.
@@ -884,24 +885,21 @@ Only these controls change between the three calculations; the per-probe
 `integration_accuracy_xy` multipliers and the non-Limber boost keep their
 example values.
 
-The entries are estimated FoM changes between successive settings.
+The cosmic-shear check gives these estimated changes between settings.
+The `gg` and `gs` early-exit branches apply to galaxy clustering and
+galaxy–galaxy lensing, so the cosmic-shear estimates still apply.
 
 | Likelihood | Default → higher | Higher → highest |
 | --- | ---: | ---: |
 | Cosmic shear | −0.034% | −1.2×10⁻³% |
-| Y3 × Planck optical 3×2pt | −0.36% | −9.5×10⁻³% |
-| Y3 × Planck 6×2pt | −0.27% | −3.7×10⁻³% |
 
 The check requires an estimated FoM change below 1% from the higher to
-the highest setting. The first column shows the response to the first
-refinement. The default settings meet the 1% check for every likelihood
-shown, and both successive estimated changes are below 1%.
+the highest setting. The 3×2pt and 6×2pt screens await recalculation with
+early exit disabled.
 
-**Selected columns in both higher settings**
+**Selected columns in the cosmic-shear check**
 
 - Cosmic shear — `H0`, `DES_DZ_S4`, `omegam`, `DES_DZ_S1`, `DES_DZ_S3`, `w`, `w0pwa`.
-- Y3 × Planck optical 3×2pt — `omegab`, `omegam`, `DES_DZ2_L3`, `DES_DZ2_L4`, `DES_DZ_S3`, `H0`, `w`, `w0pwa`.
-- Y3 × Planck 6×2pt — `omegab`, `omegam`, `DES_DZ2_L3`, `DES_DZ_S3`, `DES_DZ2_L4`, `H0`, `w`, `w0pwa`.
 
 Choose `--probe shear` (default), `--probe 3x2pt` or `--probe 6x2pt`.
 
