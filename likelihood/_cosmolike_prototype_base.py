@@ -731,6 +731,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["wa"] = None
       # mnu gives Omega_nu h^2 on this path (get_neutrino_inputs)
       _requirements_["mnu"] = None
+      if self.external_baryon_suppression:
+        _requirements_["baryon_suppression"] = {
+            "z": self.z_interp_2D,
+            "k": np.power(10.0, self.log10k_interp_2D),
+        }
       return _requirements_
     else:
       _requirements_ = {
@@ -921,45 +926,29 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       G_growth = np.sqrt(PKL.P(z_growth,growth_k)/PKL.P(0,growth_k))*(1+z_growth)
       z_norm = self.z_interp_2D[-1]
       G_growth /= np.sqrt(PKL.P(z_norm,growth_k)/PKL.P(0,growth_k))*(1+z_norm)
-      # external_baryon_suppression: multiply P_nl by the bfmt block's
-      # S(k, z). The block returns {z: S at the k nodes} and sets S = 1
-      # outside the calibrated (k, z) range of its model. With the
-      # Fortran-order flattening, lnPNL[i::n_z] (every n_z-th entry from
-      # entry i) is the k row of z node i, so ln S is added row by row.
-      # A redshift missing from the result is skipped with a warning, and
-      # an error while reading the result is logged and the suppression
-      # skipped: the evaluation then continues without feedback.
+      # With external_baryon_suppression, a theory block computes the
+      # suppression S(k, z) (with its own calibration masking) at each
+      # requested z. Add ln S to the nonlinear spectrum only after
+      # checking that every requested row can be evaluated.
       if self.external_baryon_suppression:
+        suppression = self.provider.get_result("baryon_suppression")
         try:
-          supp_dict = self.provider.get_result("baryon_suppression")
-          self.log.info(
-            "Applying baryon suppression: %d redshifts from theory block",
-            len(supp_dict),
+          factors = np.array([suppression[z] for z in self.z_interp_2D], dtype=float)
+        except (KeyError, TypeError, ValueError) as error:
+          self.log.warning(
+              "Cannot read baryon suppression on the requested grid: %s", error,
           )
-
-          for i, z_val in enumerate(self.z_interp_2D):
-            if z_val in supp_dict:
-              sup_array = supp_dict[z_val]
-              lnbt_baryon = np.log(sup_array)
-              lnPNL[i :: self.len_z_interp_2D] += lnbt_baryon
-              self.log.debug(
-                  "Applied baryon suppression at z=%.3f: "
-                  "min_sup=%.6f, max_sup=%.6f",
-                  z_val,
-                  sup_array.min(),
-                  sup_array.max(),
-              )
-            else:
-              self.log.warning(
-                  "baryon_suppression dict does not contain z=%.3f; skipping",
-                  z_val,
-              )
-        except Exception as e:
-            self.log.error(
-                "Failed to retrieve baryon suppression from theory block: %s; "
-                "skipping baryon suppression",
-                str(e),
-            )
+          raise ValueError("Missing or inconsistent baryon suppression rows") from error
+        expected_shape = (self.len_z_interp_2D, self.len_log10k_interp_2D)
+        valid_factors = np.isfinite(factors) & (factors > 0)
+        if factors.shape != expected_shape or not np.all(valid_factors):
+          self.log.warning(
+              "Baryon suppression must be finite and positive at all %s grid nodes; got %s",
+              expected_shape, factors.shape,
+          )
+          raise ValueError("Invalid baryon suppression on the requested grid")
+        # Apply each (z, k) factor at the corresponding Fortran-order node.
+        lnPNL += np.log(factors).ravel(order="F")
 
       # the massive neutrinos: Omega_nu h^2 and, for the cold dark matter
       # + baryon halo field, the linear P_cb (get_neutrino_inputs)
