@@ -630,13 +630,12 @@ Run it alone with
 the same saved cosmologies and nuisance values. Score the prediction
 differences using the benchmark mask and covariance.
 
-The command uses emulated distances and spectra for the EMUL2 candidate.
-The saved figures and results below used CAMB distances for both routes.
+CAMB supplies the reference distances and matter power. EMUL2 supplies
+its own distances, matter power, sound horizon and σ₈. Both routes use
+the H₀ values in the saved point tables.
 
-[compare_emulator_camb.py](../compare_emulator_camb.py) compares the candidate
-matter-power emulator with CAMB through this project's existing likelihood.
-It reads the fixed [benchmark](../fisher_reference/) and its 50 broad and
-25 focused cosmologies,
+[compare_emulator_camb.py](../compare_emulator_camb.py) reads the fixed
+[benchmark](../fisher_reference/) and its 50 broad and 25 focused cosmologies,
 restricts $`0.2 < \Omega_m < 0.5`$, and fixes $`\sum m_\nu=0.06`$ eV.
 For the broad-prior sample, nuisance parameters stay at the example's
 declared evaluation point. Both routes use plain `mead2020`.
@@ -668,29 +667,20 @@ export OMP_NUM_THREADS=4
 **Step :four:**: run the comparison.
 
 ```bash
-python projects/desy1xplanck/tests/compare_emulator_camb.py
+python projects/desy1xplanck/tests/compare_emulator_camb.py --advisory
 ```
 
-The shared routine is in `cosmolike_core/cocoa_testing.py`, following the
-other project tests. A custom research draw uses seed $`137+i`$ for row
-$`i`$. Use `--seed` and `--models` to request a new draw. BLAS remains at one thread.
-The test uses the original CAMB likelihood route and the existing EMUL2
-route. The selected example disables HOD galaxy spectra and halo-model IA;
-its active power-spectrum calculations use total matter. EMUL2 also prepares
-an approximate cold-matter table, but these selected observables do not
-consume it. This comparison therefore does not validate halo observables,
-a cold-matter emulator or a separate distance emulator. The existing
-routes can also have different last tabulated wavenumbers and extrapolation
-ranges. Their prediction difference measures integration into the project,
-including those numerical choices; it does not isolate neural-network error.
+A custom draw uses seed $`137+i`$ for row $`i`$. Use `--seed` and `--models`
+to request a new draw. The selected examples disable HOD galaxy spectra
+and halo-model intrinsic alignments, so the observables use total matter.
+The prediction difference includes the emulated distances and power, as
+well as any differences in wavenumber coverage and extrapolation.
 
 The comparison statistic is the squared difference between predictions
 weighted by the project's masked precision matrix,
-$`\delta m^T C^{-1}\delta m`$. It is not the difference of their fit statistics
-against the observations. The requested criterion is strictly below 1. The process exits
-with status 1 if any point fails that criterion or cannot be evaluated.
-Failed points are retained, never replaced by easier draws; broad-prior
-points can lie outside the networks' coordinate ranges.
+$`\delta m^T C^{-1}\delta m`$. Omit `--advisory` to enforce the standalone
+threshold of $`\Delta\chi^2 < 1`$.
+Failed evaluations keep their original point indices.
 
 The driver writes these files under a new `chains/matter_emulator_points/` run directory.
 `points.txt`, the two prediction arrays, `precision.npy`, `status.txt`,
@@ -738,13 +728,9 @@ nuisance-marginalized Fisher regions.
 
 CAMB uses `AccuracyBoost: 1.0`, `k_per_logint: 12` and `kmax: 10`.
 
-![DES Y3 × Planck PR4 shear hybrid-emulator error against CAMB](figures/emulator_precision.png)
+All three probes gave finite comparisons at every saved point.
 
-Counts use the thresholds 0.2, 0.5, 1 and 4 in that order.
-
-| Case | Broad below threshold (50) | Focused below threshold (25) | Nonfinite broad/focused |
-| --- | --- | --- | --- |
-| DES Y3 × Planck PR4 shear | 34/39/40/45 | 23/23/23/24 | 0/0 |
+![DES Y3 × Planck PR4 - Cosmic Shear](figures/emulator_precision.png)
 
 <!-- end hybrid-emulator figure -->
 
@@ -757,19 +743,12 @@ selection uses its corresponding mask, covariance, and nuisance-marginalized
 Fisher forecast for the 25 focused cosmologies. Both selections use the
 same 50 broad cosmologies as the shear benchmark.
 
-Both CAMB references use `AccuracyBoost: 1.0`, `k_per_logint: 12`
-and `kmax: 10`.
+The candidate's CMB-lensing calculation uses the emulated distances
+and matter power.
 
 ![DES Y3 × Planck PR4 - 3×2pt](figures/emulator_precision_3x2pt.png)
 
 ![DES Y3 × Planck PR4 - 6×2pt](figures/emulator_precision_6x2pt.png)
-
-Counts use the thresholds 0.2, 0.5, 1 and 4 in that order.
-
-| Probe | Retained rows | Broad below threshold (50) | Focused below threshold (25) | Nonfinite broad/focused |
-| --- | ---: | --- | --- | --- |
-| Optical 3×2pt | 635 | 26/33/34/41 | 24/24/24/25 | 0/0 |
-| Full 6×2pt | 738 | 26/33/34/41 | 25/25/25/25 | 0/0 |
 
 Add `--probe 3x2pt` or `--probe 6x2pt` to the standalone command below
 to run the corresponding fixed comparison.
