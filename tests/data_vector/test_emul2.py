@@ -2,12 +2,16 @@
 
 Run from activated Cocoa with python -m pytest and this file's path.
 The test compares fifty prior cosmologies and twenty-five focused Fisher
-points with CAMB for cosmic shear, optical 3x2pt and full 6x2pt. Each
-probe uses its own fixed benchmark, matching Fisher reference, neutrino
-mass and nonlinear prescription. Each invocation retains vectors,
-diagnostics and figures under chains/hybrid_emulator_tests/.
-Missing emulator installations
-skip this test; installed numerical-pipeline failures fail it. Accuracy
+points with CAMB for cosmic shear, optical 3x2pt and full 6x2pt (3x2pt
+plus the CMB-lensing cross-correlations). Each probe uses its own fixed
+benchmark, matching Fisher reference, neutrino mass and nonlinear
+prescription. At each point it scores the emulated prediction against
+a fresh CAMB prediction with
+delta_chi2 = (m_EMUL2 - m_CAMB)^T C^-1 (m_EMUL2 - m_CAMB), where m is
+the masked data vector and C the benchmark covariance. Each invocation
+retains vectors, diagnostics and figures under
+chains/hybrid_emulator_tests/. Missing emulator installations skip this
+test; installed numerical-pipeline failures fail it. Accuracy
 exceedances in the broad prior sample remain advisory.
 """
 
@@ -19,11 +23,19 @@ import unittest
 class TestHybridEmulator(unittest.TestCase):
     """E5: current hybrid matter emulator, with an optional saved Fisher overlay.
 
-    This uses saved benchmark priors, not frozen E1--E4 reference vectors.
-    It runs when the candidate code and networks are installed. Broad-prior
-    accuracy exceedances and individual nonfinite candidate predictions are
-    advisory. Missing CAMB predictions or a comparison with no valid vectors
-    fail the test. Saved Fisher contours do not affect the numerical verdict.
+    E5 reads no frozen reference chi2. Its inputs are the saved
+    benchmark of each probe in tests/fisher_reference/ (the YAML, the
+    point tables and the Fisher contours), and its reference is a fresh
+    CAMB prediction at every point.
+
+    It runs only when the candidate code and networks are installed;
+    otherwise it is skipped. Large prediction distances and individual
+    nonfinite candidate predictions are reported, not failed (the
+    comparison runs with --advisory). A missing CAMB prediction or a
+    comparison with no valid vector fails the test: look first at the
+    status.txt and summary.txt of the run folder the failure names. The
+    saved Fisher contours only draw the figure and never change the
+    verdict.
     """
 
     def test_e5_hybrid_emulator_accuracy(self):
@@ -39,6 +51,15 @@ class TestHybridEmulator(unittest.TestCase):
         self._compare_probe("6x2pt")
 
     def _compare_probe(self, probe):
+        """Run the fixed 50 broad and 25 focused points for one probe.
+
+        Arguments:
+          probe = "shear", "3x2pt" or "6x2pt": the benchmark folder of
+                  tests/fisher_reference/ and the --probe of the CLI.
+
+        The point tables are counted before the run: a missing row would
+        change the fraction of passing points even when CAMB succeeds.
+        """
         from datetime import datetime, timezone
         from pathlib import Path
         import subprocess

@@ -10,9 +10,27 @@ OpenMP accelerates each rank's model evaluations. Keep BLAS at one thread.
 
 The shared Cocoa test uses the numbered example's cosmological priors,
 restricted to 0.2 < Omega_m < 0.5 and Omega_b*(H0/100)^2 < 0.035, with
-mnu fixed at 0.06 eV. Nuisance parameters stay at the example point.
-Both calculations use plain mead2020. The EMUL2 candidate uses emulated
-distances and spectra.
+mnu fixed at 0.06 eV. Nuisance parameters stay at the benchmark's
+example point. Both calculations use plain mead2020 (the HMCode2020
+nonlinear model) as the nonlinear matter power. The EMUL2 candidate
+uses emulated distances and spectra. --probe selects cosmic shear,
+optical 3x2pt or the full 6x2pt (3x2pt plus the three CMB-lensing
+cross-correlations), each with its own benchmark folder.
+
+At each cosmology both routes predict the masked data vector m. The
+score is the prediction distance
+
+    delta_chi2 = (m_EMUL2 - m_CAMB)^T C^-1 (m_EMUL2 - m_CAMB),
+
+with C the benchmark covariance (only the rows kept by the mask
+count): the error of the emulated prediction in units of the
+measurement noise. It is not the difference between two
+fits to the measured data. A point passes when delta_chi2 < --limit
+(default 1). Failed and nonfinite points are kept and counted, never
+redrawn. With the default arguments the points are the saved tables in
+the probe's folder of tests/fisher_reference/: prior_50.txt (50 broad
+points drawn from the prior) and focused_25.txt (25 points drawn near
+the fiducial from the saved Fisher forecast).
 
 Use EMULATOR_CODE_DIR and EMULATOR_DATA_DIR to select candidate checkouts.
 COCOA_TEST_INTERFACE_DIR optionally selects an independently built native
@@ -22,6 +40,14 @@ The normal command compares fixed broad and focused cosmologies and uses a
 saved Fisher reference for the contour when available. The vector test is
 independent of the Fisher diagnostic. Run check_fom_convergence.py
 separately to assess CAMB Fisher numerical settings.
+
+The process exits with status 1 when any comparison failed, else 0.
+With --advisory, large delta_chi2 values are only reported, and the run
+fails only on an incomplete calculation (a missing CAMB prediction, no
+valid vector, or an incomplete Fisher calculation). Look
+first at status.txt and summary.txt in the run folder below chains/.
+The procedure itself is cocoa_testing.run_matter_emulator_prior_check
+(cosmolike_core); this file only selects the project's benchmark.
 """
 
 import argparse
@@ -52,6 +78,12 @@ from cocoa_testing import (
     plot_matter_emulator_fisher,
 )
 
+# The 3x2pt and 6x2pt benchmark YAMLs bound the clustering amplitude
+# of every lens bin i with (A_s/2.1)(b_i/b_i,fid)^2 <= 8 (10^9 A_s =
+# As_1e9, b_i = DES_B1_i). The shared Fisher refuses an external prior
+# it is not told about, so each cut is declared as (amplitude, bias,
+# reference 10^9 A_s, fiducial b_i, limit) and kept as a hard boundary
+# of the bounded Fisher contours.
 AMPLITUDE_BIAS_CUTS = {
     "amplitude_cut_DES_B1_1": ("As_1e9", "DES_B1_1", 2.1, 1.5, 8.),
     "amplitude_cut_DES_B1_2": ("As_1e9", "DES_B1_2", 2.1, 1.8, 8.),
@@ -61,6 +93,18 @@ AMPLITUDE_BIAS_CUTS = {
 
 
 def main(*, fisher=False):
+    """Parse the command line and run the shared comparison for this project.
+
+    Arguments:
+      fisher = False for the emulator comparison (this file's command);
+        True for the CAMB-only FoM convergence check that
+        check_fom_convergence.py runs. The two modes share the benchmark
+        and the MPI split. The Fisher mode adds --validate-fisher-steps
+        and --save-fisher-contours; the comparison adds --no-fisher,
+        --fisher-reference and --plot-only.
+
+    Exits the process with status 1 when any comparison failed, else 0.
+    """
     description = "Test CAMB Fisher FoM convergence with one fixed stencil spacing." if fisher else __doc__
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--probe", choices=("shear", "3x2pt", "6x2pt"), default="shear",
@@ -133,6 +177,8 @@ def main(*, fisher=False):
     output_dir = args.output.resolve() if args.output is not None else None
     local_points = args.local_points.resolve() if args.local_points is not None else None
     # Use the saved cosmologies for the standard benchmark run.
+    # The standard run (benchmark YAML, 50 models, seed 137, no
+    # --points table) reads the saved point tables instead of drawing.
     fixed_points = (standard_configuration and args.models == 50
                     and args.seed == 137 and points_file is None)
     fisher_reference = args.fisher_reference
@@ -158,19 +204,23 @@ def main(*, fisher=False):
         configuration=args.configuration,
         get_precision=ci.get_inv_cov_masked,
         n_models=args.models,
-        # The default half-steps of 0.000275–0.00045 in source redshift
-        # moved the marginalized FoM by 9.8% on this histogram grid.
-        # Use larger redshift offsets only for these four derivatives.
-        # The shared driver checks both h/2 and the finer numerical grid.
+        # Cosmic shear only (EXAMPLE_EVALUATE1). DES_DZ_S<i> shifts the
+        # source n(z) of bin i in redshift. The default half-steps,
+        # 0.000275-0.00045 in redshift, moved the marginalized FoM by
+        # 9.8% on this histogram n(z) grid. These four derivatives
+        # therefore use the larger absolute steps below; the shared
+        # driver still checks both h/2 and the finer numerical grid.
         fisher_steps={
             "DES_DZ_S1": 0.0036,
             "DES_DZ_S2": 0.0030,
             "DES_DZ_S3": 0.0022,
             "DES_DZ_S4": 0.0034,
         } if first_example else None,
-        # The default and doubled grids differ by 2.03% at h/2 even
-        # with these wider redshift steps. Use the default Fisher for
-        # the cheap noise weights and check the two finer grids directly.
+        # Even with these wider redshift steps, the default and the
+        # doubled numerical grids still differ by 2.03% at h/2. The cheap
+        # noise weights therefore come from the default Fisher, and the
+        # highest setting is fixed explicitly here as the pair
+        # (CosmoLike settings, CAMB settings).
         fisher_confirmation_settings=(
             {"accuracyboost": 3.0, "integration_accuracy": 2},
             {"AccuracyBoost": 3.0, "k_per_logint": 75},

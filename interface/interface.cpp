@@ -107,6 +107,16 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       py::arg("field") = 0
     );
 
+  // accuracy_boost multiplies the sizes of CosmoLike's lookup tables.
+  // integration_accuracy is a quadrature level, not a node count: level
+  // 0 is the default, only its magnitude is read (the emulated-vector
+  // route passes -1), and the core accepts [-126, 126]. Each
+  // integration_accuracy_xy multiplies the radial nodes of one spectrum
+  // only: ss cosmic shear, gs galaxy-galaxy lensing, gg galaxy
+  // clustering, gk and ks galaxies and shear crossed with CMB lensing,
+  // kk CMB lensing, cg, cc and cs the cluster spectra, n cluster counts.
+  // Every multiplier defaults to 1, and a probe this project does not
+  // compute ignores its multiplier.
   m.def("init_accuracy_boost",
       &cosmolike_interface::init_accuracy_boost,
       "Init accuracy and sampling Boost (may slow down Cosmolike a lot)",

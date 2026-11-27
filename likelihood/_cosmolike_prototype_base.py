@@ -480,7 +480,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           source_multihisto_file=self.source_file,
           source_ntomo=int(self.source_ntomo))
       ci.init_data_real(self.cov_file, self.mask_file, self.data_vector_file)  
-      # seems enough to compute PM
+      # Only the point-mass (PM) term is computed on this route, and these
+      # low settings are taken as enough for it: table boost 0.35 and
+      # integration level -1 (integrals use its absolute value). The
+      # per-probe multipliers follow the same yaml keys as the branch below.
       ci.init_accuracy_boost(
           accuracy_boost=0.35,
           integration_accuracy=-1,
@@ -498,6 +501,13 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       # (arcminute angles need l of order 10^4 to 10^5); is_linear=False
       # makes cosmolike use the nonlinear P(k) of set_cosmology.
       ci.init_ntable_lmax(lmax=int(self.lmax))
+      # The yaml accuracy keys: accuracyboost scales the lookup-table
+      # sizes, integration_accuracy selects the base node count of every
+      # integral, and integration_accuracy_ss, _gs, _gg, _gk, _ks and _kk
+      # multiply the radial nodes of one spectrum only: cosmic shear,
+      # galaxy-galaxy lensing, galaxy clustering, galaxy x CMB lensing,
+      # shear x CMB lensing and the CMB-lensing auto-spectrum. getattr
+      # returns 1.0 (no change) when a likelihood yaml has no such key.
       ci.init_accuracy_boost(
           accuracy_boost=self.accuracyboost,
           integration_accuracy=int(self.integration_accuracy),

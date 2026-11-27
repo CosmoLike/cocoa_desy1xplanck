@@ -190,8 +190,8 @@ predictions with and without feedback runs from 24.40 (SP(k) power law) down to
 
 # Running Hybrid Cosmolike-ML emulators <a name="desy1xplanck_examples_emul2"></a>
 
-The examples that vary dark energy enforce $w_0+w_a < -0.4$, following
-Victoria Lloyd's recommended upper limit for the linear matter-power
+The examples that vary dark energy enforce $w_0+w_a < -0.4$, the
+recommended upper limit of the training range of the linear matter-power
 emulator. Fixed $\Lambda$CDM uses $w_0+w_a=-1$.
 
 > [!NOTE]
@@ -461,7 +461,7 @@ boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 > **Running on more than one node.**
 >
 > 1. **Network interface.** TCP must use an interface routable between compute
->    nodes. The tested UofA exclusion list is
+>    nodes. The exclusion list tested on the University of Arizona (UofA) cluster is
 >    `--mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0`; adapt it to the cluster.
 >    On the tested UofA nodes this leaves `enp1s0f1np1` available.
 >    Before launching, run `unset OMPI_MCA_btl_tcp_if_include` so an

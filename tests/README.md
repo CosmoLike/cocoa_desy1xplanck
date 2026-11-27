@@ -99,7 +99,12 @@ python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --check
 python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
 
+Two slower numerical checks have their own sections in the data-vector guide:
+
 - [Hybrid-emulator accuracy test](data_vector/README.md#hybrid-emulator-accuracy-test)
-  covers the fixed comparison and its plots.
+  compares the emulated predictions with CAMB at 50 broad and 25 focused
+  saved cosmologies, with its plots.
 - [FoM convergence](data_vector/README.md#fom-convergence)
-  covers numerical sensitivity of the Fisher forecast.
+  checks that the estimated CAMB Fisher figure of merit of $w_0$ and
+  $w_a$ changes by less than 1% between the higher and the highest
+  numerical accuracy settings.

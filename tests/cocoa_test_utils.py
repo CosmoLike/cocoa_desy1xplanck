@@ -157,7 +157,12 @@ ACCURACY_KNOBS = [
     ("camb k_per_logint -> 50", {}, {"k_per_logint": 50}),
 ]
 
-# The random-model test uses this current NLA analysis and its joint prior.
+# The N-random-models check (test_accuracy.py, test_ax99_nmodels)
+# compares the default and the pushed accuracy settings at fixed points
+# drawn from the prior. NMODELS_CURRENT_PRIOR = True draws them from the
+# NLA version of the current example YAML (the "provenance" entry below)
+# and all its sampled priors, not from the frozen configuration.
+# NMODELS_EXAMPLES lists (EXAMPLES key, figure label) pairs.
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck - 6×2pt"),)
 
@@ -166,7 +171,10 @@ NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck - 6×2pt"),)
 # (example2) and 2x2pt (example2_2x2pt: example2's configuration with
 # the likelihood renamed). "frozen_module" is the configuration's file
 # in frozen/; "provenance" names the current example YAML used by the
-# random-model test. frozen/ retains a snapshot. "likelihood" is the
+# random-model test. frozen/ retains a snapshot. "nmodels_fisher" is
+# the contours.json of the matching hybrid-emulator benchmark
+# (tests/fisher_reference/); its saved Omega_m-10^9 A_s Fisher contours
+# are drawn on the N-random-models figure. "likelihood" is the
 # cobaya component name, needed to reach that block inside the loaded
 # info dictionary; "source_likelihood" is the name in the provenance
 # yaml when it differs; "tatt_dataset" is the data set of the TATT
