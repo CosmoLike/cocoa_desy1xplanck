@@ -204,23 +204,15 @@ def main(*, fisher=False):
         configuration=args.configuration,
         get_precision=ci.get_inv_cov_masked,
         n_models=args.models,
-        # Cosmic shear only (EXAMPLE_EVALUATE1). DES_DZ_S<i> shifts the
-        # source n(z) of bin i in redshift. The default half-steps,
-        # 0.000275-0.00045 in redshift, moved the marginalized FoM by
-        # 9.8% on this histogram n(z) grid. These four derivatives
-        # therefore use the larger absolute steps below; the shared
-        # driver still checks both h/2 and the finer numerical grid.
+        # These four absolute steps shift the source n(z) of each shear
+        # bin in redshift. All accuracy stages use the same steps.
         fisher_steps={
             "DES_DZ_S1": 0.0036,
             "DES_DZ_S2": 0.0030,
             "DES_DZ_S3": 0.0022,
             "DES_DZ_S4": 0.0034,
-        } if first_example else None,
-        # Even with these wider redshift steps, the default and the
-        # doubled numerical grids still differ by 2.03% at h/2. The cheap
-        # noise weights therefore come from the default Fisher, and the
-        # highest setting is fixed explicitly here as the pair
-        # (CosmoLike settings, CAMB settings).
+        } if fisher and first_example else None,
+        # Keep the shear benchmark's highest CosmoLike and CAMB settings.
         fisher_confirmation_settings=(
             {"accuracyboost": 3.0, "integration_accuracy": 2},
             {"AccuracyBoost": 3.0, "k_per_logint": 75},
