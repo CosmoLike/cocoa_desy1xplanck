@@ -419,6 +419,28 @@ python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --check
       mpirun -n 12 --oversubscribe \
         python ./projects/desy1xplanck/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
 
+> [!Warning]
+> A Nautilus proposal is a candidate parameter point. Nautilus can reject
+> proposals before evaluating the likelihood. These rejections can dominate
+> runtime when sampling many parameters and leave the evaluation count flat.
+>
+> For roughly 50 or more sampled parameters (`N_dim`), the original paper
+> cautions that “we do not expect the current version of nautilus to work well”.
+> The paper tested version 0.7 and describes a practical limit that depends
+> on the likelihood. [Original Nautilus paper, §5.3](https://arxiv.org/html/2306.16923v1#S5.SS3)
+>
+> - `--split-threshold 20` is an example below the default of `100`.
+>   Nautilus tries more subdivisions of its proposal region, which can reduce
+>   wasted draws. Tighter regions can miss parts of the posterior. Check
+>   convergence and compare posterior estimates across independent runs.
+> - `--parallel-sampler` lets MPI workers train proposal networks and draw
+>   proposals between batches of likelihood evaluations.
+>
+> `--resume` inherits these options unless explicitly overridden, and
+> restores saved bounds. The split threshold applies to newly built bounds.
+> Both options control proposal generation. Nautilus checks that the
+> likelihood and priors match the saved input on resume.
+
 
 The annealed Emcee search follows the DES × Planck template. Its objective
 is **−2 log posterior**, including nuisance and cosmological priors; the
