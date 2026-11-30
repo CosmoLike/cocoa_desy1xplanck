@@ -21,12 +21,12 @@ stop):
 
     python ./projects/desy1xplanck/EXAMPLE_EMUL2_PROFILE1.py --check
 
-then profile the first sampled parameter (zero-based index 0) with two
+then profile ns with two
 MPI processes (one coordinates, the other evaluates the model):
 
     mpirun -n 2 --bind-to none python \\
         ./projects/desy1xplanck/EXAMPLE_EMUL2_PROFILE1.py \\
-        --profile 0 --nstw 200 --numpts 11 --factor 1 \\
+        --profile ns --nstw 200 --numpts 11 --factor 1 \\
         --minfile ./projects/desy1xplanck/chains/hybrid_min1.json \\
         --outroot hybrid_profile1
 """
