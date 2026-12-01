@@ -9,10 +9,16 @@ theory:
   camb:
     path: ./external_modules/code/CAMB
     extra_args:
+      # halofit_version: the recipe of CAMB's nonlinear Halofit class (mead2020 = HMCode-2020)
       halofit_version: mead2020
+      # AccuracyBoost: CAMB's global accuracy boost
       AccuracyBoost: 1.0
+      # lens_potential_accuracy: raises CAMB's max_eta_k for lensed C_l; it also moves
+      # the matter power at the 7e-4 level
       lens_potential_accuracy: 1.0
+      # k_per_logint: transfer-function k samples per log interval (0 = CAMB's optimized spacing)
       k_per_logint: 20
+      # kmax: transfer-function k range [1/Mpc] of the covariance cosmology
       kmax: 20.0
 
 # Fixed values define the forecast cosmology. As in the likelihood YAMLs,
