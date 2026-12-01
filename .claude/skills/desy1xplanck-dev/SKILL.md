@@ -1,46 +1,63 @@
 ---
 name: desy1xplanck-dev
 description: >-
-  Maintain the DES × Planck joint likelihood in Cocoa. Use for emulator accuracy, cheap FoM
-  checks and numerical convergence in Cocoa/projects/desy1xplanck.
+  Use for any work in Cocoa/projects/desy1xplanck: likelihoods, yamls,
+  notebooks, tests, scripts, READMEs, emulators and FoM checks. DES x Planck
+  CMB-lensing joint 2pt analysis, up to 6x2pt.
 ---
 
-# DES × Planck
+# DES x Planck (desy1xplanck)
 
-## Emulator accuracy and cheap FoM tests
+Joint two-point analysis of DES galaxy 3x2pt with Planck CMB lensing: blocks
+`ss`, `gs`, `gg`, `gk` (galaxy density x CMB lensing), `ks` (galaxy shear x
+CMB lensing) and `kk` (CMB lensing auto bandpowers), combined up to
+`combo_6x2pt`. Despite the folder name, every likelihood reads
+`Y3xPlanckPR4.dataset` — DES Y3 with Planck PR4 lensing
+(likelihood/README.md). The [README](../../../README.md) covers running the
+project, baryonic feedback, hybrid emulators, tests, notebooks, the notebook
+wrappers and covariances.
 
-Follow Cocoa's [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate).
+## Files an agent needs
 
-- EMUL2 must never calculate with CAMB, including distances, acoustic-scale
-  conversion or derived sigma8/S8. Use the existing emulators and verify
-  resolved providers and nested backends for MCMC, Nautilus, minimization,
-  profile and EMUL2 accuracy candidates. Plain CAMB references, evaluations
-  and postprocessing remain separate. A matter-only comparison that retains
-  CAMB elsewhere does not validate an EMUL2 pipeline.
-- Evaluate each candidate on the saved benchmark configuration, mask,
-  covariance, nuisance values, and fixed 50 broad and 25 focused points.
-  Reuse the saved approximate nuisance-marginalized Fisher reference.
-  Check file readability and dimensions. Keep source hashes, automatic
-  invalidation, and reference rebuilds outside the benchmark. Use ordinary
-  MCMC/chi-squared settings for both predictions. Verify the effective
-  CAMB `AccuracyBoost`, `k_per_logint` and native settings after overrides.
-  Score `delta_d.T @ C_inverse @ delta_d` with
-  `delta_d = d_emulator - d_CAMB` on the retained rows. Use the shared plot
-  with a distinct failure marker. Evaluate all valid points even when the
-  contours are approximate.
-- For the cheap FoM test, compute one full set of derivatives at the
-  project's default accuracy, including its non-Limber tolerances.
-  Marginalize nuisance parameters with the shared Fisher machinery.
-  Use a fixed relative step of 2.5% and documented absolute steps at zero.
-  The shared LSST Y1 × DESI noise estimate uses higher accuracy only for
-  the selected sensitive columns. Do not compute the remaining columns
-  afterward. Mark their corrections as unknown. For nuisance-only columns,
-  reuse theory through shared batching while refreshing the native vector.
-  Record the estimated shift and selected columns. Full refinements and
-  half-step checks belong to separate publication or convergence studies.
-- For the laptop benchmark schedule, run one project at a time with two MPI
-  ranks, four native OpenMP threads per rank and one BLAS thread. Verify
-  effective settings and the native thread count after initialization.
-  Time the benchmark and FoM test separately, recording wall time,
-  evaluation counts and fresh versus reused predictions. Keep drivers thin
-  and reuse the shared calculation and plotting functions.
+- [likelihood/README.md](../../../likelihood/README.md) is the likelihood
+  guide: the eight likelihoods (`cosmic_shear`, `combo_2x2pt`,
+  `combo_2x2pt_ss_sg`, `combo_2x2pt_ss_sk`, `combo_3x2pt`,
+  `combo_3x2pt_ks_gk_kk`, `combo_3x2pt_ss_sk_sk`, `combo_6x2pt`), the
+  per-sample parameter files (`params_source.yaml`,
+  `params_lens_maglim.yaml`, `params_lens_redmagic.yaml`), the mask and lens
+  bins 5-6, and the `fixed_params` blocks.
+- EXAMPLE families at the project root: `EXAMPLE_EVALUATE1-2` (1 with a
+  notebook), `EXAMPLE_EVALUATE_COVARIANCE.*`, `EXAMPLE_MCMC1-2` and
+  `EXAMPLE_EMUL2_*` (hybrid, including a POLY yaml).
+- interface/: `interface.cpp` with `interface.hpp`, the compiled stub
+  `cosmolike_desy1xplanck_interface.py` and one wrappers module
+  `cosmolike_desy1xplanck_notebook_wrappers.py` — never a third wrapper file.
+- [tests/README.md](../../../tests/README.md) routes the sectors: data_vector/
+  (reads only the pinned `frozen/` snapshot plus `manifest_sha256.json`),
+  covariance/ (needs the covariance build and the live survey adapter) and
+  the optional studies/. Run sectors in separate Python invocations, one
+  project at a time.
+- [covariance/README.md](../../../covariance/README.md) and
+  `covariance/compute_covariance.py` build the forecast covariance.
+
+## Differences from lsst_y1, with their reasons
+
+- CMB lensing cross-correlation machinery (`init_cmb_cross_correlation`, the
+  `kk` bandpower block, the `DZ2_L` lens-stretch nuisances) — required by the
+  CMB kappa probes.
+- The setting-sequence tests include the source-bin count changed under the
+  CMB lensing cross-correlation (tests/README.md), a sequence only this
+  project can exercise.
+- The `fixed_params` machinery (`get_modified_defaults`) exists here and not
+  in lsst_y1: combinations fix sample parameters per combination
+  (likelihood/README.md).
+
+## Shared guidance
+
+- Emulator accuracy and cheap FoM tests follow Cocoa's
+  [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate);
+  the benchmark and FoM recipes live only there.
+- Check every change against the
+  [golden rules](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#golden-rules-check-every-change-against-these).
+- C, interface and performance work follows the core
+  [cosmolike-dev skill](../../../../../external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/SKILL.md).
