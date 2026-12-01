@@ -13,8 +13,8 @@ restricted to 0.2 < Omega_m < 0.5 and Omega_b*(H0/100)^2 < 0.035, with
 mnu fixed at 0.06 eV. Nuisance parameters stay at the benchmark's
 example point. Both calculations use plain mead2020 (the HMCode2020
 nonlinear model) as the nonlinear matter power. The EMUL2 candidate
-uses emulated distances and spectra. --probe selects cosmic shear,
-optical 3x2pt or the full 6x2pt (3x2pt plus the three CMB-lensing
+uses emulated distances and spectra. --probe selects cosmic shear
+or the full 6x2pt (the optical 3x2pt plus the three CMB-lensing
 cross-correlations), each with its own benchmark folder.
 
 At each cosmology both routes predict the masked data vector m. The
@@ -78,7 +78,7 @@ from cocoa_testing import (
     plot_matter_emulator_fisher,
 )
 
-# The 3x2pt and 6x2pt benchmark YAMLs bound the clustering amplitude
+# The 6x2pt benchmark YAML bounds the clustering amplitude
 # of every lens bin i with (A_s/2.1)(b_i/b_i,fid)^2 <= 8 (10^9 A_s =
 # As_1e9, b_i = DES_B1_i). The shared Fisher refuses an external prior
 # it is not told about, so each cut is declared as (amplitude, bias,
@@ -107,7 +107,7 @@ def main(*, fisher=False):
     """
     description = "Test CAMB Fisher FoM convergence with one fixed stencil spacing." if fisher else __doc__
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--probe", choices=("shear", "3x2pt", "6x2pt"), default="shear",
+    parser.add_argument("--probe", choices=("shear", "6x2pt"), default="shear",
                         help="Select the matching fixed DES Y3 × Planck PR4 benchmark")
     parser.add_argument("--configuration", default=None)
     parser.add_argument("--models", type=int, default=50)

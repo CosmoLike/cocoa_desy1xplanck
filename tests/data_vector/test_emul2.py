@@ -2,7 +2,7 @@
 
 Run from activated Cocoa with python -m pytest and this file's path.
 The test compares fifty prior cosmologies and twenty-five focused Fisher
-points with CAMB for cosmic shear, optical 3x2pt and full 6x2pt (3x2pt
+points with CAMB for cosmic shear and full 6x2pt (the optical 3x2pt
 plus the CMB-lensing cross-correlations). Each probe uses its own fixed
 benchmark, matching Fisher reference, neutrino mass and nonlinear
 prescription. At each point it scores the emulated prediction against
@@ -42,10 +42,6 @@ class TestHybridEmulator(unittest.TestCase):
         """Compare prior and focused points and save their bounded Fisher overlay."""
         self._compare_probe("shear")
 
-    def test_e5_hybrid_emulator_accuracy_3x2pt(self):
-        """Compare the three optical two-point functions."""
-        self._compare_probe("3x2pt")
-
     def test_e5_hybrid_emulator_accuracy_6x2pt(self):
         """Compare the optical and CMB-lensing two-point functions."""
         self._compare_probe("6x2pt")
@@ -54,7 +50,7 @@ class TestHybridEmulator(unittest.TestCase):
         """Run the fixed 50 broad and 25 focused points for one probe.
 
         Arguments:
-          probe = "shear", "3x2pt" or "6x2pt": the benchmark folder of
+          probe = "shear" or "6x2pt": the benchmark folder of
                   tests/fisher_reference/ and the --probe of the CLI.
 
         The point tables are counted before the run: a missing row would

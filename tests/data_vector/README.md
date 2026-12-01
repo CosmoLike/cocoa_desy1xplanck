@@ -727,7 +727,7 @@ All three probes gave finite comparisons at every saved point.
 
 ### Optical 3×2pt and full 6×2pt
 
-The [optical 3×2pt benchmark](../fisher_reference/3x2pt/) retains 635
+The optical 3×2pt benchmark retains 635
 optical rows. The [full 6×2pt benchmark](../fisher_reference/6x2pt/)
 retains the same optical rows and adds 103 CMB-lensing rows. Each
 selection uses its corresponding mask, covariance, and nuisance-marginalized
@@ -737,12 +737,10 @@ same 50 broad cosmologies as the shear benchmark.
 The candidate's CMB-lensing calculation uses the emulated distances
 and matter power.
 
-![DES Y3 × Planck PR4 - 3×2pt](figures/emulator_precision_3x2pt.png)
-
 ![DES Y3 × Planck PR4 - 6×2pt](figures/emulator_precision_6x2pt.png)
 
-Add `--probe 3x2pt` or `--probe 6x2pt` to the standalone command below
-to run the corresponding fixed comparison.
+Add `--probe 6x2pt` to the standalone command below to run the fixed
+6×2pt comparison.
 
 
 E5, the pytest wrapper of this comparison in `test_emul2.py`, reads the
@@ -892,7 +890,7 @@ early exit disabled.
 
 - Cosmic shear — `H0`, `DES_DZ_S4`, `omegam`, `DES_DZ_S1`, `DES_DZ_S3`, `w`, `w0pwa`.
 
-Choose `--probe shear` (default), `--probe 3x2pt` or `--probe 6x2pt`.
+Choose `--probe shear` (default) or `--probe 6x2pt`.
 
 Run from the main `Cocoa/` directory with the Cocoa environment activated.
 
