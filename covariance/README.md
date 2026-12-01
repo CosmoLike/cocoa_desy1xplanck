@@ -39,6 +39,16 @@ The default computes the native measurement at boost 1. Users can request a
 second boost for numerical comparisons and a companion measurement space.
 The supplied matrix is read only for comparison; no likelihood files are changed.
 
+The supplied matrix (`data/DESY3xPlanckPR4_6x2pt_baseline_archive.covmat`)
+was computed with the Takahashi nonlinear power (CAMB Halofit
+`halofit_version: takahashi`), except its CMB-lensing bandpower block,
+which comes from the 480 Planck simulations the dataset records. The
+project's theory, in its data vectors and examples, uses
+`halofit_version: mead2020`. The
+[evaluate YAML](../EXAMPLE_EVALUATE_COVARIANCE.yaml) also sets
+`mead2020`, so a covariance computed with the documented command uses
+that model.
+
 > [!NOTE]
 > The galaxy/shear Gaussian calculation supports non-Limber clustering
 > and galaxy–shear spectra, plus NLA or TATT intrinsic alignment.
