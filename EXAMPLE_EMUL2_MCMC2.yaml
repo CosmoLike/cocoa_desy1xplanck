@@ -210,7 +210,7 @@ params:
     value: 0.0
     latex: A_\mathrm{2-IA,DES}^1
   DES_A2_2:
-    value: 1.0
+    value: 0.0
     latex: A_\mathrm{2-IA,DES}^2
   DES_A2_3:
     value: 0.0

@@ -27,7 +27,7 @@ likelihood:
     IA_code: 0  # CFASTPT (0) or FASTPT (1) (only works if not NLA)
     IA_redshift_evolution: 3
     debug: false
-    use_baryon_pca: false
+    use_baryon_pca: true
     create_baryon_pca: false
     baryon_pca_select_sims: "antilles-2-99/antilles-101-378/antilles-380-400"
     filename_baryon_pca: "./projects/lsst_y1/chains/pca.txt"
@@ -89,25 +89,10 @@ params:
     proposal: 0.01
     latex: \Omega_\mathrm{m}
   w0pwa:
-    prior:
-      min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
-      # Exclusive w0 + wa < -0.4 in Cobaya's float64 prior.
-      max: -0.40000000000000013
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
   w:
-    prior:
-      min: -1.9999999999999998
-      max: -0.01
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}
   wa:
     value: 'lambda w0pwa, w: w0pwa - w'
@@ -131,15 +116,38 @@ params:
   # Q1 informative: [0, 7]
   # Q1 wide: [-6, 20]
   # Q2: [-4, 4] 
-  # DES_BARYON_Q1/Q2 are fixed at zero: use_baryon_pca is false in this
-  # example, so the baryon PCA amplitudes do not enter the data vector.
-  # To sample them, set use_baryon_pca: true and give them priors.
+  # Baryon PCA amplitudes (use_baryon_pca: true), as in EXAMPLE_MCMC1.yaml;
+  # the evaluate point sets both to zero.
   DES_BARYON_Q1:
-    value: 0.0
+    prior:
+      min: 0.0
+      max: 7.0
+    ref:
+      dist: norm
+      loc: 2.0
+      scale: 0.5
+    proposal: 0.5
     latex: Q_\mathrm{DES}^1
   DES_BARYON_Q2:
-    value: 0.0
+    prior:
+      min: -4.0
+      max: 4.0
+    ref:
+      dist: norm
+      loc: 2.0
+      scale: 0.5
+    proposal: 0.5
     latex: Q_\mathrm{DES}^2
+  # NLA: the TATT-only amplitudes are fixed at zero.
+  DES_A2_1:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^1
+  DES_A2_2:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^2
+  DES_BTA_1:
+    value: 0.0
+    latex: A_\mathrm{BTA-IA,DES}^1
   # ----------------------------------------------------------------------------
   # DES-Y3 nuisance parameters ends
   # ----------------------------------------------------------------------------
@@ -198,8 +206,6 @@ sampler:
       H0: 67.32
       omegab: 0.04
       omegam: 0.3
-      w0pwa: -1.0
-      w: -1.0
       DES_DZ_S1: 0.0
       DES_DZ_S2: 0.0
       DES_DZ_S3: 0.0
@@ -207,9 +213,8 @@ sampler:
       # TATT PARAMETERS
       DES_A1_1: -0.7
       DES_A1_2: -1.7
-      DES_A2_1: 0.0
-      DES_A2_2: -1.51541
-      DES_BTA_1: 0.0
+      DES_BARYON_Q1: 0.0
+      DES_BARYON_Q2: 0.0
 #      DES_A2_1: 0.6
 #      DES_BTA_1: 1.01257
       DES_M1: -0.0063

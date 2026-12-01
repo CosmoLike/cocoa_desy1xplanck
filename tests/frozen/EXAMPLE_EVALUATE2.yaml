@@ -105,25 +105,10 @@ params:
     latex: \Omega_\mathrm{m}
     drop: true
   w:
-    prior:
-      min: -1.9999999999999998
-      max: -0.01
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}
   w0pwa:
-    prior:
-      min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
-      # Exclusive w0 + wa < -0.4 in Cobaya's float64 prior.
-      max: -0.40000000000000013
-    ref:
-      dist: norm
-      loc: -0.99
-      scale: 0.05
-    proposal: 0.05
+    value: -1.0
     latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
     drop: true
   wa:
@@ -195,6 +180,16 @@ params:
   DES_BARYON_Q2:
     value: 0.0
     latex: Q_\mathrm{DES}^2
+  # NLA: the TATT-only amplitudes are fixed at zero.
+  DES_A2_1:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^1
+  DES_A2_2:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^2
+  DES_BTA_1:
+    value: 0.0
+    latex: A_\mathrm{BTA-IA,DES}^1
   # ----------------------------------------------------------------------------
   # DES-Y3 nuisance parameters ends
   # ----------------------------------------------------------------------------
@@ -235,8 +230,6 @@ sampler:
       H0: 67.32
       omegab: 0.04
       omegam: 0.3
-      w0pwa: -1.0
-      w: -1.0
       DES_DZ_S1: 0.0
       DES_DZ_S2: 0.0
       DES_DZ_S3: 0.0
@@ -264,9 +257,6 @@ sampler:
       # TATT PARAMETERS
       DES_A1_1: -0.7
       DES_A1_2: -1.7
-      DES_A2_1: 0.0
-      DES_BTA_1: 0.0
       #DES_A2_1: 0.6
       #DES_BTA_1: 1.01257
-      DES_A2_2: -1.51541
 output: ./projects/desy1xplanck/chains/EXAMPLE_EVALUATE2
