@@ -3,6 +3,12 @@ debug: False
 stop_at_error: True
 
 likelihood:
+  # The Y3xPlanckPR4 mask removes lens bins 5-6, so every combination below
+  # fixes the parameters that act only on those bins (fixed_params of its
+  # yaml; likelihood/README.md), and the evaluate block does not name them.
+  # combo_3x2pt_ks_gk_kk has no galaxy-galaxy lensing block and also fixes
+  # the point masses DES_PM1..4 at zero: delete them from the evaluate
+  # block below when it is the active likelihood
   #desy1xplanck.combo_2x2pt_ss_sg:
   #desy1xplanck.combo_2x2pt:
   #desy1xplanck.combo_3x2pt:
@@ -12,12 +18,12 @@ likelihood:
     data_file: Y3xPlanckPR4.dataset
     print_datavector: False
     print_datavector_file: "./projects/desy1xplanck/chains/theory.modelvector"
-    # accuracyboost: the default 1.0 is the tested setting. Measured on
-    # 2026-10-01 (EXAMPLE_EVALUATE2, 6x2pt, fiducial): chi2 moves by up to 0.45
-    # between boosts 1 and 5, without a trend (2283.85 at 1, 2283.89 at 2,
-    # 2283.41 to 2283.76 from 3 to 4, 2283.45 at 5). The 6x2pt integration
-    # tables no longer break down above 3: the non-Limber FFTLog guard band
-    # now scales with its chi grid.
+    # accuracyboost: the default 1.0 is the tested setting. Against a
+    # synthetic data vector (EXAMPLE_EVALUATE2, 6x2pt fiducial, the model at
+    # boost 16; 2026-10-01) chi2 = 0.014 at boost 1, 9e-4 at 2, 5e-5 from 3
+    # to 4 and 7e-6 at 5 (the grids refine in dyadic steps); nothing breaks
+    # down above 3 any more. Against the real data chi2 moves by tenths: far
+    # from the best fit it measures the slope of chi2, not the numerical error.
     accuracyboost: 1.0
     integration_accuracy: 0
     lmax: 75000 # lmax computed for real space correlation function
@@ -32,11 +38,22 @@ likelihood:
     create_baryon_pca: false
     baryon_pca_select_sims: "antilles-2-99/antilles-101-378/antilles-380-400"
     filename_baryon_pca: "./projects/lsst_y1/chains/pca.txt"
+# The amplitude cut: every lens bin i keeps (A_s/A_s,fid)(b_i/b_i,fid)^2 <= 8,
+# with A_s the primordial amplitude (sampled as As_1e9 = 10^9 A_s) and b_i the
+# bin's linear galaxy bias (DES_B1_i). The galaxy power of a bin scales as
+# A_s b_i^2, and a fixed relative numerical error of the data vector grows
+# with it against the fiducial covariance (the N-random-models check of
+# lsst_y1, projects/lsst_y1/tests/data_vector/README.md). A point outside
+# the cut has prior -inf, so cobaya never evaluates its likelihood.
+prior:
+  emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"
+  amplitude_cut: "lambda As_1e9, DES_B1_1, DES_B1_2, DES_B1_3, DES_B1_4: 0.0 if (As_1e9/2.1)*max((DES_B1_1/1.5)**2, (DES_B1_2/1.8)**2, (DES_B1_3/1.8)**2, (DES_B1_4/1.9)**2) <= 8 else -np.inf"
+
 params:
   As_1e9:
     prior:
-      min: 0.5
-      max: 5
+      min: 1.0000000000000002
+      max: 3.5
     ref:
       dist: norm
       loc: 2.1
@@ -58,7 +75,7 @@ params:
   H0:
     prior:
       min: 55
-      max: 91
+      max: 84.99999999999999
     ref:
       dist: norm
       loc: 67.32
@@ -78,8 +95,8 @@ params:
     drop: true
   omegam:
     prior:
-      min: 0.1
-      max: 0.9
+      min: 0.20000000000000004
+      max: 0.4999999999999999
     ref:
       dist: norm
       loc: 0.316
@@ -89,7 +106,7 @@ params:
     drop: true
   w:
     prior:
-      min: -3
+      min: -1.9999999999999998
       max: -0.01
     ref:
       dist: norm
@@ -99,8 +116,9 @@ params:
     latex: w_{0,\mathrm{DE}}
   w0pwa:
     prior:
-      min: -5 
-      max: -0.01
+      min: -3 # w0 + wa > -3: below it the early phantom regime needs a costlier CAMB
+      # Exclusive w0 + wa < -0.4 in Cobaya's float64 prior.
+      max: -0.40000000000000013
     ref:
       dist: norm
       loc: -0.99
@@ -112,14 +130,7 @@ params:
     value: 'lambda w0pwa, w: w0pwa - w'
     latex: w_{a,\mathrm{DE}}
   mnu:
-    prior:
-      min: 0.06
-      max: 0.6
-    ref:
-      dist: norm
-      loc: 0.25
-      scale: 0.1
-    proposal: 0.05
+    value: 0.06
   tau:
     value: 0.0697186
     latex: \tau_\mathrm{reio}
@@ -175,25 +186,14 @@ params:
   # Q1 informative: [0, 7]
   # Q1 wide: [-6, 20]
   # Q2: [-4, 4] 
+  # DES_BARYON_Q1/Q2 are fixed at zero: use_baryon_pca is false in this
+  # example, so the baryon PCA amplitudes do not enter the data vector.
+  # To sample them, set use_baryon_pca: true and give them priors.
   DES_BARYON_Q1:
-    prior:
-      min: 0.0
-      max: 7.0
-    ref:
-      dist: norm
-      loc: 2.0
-      scale: 0.5
-    proposal: 0.5
+    value: 0.0
     latex: Q_\mathrm{DES}^1
   DES_BARYON_Q2:
-    prior:
-      min: -4.0
-      max: 4.0
-    ref:
-      dist: norm
-      loc: 2.0
-      scale: 0.5
-    proposal: 0.5
+    value: 0.0
     latex: Q_\mathrm{DES}^2
   # ----------------------------------------------------------------------------
   # DES-Y3 nuisance parameters ends
@@ -204,11 +204,12 @@ theory:
     stop_at_error: False
     use_renames: True
     extra_args:
-      halofit_version: takahashi
+      halofit_version: mead2020
       AccuracyBoost: 1.0
       lens_potential_accuracy: 1.0
       num_massive_neutrinos: 1
       nnu: 3.046
+      standard_neutrino_neff: 3.046
       dark_energy_model: ppf
       accurate_massive_neutrino_transfers: false
       k_per_logint: 12
@@ -234,7 +235,6 @@ sampler:
       H0: 67.32
       omegab: 0.04
       omegam: 0.3
-      mnu: 0.06
       w0pwa: -1.0
       w: -1.0
       DES_DZ_S1: 0.0
@@ -249,28 +249,18 @@ sampler:
       DES_DZ_L2: -0.035
       DES_DZ_L3: -0.005
       DES_DZ_L4: -0.007
-      DES_DZ_L5: 0.002
-      DES_DZ_L6: 0.002
       DES_B1_1: 1.5
       DES_B1_2: 1.8
       DES_B1_3: 1.8
       DES_B1_4: 1.9
-      DES_B1_5: 2.3
-      DES_B1_6: 2.3
       DES_DZ2_L1: 0.98
       DES_DZ2_L2: 1.31
       DES_DZ2_L3: 0.87
       DES_DZ2_L4: 0.92
-      DES_DZ2_L5: 1.08
-      DES_DZ2_L6: 0.845
       DES_PM1: 0.0
       DES_PM2: 0.0
       DES_PM3: 0.0
       DES_PM4: 0.0
-      DES_PM5: 0.0
-      DES_PM6: 0.0
-      DES_BARYON_Q1: 0.0
-      DES_BARYON_Q2: 0.0
       # TATT PARAMETERS
       DES_A1_1: -0.7
       DES_A1_2: -1.7

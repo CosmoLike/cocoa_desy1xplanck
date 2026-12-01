@@ -27,6 +27,8 @@ likelihood:
     use_baryon_pca: True
 prior:
   emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"
+  # ns inside the training box of emulmps/npce_emul and w0wa_mead2020 (metadata.joblib)
+  emulator_ns_cap: "lambda ns: 0.0 if ns <= 1.0625 else -np.inf"
 
 params:
   As_1e9:
@@ -335,8 +337,11 @@ theory:
     extra_args:
       model_file:    "external_modules/data/emultrf/emulmps/npce_emul/emulator_npce.keras"
       metadata_file: "external_modules/data/emultrf/emulmps/npce_emul/metadata.joblib"
-      nl_model_file:    "external_modules/data/emultrf/emulmps/w0wa_halofit/emulator_halofit.keras"
-      nl_metadata_file: "external_modules/data/emultrf/emulmps/w0wa_halofit/metadata.joblib"
+      nl_model_file:    "external_modules/data/emultrf/emulmps/w0wa_mead2020/emulator_mead2020.keras"
+      nl_metadata_file: "external_modules/data/emultrf/emulmps/w0wa_mead2020/metadata.joblib"
+      # Linear cold matter from the same massive-neutrino cosmology.
+      cold_power: eisenstein_hu
+      cold_neutrino_species: 1
       use_syren: False
       param_order: ["As_1e9", "ns", "H0", "omegab", "omegam", 'w', 'wa']
 #  NOTE: under TATT with IA_code: 1 the fastpt defaults are the

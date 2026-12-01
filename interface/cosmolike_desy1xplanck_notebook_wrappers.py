@@ -1444,7 +1444,10 @@ def get_baryon_suppression(theory_options, point, z_grid, log10k_grid):
         "theory": {
             # no "path" for camb: the session already imported it,
             # and cobaya accepts the loaded module as is
-            "camb": {"extra_args": {"halofit_version": "takahashi",
+            "camb": {"extra_args": {"halofit_version": "mead2020",
+                                    "num_massive_neutrinos": 1,
+                                    "nnu": 3.046,
+                                    "standard_neutrino_neff": 3.046,
                                     "dark_energy_model": "ppf"}},
             "bfmt": dict({"python_path": os.environ["ROOTDIR"]
                           + "/external_modules/code/baryon_suppression"},

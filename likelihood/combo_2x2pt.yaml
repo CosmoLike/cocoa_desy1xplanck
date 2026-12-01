@@ -70,7 +70,7 @@ debug: False
 IA_redshift_evolution: 3
 # IA_MODEL: 0 = NLA, 1 = TATT
 IA_model: 0 
-# IA_code: 0 = C FASTPT, 1 = Python PAST-PT
+# IA_code: 0 = CFASTPT (default), 1 = Python FASTPT (accuracy comparisons)
 IA_code: 0
 
 # BIAS REDSHIFT EVOLUTION [b1,b2,bs2,b3,bmag] (see bias.c)

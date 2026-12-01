@@ -66,7 +66,7 @@ def configuration(accuracy_boost=None, gaussian=None, **accuracy_overrides):
     # The fiducial is shared by G, SSC and cNG; CAMB runs only once. H0 in
     # km/s/Mpc, As_1e9 = 10^9 A_s, w0pwa = w0 + wa, mnu in eV (0: massless
     # neutrinos), kmax in 1/Mpc (CAMB's largest wavenumber); non_linear_emul
-    # 2 = CAMB's halofit, in its takahashi version.
+    # 2 = CAMB's nonlinear model, here HMcode 2020 (mead2020).
     settings = {
         "cosmology": {
             "omegam": 0.3,
@@ -84,7 +84,7 @@ def configuration(accuracy_boost=None, gaussian=None, **accuracy_overrides):
             "k_per_logint": 20,
             "non_linear_emul": 2,
             "lens_potential_accuracy": 1.0,
-            "halofit_version": "takahashi",
+            "halofit_version": "mead2020",
         },
 
         # The n(z) files, relative to the project folder. The two flags read

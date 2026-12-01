@@ -9,7 +9,7 @@ theory:
   camb:
     path: ./external_modules/code/CAMB
     extra_args:
-      halofit_version: takahashi
+      halofit_version: mead2020
       AccuracyBoost: 1.0
       lens_potential_accuracy: 1.0
       k_per_logint: 20
