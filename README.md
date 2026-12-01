@@ -125,12 +125,12 @@ and
           --mca pml ob1 --mca btl vader,tcp,self \
           --bind-to core:overload-allowed --report-bindings \
           --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-          cobaya-run ./projects/desy1xplanck/EXAMPLE_MCMC1.yaml -f
+          cobaya-run ./projects/desy1xplanck/mcmc/EXAMPLE_MCMC1.yaml -f
 
   - macOS (arm)
 
         mpirun -n 4 --oversubscribe \
-          cobaya-run ./projects/desy1xplanck/EXAMPLE_MCMC1.yaml -f
+          cobaya-run ./projects/desy1xplanck/mcmc/EXAMPLE_MCMC1.yaml -f
 
 The likelihoods of the examples, the parameter files they include, and the parameters each likelihood fixes or must not vary are described in [likelihood/README.md](likelihood/README.md).
 
@@ -262,11 +262,11 @@ BLAS limits before importing numerical libraries.
 | Example | Configuration 1 | Configuration 2 |
 |---|---|---|
 | Fixed evaluation | [EXAMPLE_EMUL2_EVALUATE1.yaml](EXAMPLE_EMUL2_EVALUATE1.yaml) | [EXAMPLE_EMUL2_EVALUATE2.yaml](EXAMPLE_EMUL2_EVALUATE2.yaml) |
-| Cobaya MCMC | [EXAMPLE_EMUL2_MCMC1.yaml](EXAMPLE_EMUL2_MCMC1.yaml) | [EXAMPLE_EMUL2_MCMC2.yaml](EXAMPLE_EMUL2_MCMC2.yaml) |
-| Annealed minimization | [EXAMPLE_EMUL2_MINIMIZE1.py](EXAMPLE_EMUL2_MINIMIZE1.py) | [EXAMPLE_EMUL2_MINIMIZE2.py](EXAMPLE_EMUL2_MINIMIZE2.py) |
-| Parameter profile | [EXAMPLE_EMUL2_PROFILE1.py](EXAMPLE_EMUL2_PROFILE1.py) | [EXAMPLE_EMUL2_PROFILE2.py](EXAMPLE_EMUL2_PROFILE2.py) |
-| Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](EXAMPLE_EMUL2_NAUTILUS2.py) |
-| PolyChord | [EXAMPLE_EMUL2_POLY1.yaml](EXAMPLE_EMUL2_POLY1.yaml) | |
+| Cobaya MCMC | [EXAMPLE_EMUL2_MCMC1.yaml](mcmc/EXAMPLE_EMUL2_MCMC1.yaml) | [EXAMPLE_EMUL2_MCMC2.yaml](mcmc/EXAMPLE_EMUL2_MCMC2.yaml) |
+| Annealed minimization | [EXAMPLE_EMUL2_MINIMIZE1.py](min/EXAMPLE_EMUL2_MINIMIZE1.py) | [EXAMPLE_EMUL2_MINIMIZE2.py](min/EXAMPLE_EMUL2_MINIMIZE2.py) |
+| Parameter profile | [EXAMPLE_EMUL2_PROFILE1.py](prof/EXAMPLE_EMUL2_PROFILE1.py) | [EXAMPLE_EMUL2_PROFILE2.py](prof/EXAMPLE_EMUL2_PROFILE2.py) |
+| Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](mcmc/EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](mcmc/EXAMPLE_EMUL2_NAUTILUS2.py) |
+| PolyChord | [EXAMPLE_EMUL2_POLY1.yaml](poly/EXAMPLE_EMUL2_POLY1.yaml) | |
 
 Both configurations use `Y3xPlanckPR4.dataset`. Configuration **1** uses
 `desy1xplanck.cosmic_shear`. Its fixed evaluation and the drivers that read
@@ -318,12 +318,12 @@ export CUDA_VISIBLE_DEVICES=""
         --mca pml ob1 --mca btl vader,tcp,self \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        cobaya-run ./projects/desy1xplanck/EXAMPLE_EMUL2_MCMC1.yaml
+        cobaya-run ./projects/desy1xplanck/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
 
 - macOS (arm)
 
       mpirun -n 4 --oversubscribe \
-        cobaya-run ./projects/desy1xplanck/EXAMPLE_EMUL2_MCMC1.yaml
+        cobaya-run ./projects/desy1xplanck/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
 
 
 ### Minimization, profiles and Nautilus
@@ -354,7 +354,7 @@ export CUDA_VISIBLE_DEVICES=""
 **Step :three:**: check the hybrid setup before a long run.
 
 ```bash
-python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --check
+python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```
 
 **Step :four:**: search for a minimum.
@@ -370,12 +370,12 @@ python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
+        python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
+        python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_min1
 
 
 **Step :five:**: profile `ns` using that saved minimum.
@@ -391,12 +391,12 @@ python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/desy1xplanck/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/desy1xplanck/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/desy1xplanck/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/desy1xplanck/chains/hybrid_min1.json --outroot hybrid_profile1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/desy1xplanck/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/desy1xplanck/chains/hybrid_min1.json --outroot hybrid_profile1
+        python ./projects/desy1xplanck/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/desy1xplanck/chains/hybrid_min1.json --outroot hybrid_profile1
 
 
 **Step :six:**: run Nautilus as an independent sampling example.
@@ -412,12 +412,12 @@ python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --check
         --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
         --bind-to core:overload-allowed --report-bindings \
         --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-        python ./projects/desy1xplanck/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
+        python ./projects/desy1xplanck/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
 
 - macOS (arm)
 
       mpirun -n 12 --oversubscribe \
-        python ./projects/desy1xplanck/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
+        python ./projects/desy1xplanck/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py --nlive 1000 --neff 15000 --outroot hybrid_nautilus1
 
 > [!Warning]
 > A Nautilus proposal is a candidate parameter point. Nautilus can reject
@@ -525,7 +525,7 @@ Omit optional CLIK exports if those variables are not set.
   -x ROOTDIR -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX \
   -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES -x OMP_DYNAMIC \
   -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CUDA_VISIBLE_DEVICES \
-  python ./projects/desy1xplanck/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_multinode
+  python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE1.py --nstw 200 --outroot hybrid_multinode
 ```
 
 For a Planck likelihood add `-x CLIK_PATH -x CLIK_DATA -x CLIK_PLUGIN` when

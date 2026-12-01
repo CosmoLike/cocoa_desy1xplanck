@@ -3,8 +3,7 @@ debug: False
 stop_at_error: False
 
 likelihood:
-  #desy1xplanck.combo_3x2pt:
-  desy1xplanck.combo_6x2pt:
+  desy1xplanck.cosmic_shear:
     use_emulator: 2
     path: ./external_modules/data/desy1xplanck
     data_file: Y3xPlanckPR4.dataset
@@ -21,23 +20,15 @@ likelihood:
     # 1 EE2, 2 Halofit (check below on the slow/fast decomposition)
     # Warning: Euclid Emulator has strict boundaries
     non_linear_emul: 2
-    IA_model: 0 # NLA (0) or TATT (1): we don't have TATT for sk and gk
+    IA_model: 0 # NLA (0) or TATT (1)
     IA_code: 0  # CFASTPT (0) or FASTPT (1) (only works if not NLA)
     IA_redshift_evolution: 3
     debug: false
-    use_baryon_pca: False
-# The amplitude cut: every lens bin i keeps (A_s/A_s,fid)(b_i/b_i,fid)^2 <= 8,
-# with A_s the primordial amplitude (sampled as As_1e9 = 10^9 A_s) and b_i the
-# bin's linear galaxy bias (DES_B1_i). The galaxy power of a bin scales as
-# A_s b_i^2, and a fixed relative numerical error of the data vector grows
-# with it against the fiducial covariance (the N-random-models check of
-# lsst_y1, projects/lsst_y1/tests/data_vector/README.md). A point outside
-# the cut has prior -inf, so cobaya never evaluates its likelihood.
+    use_baryon_pca: True
 prior:
   emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"
   # ns inside the training box of emulmps/npce_emul and w0wa_mead2020 (metadata.joblib)
   emulator_ns_cap: "lambda ns: 0.0 if ns <= 1.0625 else -np.inf"
-  amplitude_cut: "lambda As_1e9, DES_B1_1, DES_B1_2, DES_B1_3, DES_B1_4: 0.0 if (As_1e9/2.1)*max((DES_B1_1/1.5)**2, (DES_B1_2/1.8)**2, (DES_B1_3/1.8)**2, (DES_B1_4/1.9)**2) <= 8 else -np.inf"
 
 params:
   As_1e9:
@@ -112,22 +103,36 @@ params:
   As:
     value: 'lambda As_1e9: 1e-9 * As_1e9'
     latex: A_\mathrm{s}
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # DES-Y3 3x2pt nuissance parameter begins (MAGLIM)
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # DES_BARYON_Q1/Q2 are fixed at zero: use_baryon_pca is false in this
-  # example, so the baryon PCA amplitudes do not enter the data vector.
-  # To sample them, set use_baryon_pca: true and give them priors.
+  # ----------------------------------------------------------------------------
+  # DES-Y3 nuisance parameters begins
+  # ----------------------------------------------------------------------------
+  # baryon effects: the first two PCs
+  # Q1 informative: [0, 7]
+  # Q1 wide: [-6, 20]
+  # Q2: [-4, 4] 
   DES_BARYON_Q1:
-    value: 0.0
+    prior:
+      min: 0.0
+      max: 7.0
+    ref:
+      dist: norm
+      loc: 2.0
+      scale: 0.5
+    proposal: 0.5
     latex: Q_\mathrm{DES}^1
   DES_BARYON_Q2:
-    value: 0.0
+    prior:
+      min: -4.0
+      max: 4.0
+    ref:
+      dist: norm
+      loc: 2.0
+      scale: 0.5
+    proposal: 0.5
     latex: Q_\mathrm{DES}^2
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
   # WL photo-z errors
   DES_DZ_S1:
     prior:
@@ -281,242 +286,8 @@ params:
       scale: 0.0076
     proposal: 0.004
     latex: m_\mathrm{DES}^4 
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # Lensing photo-z errors
-  # combo_6x2pt and combo_3x2pt fix the parameters of lens bins 5-6
-  # (DES_DZ_L5-6, DES_B1_5-6, DES_DZ2_L5-6, DES_PM5-6; fixed_params of
-  # their yaml): the Y3xPlanckPR4 mask removes those bins. This block does
-  # not declare them, as a declaration here would sample them again.
-  DES_DZ_L1:
-    prior:
-      dist: norm
-      loc: -0.009
-      scale: 0.007
-    ref:
-      dist: norm
-      loc: -0.009
-      scale: 0.007
-    proposal: 0.0035
-    latex: \Delta z_\mathrm{l,DES}^1
-  DES_DZ_L2:
-    prior:
-      dist: norm
-      loc: -0.035
-      scale: 0.011
-    ref:
-      dist: norm
-      loc: -0.035
-      scale: 0.011
-    proposal: 0.0055
-    latex: \Delta z_\mathrm{l,DES}^2
-  DES_DZ_L3:
-    prior:
-      dist: norm
-      loc: -0.005
-      scale: 0.006
-    ref:
-      dist: norm
-      loc: -0.005
-      scale: 0.006
-    proposal: 0.003
-    latex: \Delta z_\mathrm{l,DES}^3
-  DES_DZ_L4:
-    prior:
-      dist: norm
-      loc: -0.007
-      scale: 0.006
-    ref:
-      dist: norm
-      loc: -0.007
-      scale: 0.006
-    proposal: 0.003
-    latex: \Delta z_\mathrm{l,DES}^4
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # Bin bias parameters
-  DES_B1_1:
-    prior:
-      min: 0.8
-      max: 3
-    ref:
-      dist: norm
-      loc: 1.5
-      scale: 0.1
-    proposal: 0.1
-    latex: b_\mathrm{1-DES}^1
-  DES_B1_2:
-    prior:
-      min: 0.8
-      max: 3
-    ref:
-      dist: norm
-      loc: 1.6
-      scale: 0.1
-    proposal: 0.1
-    latex: b_\mathrm{1-DES}^2
-  DES_B1_3:
-    prior:
-      min: 0.8
-      max: 3
-    ref:
-      dist: norm
-      loc: 1.7
-      scale: 0.1
-    proposal: 0.1
-    latex: b_\mathrm{1-DES}^3
-  DES_B1_4:
-    prior:
-      min: 0.8
-      max: 3
-    ref:
-      dist: norm
-      loc: 1.8
-      scale: 0.1
-    proposal: 0.1
-    latex: b_\mathrm{1-DES}^4
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  DES_B2_1:
-    value: 0.0
-    latex: b_\mathrm{2-DES}^1
-  DES_B2_2:
-    value: 0.0
-    latex: b_\mathrm{2-DES}^2
-  DES_B2_3:
-    value: 0.0
-    latex: b_\mathrm{2-DES}^3
-  DES_B2_4:
-    value: 0.0
-    latex: b_\mathrm{2-DES}^4
-  DES_B2_5:
-    value: 0.0
-    latex: b_\mathrm{2-DES}^5
-  DES_B2_6:
-    value: 0.0
-    latex: b_\mathrm{2-DES}^6
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  #
-  DES_BMAG_1:
-    value: 0.43
-    latex: b_\mathrm{BMAG-DES}^1
-  DES_BMAG_2:
-    value: 0.30
-    latex: b_\mathrm{BMAG-DES}^2
-  DES_BMAG_3:
-    value: 1.75
-    latex: b_\mathrm{BMAG-DES}^3
-  DES_BMAG_4:
-    value: 1.94
-    latex: b_\mathrm{BMAG-DES}^4
-  DES_BMAG_5:
-    value: 1.56
-    latex: b_\mathrm{BMAG-DES}^5
-  DES_BMAG_6:
-    value: 2.96
-    latex: b_\mathrm{BMAG-DES}^6
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # Lens galaxy photo-z stretch parameters
-  DES_DZ2_L1:
-    prior:
-      dist: norm
-      loc: 0.975
-      scale: 0.062
-    ref:
-      dist: norm
-      loc: 0.975
-      scale: 0.062
-    proposal: 0.03
-    latex: \sigma z_\mathrm{l,DES}^1
-  DES_DZ2_L2:
-    prior:
-      dist: norm
-      loc: 1.306
-      scale: 0.093
-    ref:
-      dist: norm
-      loc: 1.306
-      scale: 0.093
-    proposal: 0.045
-    latex: \sigma z_\mathrm{l,DES}^2
-  DES_DZ2_L3:
-    prior:
-      dist: norm
-      loc: 0.87
-      scale: 0.054
-    ref:
-      dist: norm
-      loc: 0.87
-      scale: 0.054
-    proposal: 0.025
-    latex: \sigma z_\mathrm{l,DES}^3
-  DES_DZ2_L4:
-    prior:
-      dist: norm
-      loc: 0.918
-      scale: 0.051
-    ref:
-      dist: norm
-      loc: 0.918
-      scale: 0.051
-    proposal: 0.025
-    latex: \sigma z_\mathrm{l,DES}^4
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  # ------------------------------------------------------------------------
-  DES_PM1:
-    prior:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    ref:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    proposal: 5
-    latex: PM_\mathrm{DES}^1
-  DES_PM2:
-    prior:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    ref:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    proposal: 5 
-    latex: PM_\mathrm{DES}^2
-  DES_PM3:
-    prior:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    ref:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    proposal: 5
-    latex: PM_\mathrm{DES}^3
-  DES_PM4:
-    prior:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    ref:
-      dist: norm
-      loc: 0.0
-      scale: 25
-    proposal: 5
-    latex: PM_\mathrm{DES}^4
   # ----------------------------------------------------------------------------
-  # DES-Y3 3x2pt nuissance parameter End
+  # DES-Y3 nuisance parameters ends
   # ----------------------------------------------------------------------------
 theory:
   emulrdrag:
@@ -570,7 +341,7 @@ sampler:
     # File (w/ path) or matrix defining a covariance matrix for the proposal:
     # - null (default): will be generated from params info (prior and proposal)
     # - matrix: remember to set `covmat_params` to the parameters in the matrix
-    covmat: './projects/des_y3/EXAMPLE_MCMC2.covmat'
+    covmat: './projects/des_y3/mcmc/EXAMPLE_MCMC1.covmat'
     covmat_params:
     # ---------------------------------------------------------------------
     # ---------------------------------------------------------------------
@@ -608,21 +379,18 @@ sampler:
     blocking:
       - [1,
           [
-             As_1e9, ns, H0, omegab, omegam
+             'As_1e9', 'ns', 'H0', 'omegab', 'omegam'
           ]
         ]
-      - [15,
+      - [30,
           [
-            DES_DZ_S1, DES_DZ_S2, DES_DZ_S3, DES_DZ_S4,DES_A1_1, DES_A1_2,
-            DES_DZ_L1, DES_DZ_L2, DES_DZ_L3, DES_DZ_L4,
-            DES_DZ2_L1, DES_DZ2_L2, DES_DZ2_L3, DES_DZ2_L4,
-            DES_B1_1, DES_B1_2, DES_B1_3, DES_B1_4
+             'DES_DZ_S1', 'DES_DZ_S2', 'DES_DZ_S3',
+             'DES_DZ_S4', 'DES_A1_1', 'DES_A1_2'
           ]
         ]
       - [50,
           [
-            DES_M1, DES_M2, DES_M3, DES_M4,
-            DES_PM1, DES_PM2, DES_PM3, DES_PM4
+            'DES_M1', 'DES_M2', 'DES_M3', 'DES_M4', 'DES_BARYON_Q1', 'DES_BARYON_Q2'
           ]
         ]
     # ---------------------------------------------------------------------
@@ -638,4 +406,4 @@ sampler:
     # ---------------------------------------------------------------------
     # ---------------------------------------------------------------------
     Rminus1_single_split: 4
-output: ./projects/desy1xplanck/chains/EXAMPLE_EMUL2_MCMC2
+output: ./projects/desy1xplanck/chains/EXAMPLE_EMUL2_MCMC1
