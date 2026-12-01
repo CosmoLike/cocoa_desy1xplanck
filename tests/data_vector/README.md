@@ -259,26 +259,17 @@ settings (the full comparison is both invocations):
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_halofit_ee2):
 NL1 evaluates the cosmic-shear data vector and NL2 the 6x2pt one
 (`desy1xplanck.combo_6x2pt`), each with both nonlinear-power sources
-at the ten shared cosmologies; Halofit (`non_linear_emul: 2`) is the
-frozen contracts' setting. The `--mask` option applies, with the
-masks of the CFASTPT section; NL2 cannot run under `ones`: the fully
-unmasked 6x2pt covariance is not positive definite and cosmolike
-aborts the model build, as the warning in the CFASTPT section
-describes for test 16.
-
-Measured on 2026-09-23 (the figure below, frozen mask):
-
-- NL1 (cosmic shear): per-cosmology $\Delta\chi^2$ between 0.3 and
-  42.2 (median 3.4) under the frozen mask, and between 0.4 and 71.2
-  (median 6.2) under `--mask=ones`.
-- NL2 (6x2pt): per-cosmology $\Delta\chi^2$ between 1.9 and 137.2
-  (median 12.7) under the frozen mask, its only measurement; the run under `--mask=ones` ends in
-  the abort described above (`IP::set_inv_cov: masked cov not
-  positive definite`).
-- Every sweep peaks at the high-omegam draws; at these ten
-  cosmologies the two nonlinear-P(k) sources are not
-  interchangeable at this project's precision even under the frozen
-  scale cuts.
+at the ten shared cosmologies. `non_linear_emul: 2` selects CAMB's
+nonlinear model, HMCode2020 (`halofit_version: mead2020`), the frozen
+contracts' setting; `non_linear_emul: 1` selects EuclidEmulator2. At
+each cosmology the run prints
+$\Delta\chi^2 = \delta^{\rm T} C^{-1} \delta$, where $\delta$ is the
+difference between the two data vectors after the mask and $C$ the
+covariance. The `--mask` option applies, with the masks of the
+CFASTPT section; NL2 cannot run under `ones`: the fully unmasked
+6x2pt covariance is not positive definite and cosmolike aborts the
+model build (`IP::set_inv_cov: masked cov not positive definite`), as
+the warning in the CFASTPT section describes for test 16.
 
 ![The ten cosmologies, colored by the Halofit-vs-EE2 difference](halofit_vs_ee2_points.png)
 

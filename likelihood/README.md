@@ -172,7 +172,7 @@ A `*` in a parameter name stands for every bin number.
 
 The likelihood also turns `use_baryon_pca` off when `external_baryon_suppression: True` (the `bfmt` theory block) or `create_baryon_pca: True` is set, so the `DES_BARYON_Q*` rows hold in those runs too.
 
-The examples declare `DES_BARYON_Q1` and `DES_BARYON_Q2` in their own `params` block, which overrides the constants of `params_source.yaml`. The examples with `use_baryon_pca: false` (`EXAMPLE_EVALUATE1.yaml`, `EXAMPLE_EVALUATE2.yaml`, `EXAMPLE_MCMC2.yaml`, and the matching EMUL2 examples) declare them as constants (`value: 0.0`); the examples with `use_baryon_pca: True` (`EXAMPLE_MCMC1.yaml`, `EXAMPLE_EMUL2_MCMC1.yaml`, `EXAMPLE_EMUL2_POLY1.yaml`) sample them with priors. The examples `EXAMPLE_EVALUATE1.yaml`, `EXAMPLE_EVALUATE2.yaml`, `EXAMPLE_EMUL2_EVALUATE1.yaml`, and `EXAMPLE_EMUL2_EVALUATE2.yaml` run `IA_model: 0` and sample `DES_A2_1`, `DES_A2_2`, and `DES_BTA_1` as `params_source.yaml` does; `EXAMPLE_EMUL2_MCMC2.yaml`, also NLA, fixes them in its own `params` block.
+The examples declare `DES_BARYON_Q1` and `DES_BARYON_Q2` in their own `params` block, which overrides the constants of `params_source.yaml`. Configuration 1 sets `use_baryon_pca: True` and samples them with priors in every file (`EXAMPLE_EVALUATE1.yaml`, `EXAMPLE_EMUL2_EVALUATE1.yaml`, `mcmc/EXAMPLE_MCMC1.yaml`, `mcmc/EXAMPLE_EMUL2_MCMC1.yaml`, `poly/EXAMPLE_EMUL2_POLY1.yaml`); the evaluate files hold the evaluation point at `DES_BARYON_Q1 = DES_BARYON_Q2 = 0` through their `sampler` override. Configuration 2 sets `use_baryon_pca: false` and declares them as constants (`value: 0.0`) in `EXAMPLE_EVALUATE2.yaml`, `EXAMPLE_EMUL2_EVALUATE2.yaml`, `mcmc/EXAMPLE_MCMC2.yaml` and `mcmc/EXAMPLE_EMUL2_MCMC2.yaml`. Every example runs NLA (`IA_model: 0`) and fixes the TATT-only amplitudes `DES_A2_1`, `DES_A2_2` and `DES_BTA_1` at zero in its own `params` block.
 
 # Changing the mask, the scale cuts, or the probes <a name="desy1xplanck_changing"></a>
 
@@ -222,4 +222,4 @@ or, to keep part of the combination's block (here the point masses of `combo_3x2
     cobaya-run ./projects/desy1xplanck/MY_EVALUATE2.yaml -f
 
 > [!NOTE]
-> A parameter declared with a `prior` in the `params` block of the user's yaml is sampled whatever `fixed_params` holds: the user's `params` entry takes precedence over the likelihood defaults. `EXAMPLE_MCMC2.yaml` and `EXAMPLE_EMUL2_MCMC2.yaml` declare the nuisance parameters in their own `params` block, and leave out the ones `combo_6x2pt` fixes.
+> A parameter declared with a `prior` in the `params` block of the user's yaml is sampled whatever `fixed_params` holds: the user's `params` entry takes precedence over the likelihood defaults. `mcmc/EXAMPLE_MCMC2.yaml` and `mcmc/EXAMPLE_EMUL2_MCMC2.yaml` declare the nuisance parameters in their own `params` block, and leave out the ones `combo_6x2pt` fixes.

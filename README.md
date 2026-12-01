@@ -268,17 +268,18 @@ BLAS limits before importing numerical libraries.
 | Nautilus sampling | [EXAMPLE_EMUL2_NAUTILUS1.py](mcmc/EXAMPLE_EMUL2_NAUTILUS1.py) | [EXAMPLE_EMUL2_NAUTILUS2.py](mcmc/EXAMPLE_EMUL2_NAUTILUS2.py) |
 | PolyChord | [EXAMPLE_EMUL2_POLY1.yaml](poly/EXAMPLE_EMUL2_POLY1.yaml) | |
 
-Both configurations use `Y3xPlanckPR4.dataset`. Configuration **1** uses
-`desy1xplanck.cosmic_shear`. Its fixed evaluation and the drivers that read
-that input use NLA. Its Cobaya MCMC and PolyChord examples use TATT
-(`IA_model: 1`) and sample the baryon principal-component amplitudes
-(`use_baryon_pca: True`). PolyChord requires its optional Cocoa installation
-component. Configuration **2** uses `desy1xplanck.combo_6x2pt` with NLA.
+Both configurations use `Y3xPlanckPR4.dataset`, a $\Lambda$CDM cosmology
+and NLA intrinsic alignments (`IA_model: 0`, with the TATT-only amplitudes
+fixed at zero). Configuration **1** uses `desy1xplanck.cosmic_shear` and
+samples the baryon principal-component amplitudes (`use_baryon_pca: True`)
+in every file. PolyChord requires its optional Cocoa installation
+component. Configuration **2** uses `desy1xplanck.combo_6x2pt` without the
+baryon PCA.
 
-The minimization, profile and Nautilus scripts read the corresponding
-`EXAMPLE_EMUL2_EVALUATE1.yaml` or `2.yaml`; `--input` selects another evaluate
-YAML. They require `cocoa_hybrid_sampling.py` from the matching shared core
-revision. They do not maintain separate embedded cosmologies. `--check` evaluates
+The minimization (`min/`), profile (`prof/`) and Nautilus (`mcmc/`) scripts read
+the corresponding root-level `EXAMPLE_EMUL2_EVALUATE1.yaml` or `2.yaml`;
+`--input` selects another evaluate YAML. They require
+`cocoa_hybrid_sampling.py` from the matching shared core revision. They do not maintain separate embedded cosmologies. `--check` evaluates
 the specified fiducial and prints the sampled parameter order without sampling.
 Use an unused `--outroot` for a new run. Nautilus can continue a matching
 unfinished checkpoint at the same prefix with `--resume`.

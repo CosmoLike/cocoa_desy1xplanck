@@ -26,9 +26,12 @@ wrappers and covariances.
   per-sample parameter files (`params_source.yaml`,
   `params_lens_maglim.yaml`, `params_lens_redmagic.yaml`), the mask and lens
   bins 5-6, and the `fixed_params` blocks.
-- EXAMPLE families at the project root: `EXAMPLE_EVALUATE1-2` (1 with a
-  notebook), `EXAMPLE_EVALUATE_COVARIANCE.*`, `EXAMPLE_MCMC1-2` and
-  `EXAMPLE_EMUL2_*` (hybrid, including a POLY yaml).
+- EXAMPLE families: at the project root, `EXAMPLE_EVALUATE1-2` (1 with a
+  notebook), `EXAMPLE_EVALUATE_COVARIANCE.*` and the hybrid
+  `EXAMPLE_EMUL2_EVALUATE1-2`; in mcmc/, `EXAMPLE_MCMC1-2`,
+  `EXAMPLE_EMUL2_MCMC1-2` and the `EXAMPLE_EMUL2_NAUTILUS1-2` drivers; in
+  min/, `EXAMPLE_EMUL2_MINIMIZE1-2`; in prof/, `EXAMPLE_EMUL2_PROFILE1-2`;
+  in poly/, `EXAMPLE_EMUL2_POLY1.yaml`.
 - interface/: `interface.cpp` with `interface.hpp`, the compiled stub
   `cosmolike_desy1xplanck_interface.py` and one wrappers module
   `cosmolike_desy1xplanck_notebook_wrappers.py` — never a third wrapper file.

@@ -1,8 +1,9 @@
 """Advisory checks NL1-NL2: Halofit vs EuclidEmulator2, per probe.
 
 The likelihoods can source the nonlinear matter power from CAMB's
-Takahashi halofit (non_linear_emul: 2, the setting of the frozen
-configurations) or from EuclidEmulator2 (EE2, non_linear_emul: 1, an
+nonlinear model, HMCode2020 (halofit_version mead2020;
+non_linear_emul: 2, the setting of the frozen configurations), or
+from EuclidEmulator2 (EE2, non_linear_emul: 1, an
 emulator of the nonlinear boost P_nl/P_lin). Both checks
 evaluate their data vector with both sources at ten fixed
 cosmologies across the omegam/ns/As space
