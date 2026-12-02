@@ -42,6 +42,7 @@ cosmolike, and every project keeps one architecture.
     11. [The sector-ladder cache check](#cache_ladder)
     12. [The non-Limber early-exit tolerance checks](#nonlimber_tolerance)
 3. [Hybrid-emulator accuracy test](#hybrid-emulator-accuracy-test)
+    1. [Regenerating the saved reference](#fisher_reference_regeneration)
 4. [FoM convergence](#fom-convergence)
 5. [Appendix](#appendix)
     1. [FAQ: What does this project's snapshot hold?](#frozen_copy)
@@ -357,8 +358,8 @@ python -m pytest -s projects/desy1xplanck/tests/data_vector \
 ### N-random-models accuracy check <a name="nmodels_check"></a>
 
 [**Mechanism**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nmodels).
-Use NLA for DES Y3 × Planck 6×2pt with the priors in
-`EXAMPLE_EVALUATE2.yaml`.
+Use DES Y3 × Planck 6×2pt as `EXAMPLE_EVALUATE2.yaml` runs it in
+its samplers (IA modeling: NLA), with its priors.
 Draw 50 points over the 36 sampled cosmological and nuisance parameters.
 Model $`m`$ uses seed $`137+m`$, with $`m=0`$ for the first model.
 A draw that fails a joint prior cut is replaced
@@ -373,19 +374,29 @@ point using the [combined refinements](#accuracy_checks). The predictions
 use the same 738 retained rows and survey covariance. The advisory
 accuracy target is Δχ² < 0.2.
 
+The ordinary prediction keeps the CAMB settings of the evaluation YAML,
+as its samplers run them:
+
 | Ordinary CAMB control | Value |
 | --- | ---: |
-| `AccuracyBoost` | 1.05 |
-| `k_per_logint` | 10 |
+| `AccuracyBoost` | 1.0 |
+| `k_per_logint` | 12 |
 | Requested `kmax` (Mpc⁻¹) | 10 |
 
 The effective ordinary cutoff is 10 Mpc⁻¹.
-The pushed model requests `kmax: 50` Mpc⁻¹ in CAMB and reaches 120 Mpc⁻¹
-because CosmoLike requests power to `kmax_boltzmann × accuracyboost`.
+The pushed model takes each numerical CAMB control as the larger of the
+example's value and the pushed one, so it never lowers a control. It
+requests `kmax: 50` Mpc⁻¹ in CAMB and reaches 120 Mpc⁻¹ because
+CosmoLike requests power to `kmax_boltzmann × accuracyboost`.
 
 `tests/frozen/nmodels_example2.npz` stores the accepted points, the
 pushed predictions and the masked precision. Each test run evaluates
 the ordinary predictions and reads that saved file.
+
+Pending (regeneration): the counts and the figure below were measured
+with the earlier ordinary side (NLA with CAMB `AccuracyBoost: 1.05`,
+`k_per_logint: 10` and `kmax: 10`), not with the example as its samplers
+run it.
 
 Of the 50 predictions, 18 met the target. The median Δχ² was 0.32 and
 the largest was 4.0×10² at seed 148.
@@ -625,7 +636,7 @@ CAMB supplies the reference distances and matter power. EMUL2 supplies
 its own distances, matter power, sound horizon and σ₈. Both routes use
 the H₀ values in the saved point tables.
 
-[compare_emulator_camb.py](../compare_emulator_camb.py) reads the fixed
+[compare_emulator_camb.py](../compare_emulator_camb.py) reads the saved
 [benchmark](../fisher_reference/) and its 50 broad and 25 focused cosmologies,
 restricts $`0.2 < \Omega_m < 0.5`$, and fixes $`\sum m_\nu=0.06`$ eV.
 For the broad-prior sample, nuisance parameters stay at the example's
@@ -701,17 +712,24 @@ exclusion test, and the prior draws are not posterior samples.
 | Early-time dark-energy equation of state | w₀ + wₐ < −0.4 |
 | Physical baryon density | Ωb (H₀ / 100)² < 0.035 |
 
-Every row of the saved point tables lies inside this range (the cap).
-Draws outside the cap are replaced deterministically, and the focused
-replacements use the saved Fisher matrix integrated over the capped priors. The run reuses saved
-predictions where the point, inputs and settings match exactly.
+Both benchmarks also carry the support caps of the EMUL2 examples, and
+the test folds them into the same box:
 
-Other sampled coordinates retain the project priors. Some $n_s$ draws lie
-outside the minimum and maximum recorded by the emulator's input scaler
-(the step that normalizes the network inputs), so the network
-extrapolates at those points.
+    emulator_ns_cap:     ns <= 1.0625
+    emulator_w_cap:      w0 >= -1.35
+    emulator_w0pwa_cap:  w0 + wa <= -0.7
 
-The fixed tables intersect this range with the benchmark priors. CAMB uses
+The Fisher matrix, its bounded samples, the contours and the focused
+points therefore stay inside the emulator range. Other sampled
+coordinates retain the project priors. A supplied point table with a row
+outside the box, caps included, is refused. Rows outside the other EMUL2
+support cuts, or with CAMB $`\sigma_8`$ outside $`[0.6, 1.0]`$, are
+listed as not scored; random and focused draws outside them are drawn
+again.
+
+The saved tables intersect this range with the benchmark priors. The run
+reuses saved predictions where the point, inputs and settings match
+exactly. CAMB uses
 one massive species with $\sum m_\nu=0.06$ eV. Both model routes evaluate
 the same 50 broad points (open symbols) and 25 focused points (filled symbols).
 The solid and dashed curves show the saved 68% and 95%
@@ -719,7 +737,10 @@ nuisance-marginalized Fisher regions.
 
 CAMB uses `AccuracyBoost: 1.0`, `k_per_logint: 12` and `kmax: 10`.
 
-All three probes gave finite comparisons at every saved point.
+All three probes gave finite comparisons at every saved point. That
+result and the figures of this section come from the saved tables,
+which E5 refuses until they are regenerated (see the physics guard
+below); their rerun is pending (regeneration).
 
 ![DES Y3 × Planck PR4 - Cosmic Shear](figures/emulator_precision.png)
 
@@ -739,7 +760,7 @@ and matter power.
 
 ![DES Y3 × Planck PR4 - 6×2pt](figures/emulator_precision_6x2pt.png)
 
-Add `--probe 6x2pt` to the standalone command below to run the fixed
+Add `--probe 6x2pt` to the standalone command below to run the saved
 6×2pt comparison.
 
 
@@ -750,7 +771,23 @@ fiducial and normal numerical controls. It follows `EXAMPLE_EVALUATE1.yaml`
 with the baryon PCA on: it samples `DES_BARYON_Q2` and fixes
 `DES_BARYON_Q1` at 0, as every Fisher calculation does.
 
-The accuracy test evaluates CAMB and the candidate at the fixed
+**Physics guard.** Each benchmark carries the CAMB block of its example:
+plain `mead2020` with `nnu: 3.046` and `standard_neutrino_neff: 3.046`.
+Before any model is built, E5, the [FoM screen](#fom-convergence) and the
+[regeneration](#fisher_reference_regeneration) refuse a benchmark whose
+CAMB block differs. E5 also refuses a saved reference, or a focused
+table taken from one, whose recorded physics differs or is missing. The
+error names the file, each difference and the regeneration command.
+
+> [!NOTE]
+> The saved references in `tests/fisher_reference/` record
+> Halofit `takahashi` (cosmic shear) or no `standard_neutrino_neff`
+> (6×2pt), and their broad tables hold points with $`n_s > 1.0625`$. E5
+> refuses them, with or without `--no-fisher`, until they are
+> regenerated; see [Regenerating the saved
+> reference](#fisher_reference_regeneration).
+
+The accuracy test evaluates CAMB and the candidate at the saved
 [50 broad and 25 focused points](../fisher_reference/) and stores both
 vectors, the covariance-weighted error, and point status. Nuisance inputs are
 held at the evaluate fiducial. Missing CAMB predictions or a comparison
@@ -802,6 +839,49 @@ network installation.
 ```bash
 python projects/desy1xplanck/tests/compare_emulator_camb.py --plot-only /path/to/run
 ```
+
+### Regenerating the saved reference <a name="fisher_reference_regeneration"></a>
+
+`check_fom_convergence.py --save-fisher-contours` rebuilds the saved
+reference of one benchmark. It runs the [quick FoM screen](#fom-convergence)
+and then draws both point tables anew:
+
+| Table | How the run draws it |
+| --- | --- |
+| `prior_50.txt` | 50 uniform draws, seed 137, inside the test box (support caps included), with $`\Omega_b h^2 < 0.035`$, inside the EMUL2 support cuts and with CAMB $`\sigma_8`$ in $`[0.6, 1.0]`$ |
+| `focused_25.txt` | 25 draws from the bounded samples of the new Fisher matrix, seed 10137 |
+
+`reference.json` records the physics of the run and how both tables were
+drawn. The run refuses `--ladder` and does not use a `--points` or
+`--local-points` table. E5 comparisons read the saved tables; only this
+run replaces them.
+
+Use the activated `Cocoa/` directory and the thread settings of
+[FoM convergence](#fom-convergence). The commands below use the macOS
+launcher; on Linux, use the `mpirun` options of that section.
+
+**Step :one:** Compute a candidate reference for one benchmark.
+
+- shear
+
+      mpirun -n 2 --bind-to none python -m mpi4py \
+        projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
+        --probe shear --save-fisher-contours \
+        --output projects/desy1xplanck/chains/fisher_reference_candidate/shear
+
+- 6×2pt
+
+      mpirun -n 2 --bind-to none python -m mpi4py \
+        projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
+        --probe 6x2pt --save-fisher-contours \
+        --output projects/desy1xplanck/chains/fisher_reference_candidate/6x2pt
+
+The run writes the candidate to `reference/` inside the output folder;
+`tests/fisher_reference/` is not changed.
+
+**Step :two:** Review the candidate's tables and contours, then replace
+the files of the benchmark's folder under `tests/fisher_reference/` with
+them.
 
 ## FoM convergence <a name="fom-convergence"></a>
 
@@ -923,6 +1003,16 @@ below and passes when the estimated FoM change between the last two
 at its example value, so it cannot find the Fisher setting for probes
 with galaxy clustering; it is a quick check only. The Fisher setting
 comes from the `--ladder` runs above.
+
+Right after Default, the screen (and every `--ladder` run) computes
+"MCMC (as run)": the full Fisher matrix at the example settings with the
+yaml's non-Limber early exit, as an MCMC runs them. Its row in
+`fom_accuracy.tsv` gives the exact FoM ratio to Default for each target
+and has no verdict. The row is the Default calculation, not recomputed,
+where the early exit cannot act: cosmic shear alone, Fourier-space
+spectra, or a benchmark with both tolerances at 0;
+the row says which. The screen reports the three targets of the Result
+block and passes only when every target passes.
 
 | Control | Default | Higher | Highest | Highest+1 |
 | --- | ---: | ---: | ---: | ---: |
