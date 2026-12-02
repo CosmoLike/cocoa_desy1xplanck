@@ -160,8 +160,8 @@ ACCURACY_KNOBS = [
 # The N-random-models check (test_accuracy.py, test_ax99_nmodels)
 # compares the default and the pushed accuracy settings at fixed points
 # drawn from the prior. NMODELS_CURRENT_PRIOR = True draws them from the
-# NLA version of the current example YAML (the "provenance" entry below)
-# and all its sampled priors, not from the frozen configuration.
+# current example YAML (the "provenance" entry below), run as its samplers
+# run it, and all its sampled priors, not from the frozen configuration.
 # NMODELS_EXAMPLES lists (EXAMPLES key, figure label) pairs.
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck - 6×2pt"),)
