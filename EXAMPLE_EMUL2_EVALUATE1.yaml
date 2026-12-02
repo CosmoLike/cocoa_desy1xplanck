@@ -30,20 +30,6 @@ likelihood:
     # of the output table CosmoLike interpolates and multiplies this grid too.
     # Larger = finer convolutions, slower
     internal_accuracyboost: 1.0
-    # nonlimber_accuracyboost: density of the radial (comoving-distance) grid on which
-    # the exact (non-Limber) C_ell sample the galaxy kernels before the FFTLog
-    # transform, on top of accuracyboost (which multiplies it too). Thin lens bins, or
-    # an n(z) that ends between grid points, need a finer grid. It does not change the
-    # Limber C_ell or the P(k, z) tables;
-    # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
-    nonlimber_accuracyboost: 1.0
-    # nonlimber_zmax: upper redshift of that radial grid (core default and minimum 4.0).
-    # Every lens and source kernel must end below it: a grid that stops inside a kernel
-    # truncates its non-Limber C_ell
-    # 4.0 in this project: the DES kernels end well below z = 4 (4.5 would move the
-    # fiducial 6x2pt vector by delta chi2 = 4.2e-7);
-    # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
-    nonlimber_zmax: 4.0
     # pk_z_refinement: how finely CosmoLike samples P(k, z) in redshift. CAMB (or the
     # emulator) returns P(k, z) at a few redshifts (140 for CAMB), joined by a smooth
     # cubic spline. Once per cosmology, CosmoLike evaluates that spline on its own,
@@ -53,24 +39,6 @@ likelihood:
     # integer; the CAMB or emulator run itself does not change. Fourier-space C_ell feel
     # the linear-interpolation error most: roman_fourier uses 2, real-space projects 1
     pk_z_refinement: 1
-    # nonlimber_tolerance_gg: when galaxy clustering switches from the exact (non-Limber)
-    # C_ell to the Limber approximation. The exact C_ell is costly, and at high ell it
-    # approaches the cheap Limber one. For each lens bin, CosmoLike stops the exact
-    # calculation at the first ell where the two differ by less than this fraction
-    # (0.002 = 0.2%) and uses Limber above it. Smaller = more exact multipoles, slower;
-    # accuracyboost above 1 tightens it (accuracyboost 2 gives a third). 0 = never switch,
-    # the Fisher setting: a switch point that moves with the parameters would put a jump
-    # in the derivatives; used only when adopt_limber_gg: 0
-    nonlimber_tolerance_gg: 0.002
-    # nonlimber_tolerance_gs: the same switch for galaxy-galaxy lensing (0.01 = 1%);
-    # used only when adopt_limber_gs: 0
-    nonlimber_tolerance_gs: 0.01
-    # lmax_nonlimber: the multipole where galaxy clustering and galaxy-galaxy lensing
-    # switch from the exact (non-Limber, FKEM) C_ell to the Limber approximation (core
-    # default 150): exact below it, Limber above, where Limber is accurate.
-    # Larger = more exact multipoles, slower;
-    # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
-    lmax_nonlimber: 150
     # integration_accuracy: how many quadrature nodes the line-of-sight integrals use.
     # Each C_ell is an integral over comoving distance, computed as a weighted sum of the
     # integrand at fixed Gauss-Legendre nodes. This integer is a level on a ladder of
@@ -84,44 +52,10 @@ likelihood:
     # A probe's node count is its ladder count times its own multiplier, rounded up:
     #   nodes = base(integration_accuracy) x integration_accuracy_<probe>
     # integration_accuracy refines every probe at once; a multiplier refines one probe
-    # alone (integration_accuracy_gs: 2.0 at level 0 gives galaxy-galaxy lensing 128
-    # nodes and leaves the other probes unchanged). 1.0 = the ladder count
+    # alone (integration_accuracy_ss: 2.0 at level 0 gives cosmic shear 192
+    # nodes). 1.0 = the ladder count
     # integration_accuracy_ss: the multiplier for cosmic shear
     integration_accuracy_ss: 1.0
-    # integration_accuracy_gs: the same multiplier for galaxy-galaxy lensing
-    integration_accuracy_gs: 1.0
-    # integration_accuracy_gg: the same multiplier for galaxy clustering
-    integration_accuracy_gg: 1.0
-    # integration_accuracy_gk: the same multiplier for galaxy x CMB lensing
-    integration_accuracy_gk: 1.0
-    # integration_accuracy_ks: the same multiplier for CMB lensing x cosmic shear
-    integration_accuracy_ks: 1.0
-    # integration_accuracy_kk: the same multiplier for the CMB-lensing auto spectrum
-    integration_accuracy_kk: 1.0
-
-    # Limber and non-Limber choices
-    # the options below are used only when use_emulator: 0 or 2
-    # adopt_limber_gs: galaxy-galaxy lensing: 1 = Limber at every multipole,
-    # 0 = non-Limber below lmax_nonlimber
-    adopt_limber_gs: 1
-    # adopt_limber_gg: galaxy clustering: 0 = non-Limber below lmax_nonlimber,
-    # 1 = Limber at every multipole
-    adopt_limber_gg: 0
-    # nonlimber_lowrank_gg: method of the non-Limber galaxy clustering: 0 = FKEM (default),
-    # 1 = low-rank. FKEM computes the exact (non-Limber) C_ell with the linear P(k) only
-    # and adds the nonlinear part in the Limber approximation. For a thin lens bin that
-    # Limber part stays inaccurate up to high ell. The low-rank method keeps the full
-    # nonlinear galaxy power in the exact calculation: an SVD writes sqrt(P_g(k, z)) as
-    # a short sum of terms, each a function of k times a function of z, and FFTLog
-    # projects each term. It matters only for thin bins (width dz << 0.2); for broader
-    # bins FKEM is accurate and cheaper; used only when adopt_limber_gg: 0
-    nonlimber_lowrank_gg: 0
-    # nonlimber_lowrank_rank: number of SVD terms kept per lens bin (1-16; more = more
-    # exact, slower); used only when nonlimber_lowrank_gg: 1
-    nonlimber_lowrank_rank: 5
-    # nonlimber_lowrank_lmax: ell below which the low-rank method computes the exact C_ell
-    # (Limber above it); used only when nonlimber_lowrank_gg: 1
-    nonlimber_lowrank_lmax: 150
 
     # table limits
     # the options below are used only when use_emulator: 0 or 2
