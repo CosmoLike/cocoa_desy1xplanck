@@ -98,7 +98,7 @@ AMPLITUDE_BIAS_CUTS = {
 SIGMA8_WINDOW = (0.6, 1.0)
 
 
-def main(*, fisher=False):
+def main(*, fisher=False, ladders=None):
     """Parse the command line and run the shared comparison for this project.
 
     Arguments:
@@ -146,7 +146,13 @@ def main(*, fisher=False):
                         help="Override the automatically selected focused Fisher points")
     parser.add_argument("--mpi", action="store_true",
                         help="Distribute points and Fisher columns across MPI ranks")
+    parser.set_defaults(ladder=None, lcdm=False)
+    if fisher and ladders:
+        parser.add_argument("--ladder", choices=ladders,
+                            help="Run this accuracy ladder of check_fom_convergence.py")
     args = parser.parse_args()
+    if args.ladder and args.validate_fisher_steps:
+        parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")
     benchmark = project / "tests/fisher_reference"
     if args.probe != "shear":
         benchmark = benchmark / args.probe
@@ -223,10 +229,11 @@ def main(*, fisher=False):
         fisher_confirmation_settings=(
             {"accuracyboost": 3.0, "integration_accuracy": 2},
             {"AccuracyBoost": 3.0, "k_per_logint": 75},
-        ) if first_example else None,
+        ) if first_example and not args.ladder else None,
         seed=args.seed,
         limit=args.limit,
         fisher=fisher,
+        fisher_accuracy_ladder=ladders[args.ladder] if args.ladder else None,
         validate_fisher_steps=args.validate_fisher_steps,
         save_fisher_contours=args.save_fisher_contours,
         fisher_reference=None if args.no_fisher else fisher_reference,
