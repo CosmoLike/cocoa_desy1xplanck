@@ -803,6 +803,50 @@ python projects/desy1xplanck/tests/compare_emulator_camb.py --plot-only /path/to
 
 ## FoM convergence <a name="fom-convergence"></a>
 
+**Result: which setting Fisher forecasts use.** Fisher matrices of this
+project (figures of merit, MCMC proposal covariances) use the first
+joint rung of the `--ladder` runs:
+
+| Control | Examples (MCMC) | Fisher |
+| --- | ---: | ---: |
+| CosmoLike `accuracyboost` | 1 | 2 |
+| CosmoLike `integration_accuracy` | 0 | 1 |
+| CosmoLike `nonlimber_accuracyboost` (galaxy clustering) | 1 | 16 |
+| CAMB `AccuracyBoost` | 1 | 2 |
+| CAMB `k_per_logint` | 12 | 50 |
+
+Measured with the `--ladder` runs (saved records:
+[shear](../frozen/fom_ladder_shear.tsv),
+[6×2pt](../frozen/fom_ladder_6x2pt.tsv)). Each run gives three FoM
+targets from one Fisher matrix: $`(w_0,w_a)`$; $`(10^9 A_s,\Omega_m)`$
+with $`w_0,w_a`$ marginalized; and $`(10^9 A_s,\Omega_m)`$ in ΛCDM, with
+$`w_0=-1`$, $`w_a=0`$ fixed. A negative entry means the coarser setting
+overestimates the FoM. The last step, between the two highest rungs,
+decides the pass (below 1%).
+
+| Probe | FoM pair | Examples → Fisher setting | Fisher setting → next rung | Last step |
+| --- | --- | ---: | ---: | ---: |
+| shear | $`(w_0,w_a)`$ | −0.034% | −1.2×10⁻³% | +7.0×10⁻⁵% |
+| shear | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | −0.11% | −2.0×10⁻³% | −3.7×10⁻⁷% |
+| shear | $`(10^9 A_s,\Omega_m)`$, ΛCDM | −0.090% | −1.4×10⁻³% | +2.1×10⁻⁶% |
+| 6×2pt | $`(w_0,w_a)`$ | −0.062% | −0.017% | −4.1×10⁻⁴% |
+| 6×2pt | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | −0.043% | −6.2×10⁻³% | −1.9×10⁻⁴% |
+| 6×2pt | $`(10^9 A_s,\Omega_m)`$, ΛCDM | −0.022% | −1.2×10⁻³% | −2.0×10⁻⁴% |
+
+The Fisher setting is converged: above it the FoM moves by at most
+0.017%, far below the 1% limit. For this project the example settings
+would also have been good enough: their largest FoM change is −0.11%
+(shear, $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free). Fisher matrices
+still use the Fisher setting.
+
+The runs evaluate the frozen benchmark of
+[`fisher_reference/`](../fisher_reference), which has the accuracy
+settings of the examples but Halofit (`takahashi`) as nonlinear model,
+while the examples use HMCode2020. The entries are numerical-convergence
+ratios, which that change of nonlinear model is not expected to move.
+
+The rest of this section explains the estimate and the commands.
+
 The figure of merit (FoM) measures how tightly the forecast constrains
 $`w_0`$ and $`w_a`$ after the nuisance parameters are allowed to vary.
 This CAMB test uses the ordinary accuracy and physical prescription of each
@@ -813,7 +857,7 @@ area. Gaussian prior curvature enters the Fisher matrix, and prior bounds
 limit the stencil positions.
 
 **Mechanism.** The test disables non-Limber early exit throughout the
-baseline and both refinements. It computes the full derivative matrix at
+baseline and every refinement. It computes the full derivative matrix at
 the default accuracy. Fourth differences of the five predictions used
 for each derivative estimate numerical noise. By default, the step is 2.5%
 of a nonzero fiducial magnitude or one tenth of the proposal width at
@@ -849,7 +893,7 @@ F_q \simeq F_0 + \operatorname{diag}(a_q), \qquad S_q = F_q^{-1}.
 Here $`F_0`$ is the full default Fisher matrix, and each entry in
 $`a_q`$ is a fourth-difference estimate of the noise for one selected
 derivative at setting $`q`$, weighted by the inverse data covariance. The FoM
-uses the dark-energy block of $`S_q`$. Both refinements reevaluate the
+uses the dark-energy block of $`S_q`$. All refinements reevaluate the
 same selected derivatives. Their noise estimates use the same selection
 at the default and higher settings. The reported estimate evaluates these
 small matrices directly, not the first-order formula above: the FoM ratio
@@ -863,32 +907,19 @@ noise-free. This estimates convergence under the diagonal-noise model;
 it does not establish the absolute FoM accuracy. Noise in the other
 derivatives and smooth shifts of any derivative remain unmeasured.
 
-| Setting | Default | Higher | Highest |
-| --- | ---: | ---: | ---: |
-| CosmoLike `accuracyboost` | 1 | 2 | 3 |
-| CosmoLike `integration_accuracy` | 0 | 1 | 2 |
-| CAMB `AccuracyBoost` | 1 | 2 | 3 |
-| CAMB `k_per_logint` | 12 | 50 | 75 |
+**Quick screen.** Without `--ladder`, the check runs the four settings
+below and passes when the estimated FoM change between the last two
+(Highest → Highest+1) is below 1%. It keeps the non-Limber radial boost
+at its example value, so it cannot find the Fisher setting for probes
+with galaxy clustering; it is a quick check only. The Fisher setting
+comes from the `--ladder` runs above.
 
-Only these controls change between the three calculations; the per-probe
-`integration_accuracy_xy` multipliers and the non-Limber boost keep their
-example values.
-
-The cosmic-shear check gives these estimated changes between settings.
-The `gg` and `gs` early-exit branches apply to galaxy clustering and
-galaxy–galaxy lensing, so the cosmic-shear estimates still apply.
-
-| Likelihood | Default → higher | Higher → highest |
-| --- | ---: | ---: |
-| Cosmic shear | −0.034% | −1.2×10⁻³% |
-
-The check requires an estimated FoM change below 1% from the higher to
-the highest setting. The 3×2pt and 6×2pt screens await recalculation with
-early exit disabled.
-
-**Selected columns in the cosmic-shear check**
-
-- Cosmic shear — `H0`, `DES_DZ_S4`, `omegam`, `DES_DZ_S1`, `DES_DZ_S3`, `w`, `w0pwa`.
+| Control | Default | Higher | Highest | Highest+1 |
+| --- | ---: | ---: | ---: | ---: |
+| CosmoLike `accuracyboost` | 1 | 2 | 3 | 4 |
+| CosmoLike `integration_accuracy` | 0 | 1 | 2 | 3 |
+| CAMB `AccuracyBoost` | 1 | 2 | 3 | 4 |
+| CAMB `k_per_logint` | 12 | 50 | 75 | 100 |
 
 Choose `--probe shear` (default) or `--probe 6x2pt`.
 
@@ -926,6 +957,25 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
 
 The run directory contains `fisher/fom_accuracy.tsv`, the effective
 settings, and the measured and omitted columns.
+
+**Step :three:** Run the ladders behind the Result block, one per probe,
+with fresh `--output` folders. Each run writes its rung table to
+`fisher/fom_accuracy.tsv`. The commands below use the macOS launcher; on
+Linux, use the `mpirun` options of Step :two:.
+
+- shear
+
+      mpirun -n 2 --bind-to none python -m mpi4py \
+        projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
+        --probe shear --ladder joint \
+        --output projects/desy1xplanck/chains/fom_ladder/shear
+
+- 6×2pt
+
+      mpirun -n 2 --bind-to none python -m mpi4py \
+        projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
+        --probe 6x2pt --ladder radial_then_joint \
+        --output projects/desy1xplanck/chains/fom_ladder/6x2pt
 
 ## Appendix <a name="appendix"></a>
 

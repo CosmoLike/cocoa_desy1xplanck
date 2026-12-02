@@ -1,6 +1,7 @@
 # FoM convergence ladder record: desy1xplanck, shear
-# Three targets from one Fisher matrix: w0_wa = (w0, wa); As_Om_w0wa = (10^9 A_s, Omega_m)
-# marginalized over w0, wa; As_Om_lcdm = (10^9 A_s, Omega_m) with w0 = -1, wa = 0 fixed.
+# Targets from one Fisher matrix: w0_wa = (w0, wa); As_Om_w0wa = (10^9 A_s, Omega_m)
+# marginalized over w0, wa; As_Om_lcdm = (10^9 A_s, Omega_m) with w0 = -1, wa = 0 fixed
+# (an --lcdm run has the single target As_Om, w0 and wa fixed).
 # Run 2026-12-01/02, from Cocoa/ with the cocoa environment:
 #   OMP_NUM_THREADS=2 mpirun -n 2 --bind-to none python -m mpi4py projects/desy1xplanck/tests/check_fom_convergence.py --mpi --probe shear --ladder joint --output projects/desy1xplanck/chains/fom_ladder_20261201_overnight/shear
 # Code: cosmolike_core cc670ab, desy1xplanck ac625fe (tests/check_fom_convergence.py).
