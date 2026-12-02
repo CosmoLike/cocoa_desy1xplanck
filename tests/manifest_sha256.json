@@ -66,6 +66,8 @@
     "frozen/data/tatt_desy1xplanck_ones.dataset": "e133fd21b6db75cad2d4ec9cf5d19e6dc8a39c417f728e5efedb849f1e1c72c0",
     "frozen/emulator_precision/focused_25.txt": "3ff6333016343ed8d142b625463224cde07ee97b9696def0545c34df5f839fd3",
     "frozen/emulator_precision/prior_50.txt": "3444129f80656241a291e92dd245a86623a0ff2e5ba8f1cbd0a3976c3ffa5ce6",
+    "frozen/fom_ladder_6x2pt.tsv": "89f57ce5c5604ccf831cf7933ec92a2bbf39e81f4b00eb91a3bf1e436c642815",
+    "frozen/fom_ladder_shear.tsv": "70147ec993f04aa9db9491432b23b5cdafb61ef529d430cad45f10f2e6cb792e",
     "frozen/frozen_config_example1.py": "c693edf6535261752a71422dd25776c1f3f5f46bf009dfeaf67e0fa57167977f",
     "frozen/frozen_config_example2.py": "762f5dc79a6a71810fb34547a611f771aadb75f2e68324309e0ad2d1d8f93629",
     "frozen/frozen_config_example2_2x2pt.py": "6f0a1f6b790ba82e324eb7a8c771e8572400cc80a83f9a8dd2381bd92b5cf0af",
