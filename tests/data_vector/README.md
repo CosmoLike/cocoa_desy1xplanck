@@ -408,10 +408,11 @@ CosmoLike requests power to `kmax_boltzmann × accuracyboost`.
 pushed predictions and the masked precision. Each test run evaluates
 the ordinary predictions and reads that saved file.
 
-Pending (regeneration): the counts and the figure below were measured
-with the earlier ordinary side (NLA with CAMB `AccuracyBoost: 1.05`,
-`k_per_logint: 10` and `kmax: 10`), not with the example as its samplers
-run it.
+> [!NOTE]
+> Pending (regeneration): the counts and the figure below were measured
+> with the earlier ordinary side (NLA with CAMB `AccuracyBoost: 1.05`,
+> `k_per_logint: 10` and `kmax: 10`), not with the example as its samplers
+> run it.
 
 Of the 50 predictions, 18 met the target. The median Δχ² was 0.32 and
 the largest was 4.0×10² at seed 148.
@@ -430,6 +431,8 @@ respectively. [Saved 6×2pt NLA contours](../fisher_reference/6x2pt/contours.jso
 Run from the activated `Cocoa/` directory with the thread settings in
 [Running the tests](#run_tests).
 
+**Compare with the saved vectors**
+
 **Step :one:** Compare the ordinary predictions with the saved vectors.
 
 ```bash
@@ -440,6 +443,8 @@ The run prints where it wrote the figure and its plotted values.
 `COCOA_ACCURACY_NMODELS_FIGURES` can set that directory.
 
 To refresh the pushed reference, use the same environment.
+
+**Refresh the saved vectors**
 
 **Step :one:** Recompute and save the 50 pushed predictions.
 

@@ -7,10 +7,11 @@
 3. [Running Hybrid Cosmolike-ML emulators](#desy1xplanck_examples_emul2)
     1. [Hybrid example files](#emul2_example_files)
     2. [Cobaya MCMC](#emul2_mcmc)
-    3. [Minimization and profiles](#emul2_min_profiles)
-    4. [Nautilus](#emul2_nautilus)
-    5. [Emulator design and optional approximations](#emul2_design)
-    6. [MPI across nodes](#mpi_across_nodes)
+    3. [PolyChord](#emul2_polychord)
+    4. [Minimization and profiles](#emul2_min_profiles)
+    5. [Nautilus](#emul2_nautilus)
+    6. [Emulator design and optional approximations](#emul2_design)
+    7. [MPI across nodes](#mpi_across_nodes)
 4. [Unit tests](#desy1xplanck_unit_tests)
 5. [Exploring notebooks](#notebooks)
 6. [The notebook wrappers](#desy1xplanck_wrappers)
@@ -341,6 +342,52 @@ export CUDA_VISIBLE_DEVICES=""
 
       mpirun -n 4 --oversubscribe \
         cobaya-run ./projects/desy1xplanck/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
+
+
+### PolyChord <a name="emul2_polychord"></a>
+
+PolyChord requires its optional Cocoa installation component. With Cocoa
+activated in Bash from `cocoa/Cocoa/`, run the steps below.
+
+**Step :one:**: Select the number of OpenMP cores (below, we set it to 8).
+
+  - Linux
+
+        export OMP_NUM_THREADS=8; export OMP_PROC_BIND=close; \
+        export OMP_PLACES=cores; export OMP_DYNAMIC=FALSE; \
+        export OPENBLAS_NUM_THREADS=1; export MKL_NUM_THREADS=1
+
+  - macOS (arm)
+
+        export OMP_NUM_THREADS=8; export OMP_PROC_BIND=disabled; \
+        export OMP_PLACES=cores; export OMP_DYNAMIC=FALSE; \
+        export OPENBLAS_NUM_THREADS=1; export MKL_NUM_THREADS=1
+
+**Step :two:**: remove GPU access on Linux; these examples use the CPU.
+
+```bash
+export CUDA_VISIBLE_DEVICES=""
+```
+
+**Step :three:**: start the PolyChord example.
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 90 --oversubscribe \
+        --mca pml ob1 --mca btl vader,tcp,self \
+        -x PATH -x LD_LIBRARY_PATH -x PYTHONPATH -x CONDA_PREFIX -x ROOTDIR \
+        -x OMP_NUM_THREADS -x OMP_PROC_BIND -x OMP_PLACES -x OMP_DYNAMIC \
+        -x OPENBLAS_NUM_THREADS -x MKL_NUM_THREADS -x CLIK_PATH -x CLIK_DATA \
+        -x CLIK_PLUGIN -x CUDA_VISIBLE_DEVICES --mca mpi_yield_when_idle 1 \
+        --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0 \
+        --bind-to core:overload-allowed --report-bindings \
+        --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
+        cobaya-run ./projects/desy1xplanck/poly/EXAMPLE_EMUL2_POLY1.yaml
+
+- macOS (arm)
+
+      mpirun -n 12 --oversubscribe \
+        cobaya-run ./projects/desy1xplanck/poly/EXAMPLE_EMUL2_POLY1.yaml
 
 
 ### Minimization and profiles <a name="emul2_min_profiles"></a>

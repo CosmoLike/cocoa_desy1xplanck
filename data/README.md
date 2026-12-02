@@ -16,7 +16,13 @@ This folder holds the DES Y3 × Planck PR4 6x2pt data set: the measured data vec
 | `baryons_logPkR.h5` | the ratios $P_{\rm hydro}(k,z)/P_{\rm DMO}(k,z)$ of hydrodynamical simulations, read only by a run that builds the baryon principal components (`create_baryon_pca: True`) or contaminates the data vector with one simulation (`add_baryons_on_dv: True`). Stored with Git LFS |
 | `cmb_data/` | the CMB-lensing inputs of the next table |
 
-## CMB-lensing inputs (`cmb_data/`)
+# Table of contents
+
+1. [CMB-lensing inputs (`cmb_data/`)](#cmb_lensing_inputs_cmb_data)
+2. [Git LFS](#git_lfs)
+3. [The tests' copy](#the_tests_copy)
+
+## CMB-lensing inputs (`cmb_data/`) <a name="cmb_lensing_inputs_cmb_data"></a>
 
 | file or folder | content |
 |---|---|
@@ -28,10 +34,10 @@ This folder holds the DES Y3 × Planck PR4 6x2pt data set: the measured data vec
 
 The folders `dr4_consext8_CMBmarged`, `pp_agr2_CMBmarged`, and `pp_consext8_CMBmarged` each have a README that describes their files.
 
-## Git LFS
+## Git LFS <a name="git_lfs"></a>
 
 The covariance `DESY3xPlanckPR4_6x2pt_baseline_archive.covmat` and `baryons_logPkR.h5` are stored with Git LFS (the patterns are in `../.gitattributes`). A clone without `git lfs pull` holds a pointer file in place of each, and the likelihoods cannot load it.
 
-## The tests' copy
+## The tests' copy <a name="the_tests_copy"></a>
 
 The unit tests keep their own copy of the data set under `../tests/frozen/data`, protected by `../tests/manifest_sha256.json`, so a change to a file of this folder does not reach them until the snapshot is refreshed (see [tests/data_vector/README.md](../tests/data_vector/README.md#frozen_copy)).

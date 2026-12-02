@@ -37,6 +37,12 @@ stop with a clear message instead of returning numbers computed from
 the earlier settings. The sequences here include the source-bin count
 changed under the CMB lensing cross-correlation.
 
+# Table of contents
+
+1. [Running the tests](#running_tests)
+2. [Checking the hybrid examples](#hybrid_example_checks)
+3. [Slower numerical checks](#slower_checks)
+
 ## Running the tests <a name="running_tests"></a>
 
 These steps assume Cocoa and this project are installed, the Cocoa Conda environment
