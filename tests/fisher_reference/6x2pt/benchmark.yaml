@@ -565,6 +565,12 @@ likelihood:
 prior:
   emulator_omegabh2_cap: 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else
     -np.inf'
+  # ns inside the training box of emulmps/npce_emul and w0wa_mead2020 (metadata.joblib)
+  emulator_ns_cap: "lambda ns: 0.0 if ns <= 1.0625 else -np.inf"
+  # w0 inside the range where the w0wa H(z) network of emulbaosn (BAO_SN_RES/w0wa) is accurate
+  emulator_w_cap: "lambda w: 0.0 if w >= -1.35 else -np.inf"
+  # w0 + wa inside the range where the same network is accurate
+  emulator_w0pwa_cap: "lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf"
   amplitude_cut_DES_B1_1: 'lambda As_1e9, DES_B1_1: 0.0 if (As_1e9/2.1)*(DES_B1_1/1.5)**2
     <= 8 else -np.inf'
   amplitude_cut_DES_B1_2: 'lambda As_1e9, DES_B1_2: 0.0 if (As_1e9/2.1)*(DES_B1_2/1.8)**2
