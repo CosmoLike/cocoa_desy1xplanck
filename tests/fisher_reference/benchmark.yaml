@@ -31,7 +31,7 @@ likelihood:
     IA_code: 0
     add_baryons_on_dv: false
     which_bsims_add_on_dv: antilles-2
-    use_baryon_pca: false
+    use_baryon_pca: true
     create_baryon_pca: false
     baryon_pca_select_sims: antilles-2-99/antilles-101-378/antilles-380-400
     filename_baryon_pca: ./projects/desy1xplanck/chains/pca.txt
@@ -110,24 +110,10 @@ likelihood:
         value: 0
         latex: A_\mathrm{1-IA,DES}^4
       DES_A2_1:
-        prior:
-          min: -5.0
-          max: 5.0
-        ref:
-          dist: norm
-          loc: -1.36
-          scale: 0.2
-        proposal: 0.2
+        value: 0.0
         latex: A_\mathrm{2-IA,DES}^1
       DES_A2_2:
-        prior:
-          min: -5.0
-          max: 5.0
-        ref:
-          dist: norm
-          loc: -2.5
-          scale: 0.2
-        proposal: 0.2
+        value: 0.0
         latex: A_\mathrm{2-IA,DES}^2
       DES_A2_3:
         value: 0.0
@@ -136,14 +122,7 @@ likelihood:
         value: 0.0
         latex: A_\mathrm{2-IA,DES}^4
       DES_BTA_1:
-        prior:
-          min: 0.0
-          max: 2.0
-        ref:
-          dist: norm
-          loc: 1.0
-          scale: 0.1
-        proposal: 0.1
+        value: 0.0
         latex: A_\mathrm{BTA-IA,DES}^1
       DES_BTA_2:
         value: 0
@@ -202,7 +181,14 @@ likelihood:
         value: 0.0
         latex: Q_\mathrm{DES}^1
       DES_BARYON_Q2:
-        value: 0.0
+        prior:
+          min: -4.0
+          max: 4.0
+        ref:
+          dist: norm
+          loc: 2.0
+          scale: 0.5
+        proposal: 0.5
         latex: Q_\mathrm{DES}^2
       DES_BARYON_Q3:
         value: 0.0
@@ -363,7 +349,14 @@ params:
     value: 0.0
     latex: Q_\mathrm{DES}^1
   DES_BARYON_Q2:
-    value: 0.0
+    prior:
+      min: -4.0
+      max: 4.0
+    ref:
+      dist: norm
+      loc: 2.0
+      scale: 0.5
+    proposal: 0.5
     latex: Q_\mathrm{DES}^2
   DES_DZ_S1:
     prior:
@@ -436,24 +429,10 @@ params:
     value: 0
     latex: A_\mathrm{1-IA,DES}^4
   DES_A2_1:
-    prior:
-      min: -5.0
-      max: 5.0
-    ref:
-      dist: norm
-      loc: -1.36
-      scale: 0.2
-    proposal: 0.2
+    value: 0.0
     latex: A_\mathrm{2-IA,DES}^1
   DES_A2_2:
-    prior:
-      min: -5.0
-      max: 5.0
-    ref:
-      dist: norm
-      loc: -2.5
-      scale: 0.2
-    proposal: 0.2
+    value: 0.0
     latex: A_\mathrm{2-IA,DES}^2
   DES_A2_3:
     value: 0.0
@@ -462,14 +441,7 @@ params:
     value: 0.0
     latex: A_\mathrm{2-IA,DES}^4
   DES_BTA_1:
-    prior:
-      min: 0.0
-      max: 2.0
-    ref:
-      dist: norm
-      loc: 1.0
-      scale: 0.1
-    proposal: 0.1
+    value: 0.0
     latex: A_\mathrm{BTA-IA,DES}^1
   DES_BTA_2:
     value: 0
@@ -598,7 +570,5 @@ sampler:
       DES_M4: -0.0369
       DES_A1_1: -0.7
       DES_A1_2: -1.7
-      DES_A2_1: 0.0
-      DES_BTA_1: 0.0
-      DES_A2_2: -1.51541
+      DES_BARYON_Q2: 0.0
 output: ./projects/desy1xplanck/chains/EXAMPLE_EVALUATE1

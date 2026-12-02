@@ -746,7 +746,9 @@ Add `--probe 6x2pt` to the standalone command below to run the fixed
 E5, the pytest wrapper of this comparison in `test_emul2.py`, reads the
 saved `benchmark.yaml` in [fisher_reference/](../fisher_reference/).
 The benchmark fixes the likelihood, data selection, sampled parameters,
-fiducial and normal numerical controls.
+fiducial and normal numerical controls. It follows `EXAMPLE_EVALUATE1.yaml`
+with the baryon PCA on: it samples `DES_BARYON_Q2` and fixes
+`DES_BARYON_Q1` at 0, as every Fisher calculation does.
 
 The accuracy test evaluates CAMB and the candidate at the fixed
 [50 broad and 25 focused points](../fisher_reference/) and stores both

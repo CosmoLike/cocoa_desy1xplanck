@@ -272,7 +272,9 @@ Both configurations use `Y3xPlanckPR4.dataset`, a $\Lambda$CDM cosmology
 and NLA intrinsic alignments (`IA_model: 0`, with the TATT-only amplitudes
 fixed at zero). Configuration **1** uses `desy1xplanck.cosmic_shear` and
 samples the baryon principal-component amplitudes (`use_baryon_pca: True`)
-in every file. PolyChord requires its optional Cocoa installation
+in every file, with flat priors `DES_BARYON_Q1` in [-6, 20] and
+`DES_BARYON_Q2` in [-4, 4]; Fisher calculations fix `DES_BARYON_Q1` at 0.
+PolyChord requires its optional Cocoa installation
 component. Configuration **2** uses `desy1xplanck.combo_6x2pt` without the
 baryon PCA.
 
