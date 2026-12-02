@@ -42,7 +42,12 @@ sampler:
 covariance:
   space: real
   # Internal refinements inherit covariance/default.yaml for this survey.
+  # accuracy_boost: density of the covariance code's interpolation tables and its
+  # multipole cutoffs; separate from the likelihood's accuracyboost (1 = default)
   accuracy_boost: 1
+  # integration_accuracy: level of the covariance quadratures, separate from the
+  # likelihood's: levels 0/1/2/3/4 use the 96/128/256/512/1024-node Gauss-Legendre
+  # rule; accuracy_boost never changes it
   integration_accuracy: 0
   # Gaussian spectra only; SSC/cNG keep their existing model.
   gaussian:

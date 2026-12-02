@@ -92,6 +92,12 @@ AMPLITUDE_BIAS_CUTS = {
 }
 
 
+# E5 compares only points whose CAMB sigma8 lies in this window, the
+# fiducial region the samplers reach: random and focused points outside
+# it are drawn again; rows of a --points table outside it are not scored.
+SIGMA8_WINDOW = (0.6, 1.0)
+
+
 def main(*, fisher=False):
     """Parse the command line and run the shared comparison for this project.
 
@@ -198,6 +204,7 @@ def main(*, fisher=False):
                      (project / args.configuration).resolve() == project / "EXAMPLE_EVALUATE1.yaml")
     cuts = AMPLITUDE_BIAS_CUTS if fisher and standard_configuration and args.probe != "shear" else None
     failed = run_matter_emulator_prior_check(
+        sigma8_window=SIGMA8_WINDOW,
         amplitude_bias_cuts=cuts,
         project=project,
         mpi_comm=mpi_comm,
