@@ -37,6 +37,8 @@ stop with a clear message instead of returning numbers computed from
 the earlier settings. The sequences here include the source-bin count
 changed under the CMB lensing cross-correlation.
 
+## Running the tests <a name="running_tests"></a>
+
 These steps assume Cocoa and this project are installed, the Cocoa Conda environment
 is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
 
@@ -85,6 +87,10 @@ Do not regenerate references to silence an unexplained failure. The
 reference-update procedure and its limits; the covariance sector stores no
 reference values.
 
+## Checking the hybrid examples <a name="hybrid_example_checks"></a>
+
+Use the activated `Cocoa/` directory, as in [Running the tests](#running_tests).
+
 Hybrid examples can be checked without sampling:
 
 **Step :one:**: check configuration 1.
@@ -98,6 +104,8 @@ python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 ```bash
 python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 ```
+
+## Slower numerical checks <a name="slower_checks"></a>
 
 Two slower numerical checks have their own sections in the data-vector guide:
 

@@ -1,8 +1,16 @@
 # Table of contents <a name="table_of_contents"></a>
 
 1. [Running Cosmolike projects (Basic instructions)](#desy1xplanck_running_cosmolike_projects)
+    1. [Jupyter notebooks](#running_notebooks)
+    2. [Running the examples](#running_examples)
 2. [Baryonic feedback on EXAMPLE_EVALUATE1](#desy1xplanck_baryonic_feedback)
 3. [Running Hybrid Cosmolike-ML emulators](#desy1xplanck_examples_emul2)
+    1. [Hybrid example files](#emul2_example_files)
+    2. [Cobaya MCMC](#emul2_mcmc)
+    3. [Minimization and profiles](#emul2_min_profiles)
+    4. [Nautilus](#emul2_nautilus)
+    5. [Emulator design and optional approximations](#emul2_design)
+    6. [MPI across nodes](#mpi_across_nodes)
 4. [Unit tests](#desy1xplanck_unit_tests)
 5. [Exploring notebooks](#notebooks)
 6. [The notebook wrappers](#desy1xplanck_wrappers)
@@ -53,8 +61,10 @@ From `Cocoa/Readme` instructions:
 >
 >       source ./projects/desy1xplanck/scripts/compile_desy1xplanck.sh
 
+### Jupyter notebooks <a name="running_notebooks"></a>
+
 > [!TIP]
-> Assuming Cocoa is installed on a local (not remote!) machine, type the command below after step 2️⃣ to run Jupyter Notebooks.
+> Assuming Cocoa is installed on a local (not remote!) machine, type the command below after Step :two: of [Running the examples](#running_examples) to run Jupyter Notebooks.
 >
 >     jupyter notebook --no-browser --port=8888
 >
@@ -71,6 +81,8 @@ From `Cocoa/Readme` instructions:
 >     [... NotebookApp] or http://127.0.0.1:8888/?token=XXX
 >
 > The project desy1xplanck contains jupyter notebook examples located at `projects/desy1xplanck`.
+
+### Running the examples <a name="running_examples"></a>
 
 To run the example
 
@@ -259,6 +271,8 @@ per MPI rank (`OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`); on macOS also
 use `VECLIB_MAXIMUM_THREADS=1`. The Python sampler entry points set these
 BLAS limits before importing numerical libraries.
 
+### Hybrid example files <a name="emul2_example_files"></a>
+
 | Example | Configuration 1 | Configuration 2 |
 |---|---|---|
 | Fixed evaluation | [EXAMPLE_EMUL2_EVALUATE1.yaml](EXAMPLE_EMUL2_EVALUATE1.yaml) | [EXAMPLE_EMUL2_EVALUATE2.yaml](EXAMPLE_EMUL2_EVALUATE2.yaml) |
@@ -286,7 +300,7 @@ the specified fiducial and prints the sampled parameter order without sampling.
 Use an unused `--outroot` for a new run. Nautilus can continue a matching
 unfinished checkpoint at the same prefix with `--resume`.
 
-### Cobaya MCMC
+### Cobaya MCMC <a name="emul2_mcmc"></a>
 
 With Cocoa activated in Bash from `cocoa/Cocoa/`, run the first MCMC
 example. Use configuration
@@ -329,7 +343,7 @@ export CUDA_VISIBLE_DEVICES=""
         cobaya-run ./projects/desy1xplanck/mcmc/EXAMPLE_EMUL2_MCMC1.yaml
 
 
-### Minimization, profiles and Nautilus
+### Minimization and profiles <a name="emul2_min_profiles"></a>
 
 These steps assume Cocoa and this project are installed, the Cocoa Conda environment
 is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
@@ -402,7 +416,46 @@ python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
         python ./projects/desy1xplanck/prof/EXAMPLE_EMUL2_PROFILE1.py --profile ns --nstw 200 --numpts 11 --factor 1 --minfile ./projects/desy1xplanck/chains/hybrid_min1.json --outroot hybrid_profile1
 
 
-**Step :six:**: run Nautilus as an independent sampling example.
+The annealed Emcee search follows the DES × Planck template. Its objective
+is **−2 log posterior**, including nuisance and cosmological priors; the
+profile is therefore a penalized profile, not a pure likelihood profile.
+`--nstw` sets steps per walker per temperature. More steps and independent
+starts are needed to assess whether a minimum is reliable.
+
+Pass a sampled parameter name with `--profile`, such as `--profile ns`.
+`--factor` gives the half-width in proposal standard deviations, clipped to
+the prior bounds. `--cov` accepts a covariance whose header lists the sampled
+parameters in order; without it, the prior covariance sets the proposal.
+The minimum JSON must come from the same evaluate YAML and parameter order.
+Older plain-text minimum files are not accepted. Set any additional priors
+in the input YAML; these scripts do not insert hidden cosmological priors.
+
+### Nautilus <a name="emul2_nautilus"></a>
+
+These steps assume Cocoa and this project are installed, the Cocoa Conda environment
+is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
+
+**Step :one:**: Select the number of OpenMP cores (below, we set it to 8).
+
+  - Linux
+
+        export OMP_NUM_THREADS=8; export OMP_PROC_BIND=close; \
+        export OMP_PLACES=cores; export OMP_DYNAMIC=FALSE; \
+        export OPENBLAS_NUM_THREADS=1; export MKL_NUM_THREADS=1
+
+  - macOS (arm)
+
+        export OMP_NUM_THREADS=8; export OMP_PROC_BIND=disabled; \
+        export OMP_PLACES=cores; export OMP_DYNAMIC=FALSE; \
+        export OPENBLAS_NUM_THREADS=1; export MKL_NUM_THREADS=1
+
+**Step :two:**: remove GPU access on Linux; these examples use the CPU.
+
+```bash
+export CUDA_VISIBLE_DEVICES=""
+```
+
+**Step :three:**: run Nautilus as an independent sampling example.
 
 - Linux
 
@@ -444,21 +497,6 @@ python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE1.py --check
 > Both options control proposal generation. Nautilus checks that the
 > likelihood and priors match the saved input on resume.
 
-
-The annealed Emcee search follows the DES × Planck template. Its objective
-is **−2 log posterior**, including nuisance and cosmological priors; the
-profile is therefore a penalized profile, not a pure likelihood profile.
-`--nstw` sets steps per walker per temperature. More steps and independent
-starts are needed to assess whether a minimum is reliable.
-
-Pass a sampled parameter name with `--profile`, such as `--profile ns`.
-`--factor` gives the half-width in proposal standard deviations, clipped to
-the prior bounds. `--cov` accepts a covariance whose header lists the sampled
-parameters in order; without it, the prior covariance sets the proposal.
-The minimum JSON must come from the same evaluate YAML and parameter order.
-Older plain-text minimum files are not accepted. Set any additional priors
-in the input YAML; these scripts do not insert hidden cosmological priors.
-
 Nautilus writes weighted GetDist-compatible rows and a YAML convergence
 record. Reaching `--maxfeval` is not convergence. If the budget ends before
 any posterior samples are retained, only the checkpoint and a YAML record
@@ -468,7 +506,7 @@ once as additional log weight. Evidence with unnormalized external priors
 has that normalization limitation. These examples do not certify emulator
 accuracy or posterior convergence.
 
-### Emulator design and optional approximations
+### Emulator design and optional approximations <a name="emul2_design"></a>
 
 Details on the matter power spectrum emulator designs will be presented in the
 [emulator_code](https://github.com/CosmoLike/emulators_code) repository.
