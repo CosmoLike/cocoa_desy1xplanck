@@ -241,7 +241,7 @@ def configure(**overrides):
     """
     if "nonlimber_zmax" in overrides:
         endpoint = float(overrides["nonlimber_zmax"])
-        if not np.isfinite(endpoint) or endpoint < 4.0:
+        if not np.isfinite(endpoint) or 4.0 > endpoint:
             raise ValueError(f"nonlimber_zmax = {endpoint}; choose a finite value >= 4.0")
 
     if overrides.get("photoz_histogram_akima", 0) not in (0, 1):

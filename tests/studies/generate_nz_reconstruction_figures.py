@@ -19,7 +19,7 @@ sys.path.insert(0, str(CORE))
 from cosmolike_notebook_utils.plot_nz_reconstruction import plot_nz_four_reconstructions
 
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     directory = STUDIES / "results"
     plot_nz_four_reconstructions(
         report_file=directory / "probability.json",

@@ -51,5 +51,5 @@ from cocoa_hybrid_sampling import run
 
 # The block runs only when this file is executed as a script, not when
 # another module imports it.
-if __name__ == "__main__":
+if "__main__" == __name__:
     run(mode="profile", project=project, example=2)

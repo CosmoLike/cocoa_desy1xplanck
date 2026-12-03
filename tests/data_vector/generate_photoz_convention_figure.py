@@ -36,7 +36,7 @@ import cocoa_test_utils as u
 # shim import above already put the core folder on the module path)
 import cocoa_testing_figures as figs
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     figs.photoz_convention_figures(
         u,
         out_dir=FIGURES,

@@ -65,7 +65,7 @@ from cosmolike_notebook_utils.covariance.command_line import run_covariance
 # native measurement space of this project (angular bins); joint=False
 # selects the galaxy/shear layout (True is the cluster 6x2pt+N layout of
 # another project).
-if __name__ == "__main__":
+if "__main__" == __name__:
     run_covariance(
         interface=ci,
         survey=survey,

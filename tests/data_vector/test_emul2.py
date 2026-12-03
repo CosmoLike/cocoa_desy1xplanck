@@ -105,7 +105,7 @@ class TestHybridEmulator(unittest.TestCase):
         environment["VECLIB_MAXIMUM_THREADS"] = "1"
         print(f"E5 {probe} hybrid emulator vector accuracy: {output}", flush=True)
         frozen = project / "tests/fisher_reference"
-        if probe != "shear":
+        if "shear" != probe:
             frozen = frozen / probe
         prior = frozen / "prior_50.txt"
         focused = frozen / "focused_25.txt"
@@ -146,5 +146,5 @@ class TestHybridEmulator(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     unittest.main(verbosity=2)

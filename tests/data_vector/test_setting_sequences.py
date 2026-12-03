@@ -65,5 +65,5 @@ TestSettingSequences = u.setting_sequence_suite(
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays
 # idle under pytest
-if __name__ == "__main__":
+if "__main__" == __name__:
     unittest.main(verbosity=2)

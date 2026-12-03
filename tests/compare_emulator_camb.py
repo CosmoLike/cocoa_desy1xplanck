@@ -244,7 +244,7 @@ def main(
     if args.ladder and args.validate_fisher_steps:
         parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")
     benchmark = project / "tests/fisher_reference"
-    if args.probe != "shear":
+    if "shear" != args.probe:
         benchmark = benchmark / args.probe
     benchmark_yaml = benchmark / "benchmark.yaml"
     if args.configuration is None:
@@ -257,13 +257,13 @@ def main(
     if args.mpi:
         from mpi4py import MPI
         mpi_comm = MPI.COMM_WORLD
-    elif int(os.environ.get("OMPI_COMM_WORLD_SIZE", "1")) > 1:
+    elif 1 < int(os.environ.get("OMPI_COMM_WORLD_SIZE", "1")):
         parser.error("Use --mpi with mpirun to distribute work without duplicate writes.")
-    if args.models < 1 or args.limit <= 0:
+    if 1 > args.models or 0 >= args.limit:
         parser.error("models and limit must be positive")
     points_file = args.points.resolve() if args.points is not None else None
     if args.plot_only is not None:
-        if mpi_comm is not None and mpi_comm.Get_rank() != 0:
+        if mpi_comm is not None and 0 != mpi_comm.Get_rank():
             sys.exit(0)
         output = args.plot_only.resolve()
         local = output / "local"
@@ -281,8 +281,8 @@ def main(
     # Use the saved cosmologies for the standard benchmark run.
     # The standard run (benchmark YAML, 50 models, seed 137, no
     # --points table) reads the saved point tables instead of drawing.
-    fixed_points = (standard_configuration and args.models == 50
-                    and args.seed == 137 and points_file is None)
+    fixed_points = (standard_configuration and 50 == args.models
+                    and 137 == args.seed and points_file is None)
     fisher_reference = args.fisher_reference
     if fisher_reference is not None:
         fisher_reference = fisher_reference.resolve()
@@ -296,9 +296,9 @@ def main(
     if standard_configuration and fisher_reference is None:
         fisher_reference = benchmark
     os.chdir(root)
-    first_example = ((standard_configuration and args.probe == "shear") or
+    first_example = ((standard_configuration and "shear" == args.probe) or
                      (project / args.configuration).resolve() == project / "EXAMPLE_EVALUATE1.yaml")
-    cuts = AMPLITUDE_BIAS_CUTS if fisher and standard_configuration and args.probe != "shear" else None
+    cuts = AMPLITUDE_BIAS_CUTS if fisher and standard_configuration and "shear" != args.probe else None
     failed = run_matter_emulator_prior_check(
         sigma8_window=SIGMA8_WINDOW,
         amplitude_bias_cuts=cuts,
@@ -336,5 +336,5 @@ def main(
     )
     sys.exit(1 if failed else 0)
 
-if __name__ == "__main__":
+if "__main__" == __name__:
     main()

@@ -84,8 +84,8 @@ def test_native_accuracy_guard():
             capture_output=True,
             text=True,
         )
-        if abs(level) <= 126:
-            assert result.returncode == 0, result.stdout + result.stderr
+        if 126 >= abs(level):
+            assert 0 == result.returncode, result.stdout + result.stderr
         else:
-            assert result.returncode != 0
+            assert 0 != result.returncode
             assert "must be in [-126, 126]" in result.stdout + result.stderr
