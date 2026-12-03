@@ -183,16 +183,16 @@ The frozen configurations, the accuracy checks A0-A6, the hybrid-emulator
 benchmarks and the default tier of the FoM convergence check use the
 CAMB settings of the examples, which are the same in both. The
 [N-random-models check](#nmodels_check) reads `EXAMPLE_EVALUATE2.yaml`
-but replaces its CAMB settings with the shared baseline of that check.
+with its CAMB settings unchanged.
 The high-accuracy side of the accuracy and N-random-models checks
 raises both to `AccuracyBoost` 2, `k_per_logint` 50 and `kmax`
 50 Mpc⁻¹.
 
-| Setting | Examples and benchmarks | N-random-models check |
-| --- | ---: | ---: |
-| `AccuracyBoost` | 1.0 | 1.05 |
-| `k_per_logint` | 12 | 10 |
-| `kmax` (Mpc⁻¹) | 10 | 10 |
+| Setting | Examples and benchmarks |
+| --- | ---: |
+| `AccuracyBoost` | 1.0 |
+| `k_per_logint` | 12 |
+| `kmax` (Mpc⁻¹) | 10 |
 
 ### The CFASTPT vs FASTPT comparison (`test_matter_power.py`, tests 15-17) <a name="cfastpt_fastpt"></a>
 
