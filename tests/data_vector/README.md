@@ -236,7 +236,7 @@ project; absolute runtimes depend on the machine.
 
 ![The 30 comparison points, colored by the per-point difference](cfastpt_vs_fastpt_points.png)
 
-Measured on 2026-09-23:
+Measured values:
 
 - Test 16 (6x2pt): max $\Delta\chi^2 = 0.000245$ at the defaults,
   $0.000134$ at the pushed camb/cosmolike settings,
@@ -252,7 +252,7 @@ Measured on 2026-09-23:
   $0.000249$. Every run stays well inside the $\Delta\chi^2 = 0.2$ band.
 
 > [!Warning]
-> The 6x2pt sweep cannot run under `--mask=ones` (2026-09-23): with
+> The 6x2pt sweep cannot run under `--mask=ones`: with
 > every point unmasked the shipped 6x2pt covariance is not positive
 > definite (67 non-positive eigenvalues on the full 1,809-point
 > matrix; under the frozen 738-point mask it is positive definite)
@@ -306,7 +306,7 @@ and compared against the installed one, data vector by data vector -
 runs as lsst_y1's test 18; the modifications do not depend on the
 project, so one gate serves every project.
 
-Measured on 2026-09-23:
+Measured values:
 
 - Test 18: the fresh and 10th-in-a-row fiducial agree to all eight
   printed decimals.
@@ -501,7 +501,7 @@ them with
 the frozen cosmic-shear fiducial under the default, each alternative
 convention, and the default again. In this project the round trip
 back to the default must reproduce the first printed data vector
-(9 significant digits) entry for entry. Measured on 2026-09-25:
+(9 significant digits) entry for entry. Measured values:
 
 - default: $\chi^2 = 0.000000$ (the frozen reference exactly).
 - linear: $\Delta\chi^2 = 1.3\times10^{-3}$; Steffen:
@@ -525,8 +525,8 @@ in this project galaxy-galaxy lensing defaults to Limber
 evaluates the frozen 6x2pt fiducial with Limber, non-Limber, and
 Limber again, and prints the contribution of each lens-source pair.
 
-Measured on 2026-10-01 (the test pins $\Delta\chi^2 = 0.003865$
-to 5%):
+Measured values (the test pins $\Delta\chi^2 = 0.003865$ to
+5%):
 
 - $\Delta\chi^2 = 0.0039$ for the 6x2pt data vector, far below the
   survey's statistical precision; the largest pair, (3,2), contributes
@@ -555,7 +555,7 @@ this project; the test evaluates the frozen 6x2pt fiducial with the
 default, the other setting, and the default again, and prints the
 contribution of each lens bin.
 
-Measured on 2026-10-01:
+Measured values:
 
 - $\Delta\chi^2 = 6.58$ for the 6x2pt data vector (the test pins
   6.578 to 5%), against $\Delta\chi^2 = 0.0039$ for the same
@@ -622,7 +622,7 @@ for bit (test 9). The noise is $\sigma$ of `get_stencil_noise`
 of five evaluations spaced $h = 0.025$ apart, in $\sqrt{\chi^2}$ units,
 the jitter one evaluation adds to a derivative column.
 
-Measured on 2026-11-18 (OMP 4), $\sigma$ in $\sqrt{\chi^2}$ units:
+Measured with 4 OpenMP threads, $\sigma$ in $\sqrt{\chi^2}$ units:
 
 | stencil noise σ | w₀ | wₐ | `DES_B1_6` |
 |---|---|---|---|

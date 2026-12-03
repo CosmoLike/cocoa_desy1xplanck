@@ -26,19 +26,25 @@ From `Cocoa/Readme` instructions:
 > Cocoa provides several cosmolike projects that can be loaded and compiled using `setup_cocoa.sh` and `compile_cocoa.sh` scripts. Cocoa installs desy1xplanck by default: its line on `set_installation_options.sh` stays commented. To activate a skipped project, comment its line.
 > 
 >     [Adapted from Cocoa/set_installation_options.sh shell script]
->     (...)
->     # ------------------------------------------------------------------------------
->     # The keys below control which cosmolike projects will be installed and compiled 
->     # ------------------------------------------------------------------------------
 >     #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
 >     export IGNORE_COSMOLIKE_DES_Y3_CODE=1
 >     #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
+>     export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
+>     #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
+>     # WARNING: des_y6 is not production ready.
+>     #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
 >     (...)
->     # URL of Cosmolike projects below ----------------------------------------------
+>     # Private CosmoLike projects
+>     #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
+>     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+>     # Generic project for testing CosmoLike cluster code.
+>     # DES cluster data are maintained in the DES Y6 project.
+>     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 >     (...)
->     export DESXPLANCK_URL="https://git@github.com/CosmoLike/cocoa_desy1xplanck.git"
+>     export DESXPLANCK_URL="https://git@github.com/SBU-COSMOLIKE/cocoa_desy1xplanck.git"
 >     export DESXPLANCK_GIT_NAME="desy1xplanck"
->     export DESXPLANCK_GIT_TAG="v5.05"
+>     export DESXPLANCK_GIT_BRANCH="lowrank_fftlog"
 >
 > To pin another version, set at most one of `DESXPLANCK_GIT_COMMIT`, `DESXPLANCK_GIT_BRANCH` and `DESXPLANCK_GIT_TAG`: `setup_cosmolike_projects.sh` uses the commit first, then the branch, then the tag, and clones the repository's default branch when none is set.
 
