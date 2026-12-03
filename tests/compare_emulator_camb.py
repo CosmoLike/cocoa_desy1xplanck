@@ -9,8 +9,9 @@ MPI assigns independent parameter points or Fisher columns to each rank;
 OpenMP accelerates each rank's model evaluations. Keep BLAS at one thread.
 
 The shared Cocoa test uses the numbered example's cosmological priors,
-restricted to 0.2 < Omega_m < 0.5 and Omega_b*(H0/100)^2 < 0.035, with
-mnu fixed at 0.06 eV. Nuisance parameters stay at the benchmark's
+restricted to 0.2 < Omega_m < 0.475 and 0.89 <= ns <= 1.04. The physical
+baryon density satisfies Omega_b*(H0/100)^2 < 0.035, with mnu fixed at
+0.06 eV. Nuisance parameters stay at the benchmark's
 example point. Both calculations use plain mead2020 (the HMCode2020
 nonlinear model) as the nonlinear matter power. The EMUL2 candidate
 uses emulated distances and spectra. --probe selects cosmic shear
