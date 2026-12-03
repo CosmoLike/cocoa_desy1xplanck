@@ -60,6 +60,19 @@ wrappers and covariances.
 - Emulator accuracy and cheap FoM tests follow Cocoa's
   [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate);
   the benchmark and FoM recipes live only there.
+- For ordinary MCMC, evaluate, Nautilus, minimization and profiles, save
+  25 focused and 25 broad draws per configuration. Vary cosmology and nuisance
+  parameters together, reuse fixed-seed points and keep known failures as
+  separate checks. Use posterior or bounded Fisher draws for the focus.
+  Require $\Delta\chi^2<0.2$ there with the full retained covariance. Broad
+  misses guide postprocessing. Isolated failures outside the focused region
+  do not justify higher ordinary defaults. Try local controls before global boosts.
+  Choose the cheapest passing setting by timing ten changing points
+  after warm-up on the same machine with actual OpenMP threads and one BLAS
+  thread. Timings are descriptive across machines; apply YAML changes explicitly.
+  Start the Fisher screen at those ordinary controls with the same cap and
+  both early exits disabled. Use a short global High/Higher/Highest ladder
+  and the approximate FoM from selected refined derivatives only.
 - Check every change against the
   [golden rules](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#golden-rules-check-every-change-against-these).
 - Before any expensive test run (FoM ladder, Fisher reference, E5, N-models,
