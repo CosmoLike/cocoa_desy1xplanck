@@ -7,7 +7,7 @@ is deliberate, and review the printed chi2 values before committing:
 they become the new references the tests compare against.
 
 The machinery and its documentation live in
-cosmolike_core/cocoa_testing_freeze.py (freeze_main lists the modes
+cosmolike_core/shared_test_units/freeze.py (freeze_main lists the modes
 and the stage order); this script keeps the project's data:
 the generated-vector roster and the per-mask
 descriptor variants.

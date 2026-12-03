@@ -1,6 +1,6 @@
 """n(z) selection cache round-trip checks (shared core suite).
 
-The checks live in cosmolike_core/cocoa_nz_cache_testing.py: live
+The checks live in cosmolike_core/shared_test_units/redshift_cache.py: live
 flips of the z-column reading (Z_LOW left edges, Z_MID sample points),
 the reconstruction (midpoint curve, histogram plus Akima), the
 preparation factor and the stage-1 interpolant must take effect on the
@@ -26,7 +26,7 @@ if _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 
 import cosmolike_desy1xplanck_interface as ci
-from cocoa_nz_cache_testing import build_nz_cache_tests
+from shared_test_units.redshift_cache import build_nz_cache_tests
 
 # pytest collects these module-level names; each callable carries its
 # parametrization from the shared builder.

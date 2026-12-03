@@ -16,7 +16,7 @@ def pytest_configure():
 
     The OpenMP build of OpenBLAS fixes its thread limit when it first
     loads. configure_nmodels_threads (cosmolike_core,
-    cocoa_testing_freeze.py) therefore imports the compiled interface
+    shared_test_units/freeze.py) therefore imports the compiled interface
     with OMP_NUM_THREADS = 1 and the BLAS variables at 1, then restores
     the OpenMP team that the tests require for CosmoLike's own loops.
     allow_missing=True returns without loading anything when the

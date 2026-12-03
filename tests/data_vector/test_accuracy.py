@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 import cocoa_test_utils as u
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the advisory class; assigning its return value to the usual
 # module-level name is what makes pytest collect it here, with
 # unchanged test ids. Each roster row is (method name, advisory

@@ -18,7 +18,7 @@ flowchart TD
   C --> E["covariance/test_forecast.py"]
   F["generate_frozen_reference.py"] --> G["frozen/ snapshot + manifest_sha256.json"]
   G --> D
-  H["cocoa_test_utils.py: binds cocoa_testing/"] --> D
+  H["cocoa_test_utils.py: binds shared_test_units/"] --> D
   I["Covariance build + live survey adapter"] --> E
 ```
 

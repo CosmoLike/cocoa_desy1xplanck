@@ -78,7 +78,7 @@ import cocoa_test_utils as u
 #
 #     python -m pytest ./projects/desy1xplanck/tests/data_vector/test_cache_consistency.py::TestCacheConsistency
 
-# The shared factory (cosmolike_core/cocoa_testing_suites.py) builds
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the class; assigning its return value to the usual module-level name
 # is what makes pytest collect it here, under the original test class names.
 TestCacheConsistency = u.cache_ladder_suite(
@@ -93,7 +93,7 @@ TestCacheConsistency = u.cache_ladder_suite(
 # that saw only the final settings, or expects the named error where the
 # change is refused. The shared sequences come from common_sequences and
 # the class from setting_sequence_suite (both in
-# cosmolike_core/cocoa_testing_suites.py, which documents every sequence
+# cosmolike_core/shared_test_units/suites.py, which documents every sequence
 # and the two worker legs); the project adds the sequences of its own
 # features below them.
 #

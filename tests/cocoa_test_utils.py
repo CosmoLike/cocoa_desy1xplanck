@@ -2,7 +2,7 @@
 bound to the shared Cocoa test machinery.
 
 The machinery itself lives in
-external_modules/code/cosmolike_core/cocoa_testing/: the check of the
+external_modules/code/cosmolike_core/shared_test_units/: the check of the
 stored test state, the chi2 pipeline, the worker subprocesses, the race
 and baryon checks, the CFASTPT-vs-FASTPT and Halofit-vs-EE2
 comparisons, and the terminal reports. This file holds what belongs to
@@ -12,7 +12,7 @@ vector every configuration evaluates (NLA_DATASET: the shipped
 data_file is real data, far from the minimum of the fiducial point),
 the accuracy settings, and the settings and pass limit of the
 CFASTPT-vs-FASTPT comparison. It binds them to one
-cocoa_testing.CocoaTestHarness object (the harness) and exports the
+shared_test_units.CocoaTestHarness object (the harness) and exports the
 methods of that object as module-level names, so the test modules and
 generate_frozen_reference.py import everything from this module.
 
@@ -67,14 +67,14 @@ _CORE_DIR = os.path.abspath(
 )
 if _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
-import cocoa_testing as _cct
-# cocoa_testing.suites holds the factories that build whole shared
+import shared_test_units as _cct
+# shared_test_units.suites holds the factories that build whole shared
 # test classes bound to this module; the project's test files assign
 # their return values to the module-level names pytest collects
-from cocoa_testing import suites as _cct_suites
-# cocoa_testing.freeze is the shared machinery behind the
+from shared_test_units import suites as _cct_suites
+# shared_test_units.freeze is the shared machinery behind the
 # maintainer tool generate_frozen_reference.py
-from cocoa_testing import freeze as _cct_freeze
+from shared_test_units import freeze as _cct_freeze
 
 # ---- the project data ------------------------------------------------------
 
@@ -127,7 +127,7 @@ SYNTHETIC_VECTORS = {
 # High-accuracy settings for the accuracy advisory checks
 # (test_accuracy.py): the same physics evaluated with the numerical
 # settings of the likelihood pushed far beyond the defaults (the CAMB
-# side is HIGH_ACCURACY_CAMB_EXTRA_ARGS of cocoa_testing).
+# side is HIGH_ACCURACY_CAMB_EXTRA_ARGS of shared_test_units).
 HIGH_ACCURACY_LIKELIHOOD = {
     # the all-settings check compares the default against boost 3; the
     # one-at-a-time scan (ACCURACY_KNOBS below) also runs boost 5 as a
@@ -303,7 +303,7 @@ FASTPT_COMPARISON_POINTS = _cct.fastpt_comparison_points("DES")
 # ---- the harness -----------------------------------------------------------
 
 # One instance binds the shared machinery to this project's data. The
-# assignments below give the module functions of cocoa_testing and the
+# assignments below give the module functions of shared_test_units and the
 # methods of this instance module-level names (a bound method remembers
 # its instance, so u.verify_frozen() runs _H.verify_frozen()): the names
 # the test modules and generate_frozen_reference.py import.

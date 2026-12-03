@@ -3,7 +3,7 @@
 pytest requires a conftest.py inside each project's tests folder (it
 discovers the file by walking up from the collected tests), so this
 file cannot move; its content is the shared implementation in
-cosmolike_core/cocoa_testing/, bound here the same way
+cosmolike_core/shared_test_units/, bound here the same way
 cocoa_test_utils.py binds the test harness. The two options act on
 the comparison sweeps only: --high=1 repeats the CFASTPT-vs-FASTPT
 comparison at the high-accuracy settings, and --mask selects the
@@ -28,7 +28,7 @@ def pytest_addoption(parser):
 
     pytest calls this hook once, before it parses the command line. The
     shared implementation and its documentation live in
-    cocoa_testing.conftest_addoption.
+    shared_test_units.conftest_addoption.
 
     Arguments:
       parser = pytest's option parser (supplied by pytest).
@@ -43,7 +43,7 @@ def pytest_configure(config):
     """Copy the option values where the test classes read them.
 
     pytest calls this hook after it parses the command line. The shared
-    implementation (cocoa_testing.conftest_configure) writes the values
+    implementation (shared_test_units.conftest_configure) writes the values
     to the environment variables COCOA_FASTPT_HIGH and COCOA_FASTPT_MASK,
     because the tests are unittest classes, which cannot receive pytest
     options directly.

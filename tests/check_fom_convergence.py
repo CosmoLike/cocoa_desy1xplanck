@@ -16,7 +16,7 @@ the Fisher matrix gives the estimated FoM change between settings.
 The reference is therefore the same calculation at higher numerical
 accuracy, not a frozen file. The check requires an estimated change
 below 1% (fisher_fom_tolerance of the shared
-cocoa_testing.run_matter_emulator_prior_check) from Highest to
+shared_test_units.run_matter_emulator_prior_check) from Highest to
 Highest+1. A larger change means the default CAMB or CosmoLike
 settings still move the forecast. Look first at the run's
 fisher/fom_accuracy.tsv (the estimate per setting) and at

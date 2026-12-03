@@ -18,7 +18,7 @@ import cocoa_test_utils as u
 # Baryonic feedback accuracy checks BF0-BF7: default vs high accuracy.
 #
 # The class these checks live in is built by the shared factory
-# baryon_accuracy_suite (cosmolike_core/cocoa_testing_suites.py), and
+# baryon_accuracy_suite (cosmolike_core/shared_test_units/suites.py), and
 # what each check means physically is documented in the cosmolike_core
 # README's shared data-vector checks, baryonic-feedback section. In
 # short: each check evaluates this project's example1 configuration
@@ -48,7 +48,7 @@ TestBaryonAccuracyAdvisory = u.baryon_accuracy_suite(u)
 # Baryonic feedback drift tests BD1-BD7: frozen-vector pinning.
 #
 # The class these tests live in is built by the shared factory
-# baryon_drift_suite (cosmolike_core/cocoa_testing_suites.py), and what
+# baryon_drift_suite (cosmolike_core/shared_test_units/suites.py), and what
 # each test means physically is documented in the cosmolike_core
 # README's shared data-vector checks, baryonic-feedback section. In
 # short: each test evaluates this project's example1 configuration
@@ -101,7 +101,7 @@ TestBaryonDrift = u.baryon_drift_suite(u)
 #
 #     python -m pytest ./projects/desy1xplanck/tests/data_vector/test_matter_power.py::TestEE2Race
 
-# The shared factories (cosmolike_core/cocoa_testing_suites.py) build
+# The shared factories (cosmolike_core/shared_test_units/suites.py) build
 # the classes; assigning each return value to the usual module-level
 # name is what makes pytest collect it here, under the original test class names.
 TestEE2Race = u.ee2_suite(
@@ -180,7 +180,7 @@ TestEE2Race = u.ee2_suite(
 # The design and the point values are shared with lsst_y1's tests
 # 15-17; see that project's tests/README.md for the full discussion.
 
-# The shared factories (cosmolike_core/cocoa_testing_suites.py) build
+# The shared factories (cosmolike_core/shared_test_units/suites.py) build
 # the classes; assigning each return value to the usual module-level
 # name is what makes pytest collect it here, under the original test class names.
 TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
@@ -248,7 +248,7 @@ TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
 #     python -m pytest ./projects/desy1xplanck/tests/data_vector/test_matter_power.py::TestHalofitVsEE2 \
 #         --mask=ones
 
-# The shared factories (cosmolike_core/cocoa_testing_suites.py) build
+# The shared factories (cosmolike_core/shared_test_units/suites.py) build
 # the classes; assigning each return value to the usual module-level
 # name is what makes pytest collect it here, under the original test class names.
 TestHalofitVsEE2 = u.nonlinear_suite(
