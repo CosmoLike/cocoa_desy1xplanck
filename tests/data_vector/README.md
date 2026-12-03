@@ -1046,7 +1046,7 @@ those selected derivatives at each higher setting.
 The estimate treats the derivative errors as centered and uncorrelated.
 
 ```math
-F_q \simeq F_0 + \operatorname{diag}(a_q), \qquad S_q = F_q^{-1}.
+F_q \simeq F_0 + \mathrm{diag}(a_q), \qquad S_q = F_q^{-1}.
 ```
 
 Here $`F_0`$ is the full default Fisher matrix, and each entry in
@@ -1057,7 +1057,7 @@ same selected derivatives. Their noise estimates use the same selection
 at the default and higher settings. The reported estimate evaluates these
 small matrices directly, not the first-order formula above: the FoM ratio
 of setting $`q`$ to the default is
-$`\mathrm{FoM}[F_0+\operatorname{diag}(a_q)]/\mathrm{FoM}[F_0+\operatorname{diag}(a_0)]`$.
+$`\mathrm{FoM}[F_0+\mathrm{diag}(a_q)]/\mathrm{FoM}[F_0+\mathrm{diag}(a_0)]`$.
 
 Only the default setting needs every derivative; the higher settings
 reuse $`F_0`$ and measure the selected $`a_j`$. Both sides of the ratio
