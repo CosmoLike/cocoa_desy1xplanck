@@ -90,9 +90,7 @@ class TestHybridEmulator(unittest.TestCase):
         missing = [str(path) for path in required if not path.is_file()]
         if missing:
             self.skipTest(
-                "Hybrid emulator inputs are not installed: " + ", ".join(
-                    missing,
-                ),
+                "Hybrid emulator inputs are not installed: " + ", ".join(missing),
             )
 
         # Each invocation gets its own output folder. Earlier scientific
