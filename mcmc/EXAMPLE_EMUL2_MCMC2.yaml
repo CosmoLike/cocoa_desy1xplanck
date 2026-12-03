@@ -547,6 +547,7 @@ theory:
   emulmps:
     path: ./cobaya/cobaya/theories/
     stop_at_error: True
+    provides: ['Pk_interpolator', 'Pk_grid', 'sigma8']
     extra_args:
       # model_file, metadata_file: the trained linear-P(k) emulator and its metadata bundle
       model_file: "external_modules/data/emultrf/emulmps/npce_emul/emulator_npce.keras"
