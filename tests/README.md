@@ -29,7 +29,7 @@ that `cocoa_test_utils.py` binds. The covariance tests need the covariance
 build and read the live survey adapter in `covariance/`.
 
 The data-vector sector includes the setting-sequence tests
-(`data_vector/test_setting_sequences.py`): they change cosmolike
+(`data_vector/test_cache_consistency.py`): they change cosmolike
 settings in one process, as a notebook does between evaluations, and
 compare every result bit for bit with a separate process that saw only
 the final settings. A change the loaded data layout cannot follow must

@@ -112,18 +112,16 @@ The TATT variants set
     DES_BTA_1: 0.05
     DES_A2_2: -1.51541
 
-The tests follow the shared
-[test-file naming convention](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_naming): a file name
-means the same thing in every project. This project's
+The test modules group related calculations. This project's
 configurations and test numbers:
 
 | file | configuration | tests |
 |---|---|---|
-| `test_example1.py` | cosmic shear | 1-4 |
-| `test_example2.py` | 6x2pt | 5-8 |
-| `test_example2_2x2pt.py` | 2x2pt (`desy1xplanck.combo_2x2pt`, the 6x2pt reduction) | 11-14 |
-| `test_fastpt.py` | the sweep: shear; 6x2pt (`desy1xplanck.combo_6x2pt`); 2x2pt (`desy1xplanck.combo_2x2pt`) | 15, 16, 17 |
-| `test_ee2.py` | race | 18 |
+| `test_examples.py` | cosmic shear | 1-4 |
+| `test_examples.py` | 6x2pt | 5-8 |
+| `test_examples.py` | 2x2pt (`desy1xplanck.combo_2x2pt`, the 6x2pt reduction) | 11-14 |
+| `test_matter_power.py` | the sweep: shear; 6x2pt (`desy1xplanck.combo_6x2pt`); 2x2pt (`desy1xplanck.combo_2x2pt`) | 15, 16, 17 |
+| `test_matter_power.py` | race | 18 |
 
 Tests 9 and 10 are not used: the numbering follows the shared
 convention, where they are the frozen FAST-PT reference checks
@@ -138,7 +136,7 @@ error text. It computes no cosmology.
 
 Further unnumbered checks run with the same command:
 
-- `test_setting_sequences.py`
+- `test_cache_consistency.py`
   ([mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_sequences))
   changes one kind of setting at a time in one process, as a notebook
   does between evaluations, and compares each result bit for bit with a
@@ -160,14 +158,14 @@ Further unnumbered checks run with the same command:
   that preset, resets and the refusals, and moves the endpoint from 4 to
   5, 4.5 and back to 4 in one process, comparing each vector bit for bit
   with a fresh process.
-- `test_nonlimber_lowrank_gg.py` evaluates the frozen 6x2pt fiducial
+- `test_nonlimber.py` evaluates the frozen 6x2pt fiducial
   (NLA; the galaxy 3x2pt plus the three CMB-lensing combinations) with
   the FKEM non-Limber clustering engine (`nonlimber_lowrank_gg: 0`), the
   low-rank SVD engine (`1`) and FKEM again. Only the clustering entries
   may change (the CMB-lensing blocks stay bitwise equal), the return to
   FKEM must reproduce the first vector bit for bit, and the Δχ² between
   the engines must match the value measured for this project to 10%.
-- `test_w_gg_scale_cuts.py` checks the UV-fraction scale cut of w(θ)
+- `test_nonlimber.py` checks the UV-fraction scale cut of w(θ)
   (arXiv:2603.13031) on the frozen 6x2pt fiducial. The cut splits each
   clustering spectrum into the part sourced by modes below
   $k_{\rm max}/D(z)$ and the rest, and keeps an angular bin while the
@@ -196,7 +194,7 @@ raises both to `AccuracyBoost` 2, `k_per_logint` 50 and `kmax`
 | `k_per_logint` | 12 | 10 |
 | `kmax` (Mpc⁻¹) | 10 | 10 |
 
-### The CFASTPT vs FASTPT comparison (`test_fastpt.py`, tests 15-17) <a name="cfastpt_fastpt"></a>
+### The CFASTPT vs FASTPT comparison (`test_matter_power.py`, tests 15-17) <a name="cfastpt_fastpt"></a>
 
 The sweep mechanism, the zero-baseline construction and the
 `--high`/`--mask` options are in
@@ -267,10 +265,18 @@ Measured values:
 Run the comparison at the default and at the pushed camb/cosmolike
 settings (the full comparison is both invocations):
 
-    python -m pytest ./projects/desy1xplanck/tests/data_vector/test_fastpt.py
-    python -m pytest ./projects/desy1xplanck/tests/data_vector/test_fastpt.py --high=1
+```bash
+python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
+  -k TestCfastptVsFastptSweep
+```
 
-### The Halofit vs EE2 checks (`test_nonlinear.py`, NL1-NL2) <a name="halofit_ee2"></a>
+```bash
+python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
+  -k TestCfastptVsFastptSweep --high=1
+```
+
+
+### The Halofit vs EE2 checks (`test_matter_power.py`, NL1-NL2) <a name="halofit_ee2"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_halofit_ee2):
 NL1 evaluates the cosmic-shear data vector and NL2 the 6x2pt one
@@ -292,10 +298,18 @@ the warning in the CFASTPT section describes for test 16.
 Run the checks under the frozen scale cuts, then with every data
 point kept:
 
-    python -m pytest ./projects/desy1xplanck/tests/data_vector/test_nonlinear.py
-    python -m pytest ./projects/desy1xplanck/tests/data_vector/test_nonlinear.py --mask=ones
+```bash
+python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
+  -k TestHalofitVsEE2
+```
 
-### The EE2 race test (`test_ee2.py`, test 18) <a name="ee2_race"></a>
+```bash
+python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
+  -k TestHalofitVsEE2 --mask=ones
+```
+
+
+### The EE2 race test (`test_matter_power.py`, test 18) <a name="ee2_race"></a>
 
 [Mechanism and the pinned EE2 modifications](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_ee2):
 test 18 is the race check with the nonlinear $P(k)$ from EE2, whose
@@ -452,7 +466,7 @@ To refresh the pushed reference, use the same environment.
 python projects/desy1xplanck/tests/generate_frozen_reference.py --nmodels
 ```
 
-### Baryonic feedback accuracy checks (`test_accuracy_baryons.py`, BF0-BF7) <a name="baryon_accuracy_checks"></a>
+### Baryonic feedback accuracy checks (`test_matter_power.py`, BF0-BF7) <a name="baryon_accuracy_checks"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_baryons):
 one advisory check per feedback method (the three SP(k) fb relations,
@@ -482,9 +496,13 @@ over the full redshift grid.
 
 Run them with
 
-    python -m pytest ./projects/desy1xplanck/tests/data_vector/test_accuracy_baryons.py
+```bash
+python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
+  -k TestBaryonAccuracyAdvisory
+```
 
-### Baryonic feedback drift tests (`test_baryons.py`, BD1-BD7) <a name="baryon_drift_tests"></a>
+
+### Baryonic feedback drift tests (`test_matter_power.py`, BD1-BD7) <a name="baryon_drift_tests"></a>
 
 [Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_baryons):
 one drift test per feedback method, against the default-settings
@@ -493,7 +511,11 @@ vector stored at freeze time (`generate_frozen_reference.py
 `bfmt` theory block changed its prediction since the freeze. Run
 them with
 
-    python -m pytest ./projects/desy1xplanck/tests/data_vector/test_baryons.py
+```bash
+python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
+  -k TestBaryonDrift
+```
+
 
 ### The photo-z convention checks (`test_photoz_conventions.py`) <a name="photoz_conventions"></a>
 
@@ -517,7 +539,7 @@ The figures below are regenerated by
 
 ![Linear and Steffen n(z) interpolation vs cubic spline](photoz_interp_dxi.png)
 
-### The non-Limber galaxy-galaxy lensing check (`test_nonlimber_ggl.py`) <a name="nonlimber_ggl"></a>
+### The non-Limber galaxy-galaxy lensing check (`test_nonlimber.py`) <a name="nonlimber_ggl"></a>
 
 [Mechanism and assertions](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
 in this project galaxy-galaxy lensing defaults to Limber
@@ -547,7 +569,7 @@ the galaxy-shear intrinsic-alignment (GI) term carries a Limber error
 the tidal field, and it grows with the IA amplitudes while the
 covariance stays fiducial.
 
-### The non-Limber galaxy clustering check (`test_nonlimber_gg.py`) <a name="nonlimber_gg"></a>
+### The non-Limber galaxy clustering check (`test_nonlimber.py`) <a name="nonlimber_gg"></a>
 
 [Mechanism and assertions](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
 galaxy clustering defaults to non-Limber (`adopt_limber_gg: 0`) in
@@ -572,7 +594,7 @@ this project walks it on the 6x2pt configuration (`example2`, where
 every sector of the ladder is sampled), in both intrinsic-alignment
 models.
 
-### The non-Limber early-exit tolerance checks (`test_nonlimber_tolerance.py`) <a name="nonlimber_tolerance"></a>
+### The non-Limber early-exit tolerance checks (`test_nonlimber.py`) <a name="nonlimber_tolerance"></a>
 
 The non-Limber $C_\ell$ of $w(\theta)$ (and of $\gamma_t$ where
 `adopt_limber_gs: 0`) are computed in blocks of 16 multipoles, and a
@@ -603,7 +625,7 @@ across the examples' prior box with the amplitude cut, cap 150 agrees
 with cap 200 at every drawn and held model (drawn maximum
 $\Delta\chi^2 = 0.132$, in $w(\theta)$; held maximum 0.0043).
 
-`test_nonlimber_tolerance.py` builds the `example2` (6x2pt, NLA) model
+`test_nonlimber.py` builds the `example2` (6x2pt, NLA) model
 once and runs the shared checks of `nonlimber_tolerance_suite`
 (`cosmolike_core/cocoa_testing_suites.py`): the frozen $\chi^2$, the
 documented defaults and a bit-for-bit tolerance round trip (tests 1-2);
@@ -644,7 +666,11 @@ at cap 150 and 1.09 times at cap 200).
 
 Run it alone with
 
-    python -m pytest ./projects/desy1xplanck/tests/data_vector/test_nonlimber_tolerance.py -s
+```bash
+python -m pytest projects/desy1xplanck/tests/data_vector/test_nonlimber.py \
+  -k TestNonLimberTolerance -s
+```
+
 
 ## Hybrid-emulator accuracy test <a name="matter_emulator_prior"></a>
 
