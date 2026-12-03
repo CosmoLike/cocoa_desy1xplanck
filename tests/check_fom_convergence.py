@@ -48,12 +48,30 @@ from compare_emulator_camb import main
 # first raises only the non-Limber radial grid (rungs 1-2), then climbs
 # "joint" (rungs 3-5), for probes with galaxy clustering.
 JOINT_LADDER = [
-    ({"accuracyboost": 2.0, "integration_accuracy": 1, "nonlimber_accuracyboost": 16},
-     {"AccuracyBoost": 2.0, "k_per_logint": 50}),
-    ({"accuracyboost": 3.0, "integration_accuracy": 2, "nonlimber_accuracyboost": 32},
-     {"AccuracyBoost": 3.0, "k_per_logint": 75}),
-    ({"accuracyboost": 4.0, "integration_accuracy": 3, "nonlimber_accuracyboost": 64},
-     {"AccuracyBoost": 4.0, "k_per_logint": 100}),
+    (
+        {
+            "accuracyboost": 2.0,
+            "integration_accuracy": 1,
+            "nonlimber_accuracyboost": 16,
+        },
+        {"AccuracyBoost": 2.0, "k_per_logint": 50},
+    ),
+    (
+        {
+            "accuracyboost": 3.0,
+            "integration_accuracy": 2,
+            "nonlimber_accuracyboost": 32,
+        },
+        {"AccuracyBoost": 3.0, "k_per_logint": 75},
+    ),
+    (
+        {
+            "accuracyboost": 4.0,
+            "integration_accuracy": 3,
+            "nonlimber_accuracyboost": 64,
+        },
+        {"AccuracyBoost": 4.0, "k_per_logint": 100},
+    ),
 ]
 LADDERS = {
     "joint": JOINT_LADDER,

@@ -31,9 +31,13 @@ def covariance_build():
     built with the covariance code; otherwise every covariance test is
     skipped with the rebuild instruction.
     """
-    if not getattr(ci, "has_covariance", False):
+    if not getattr(
+        ci,
+        "has_covariance",
+        False,
+    ):
         pytest.skip(
             "Covariance generation is disabled. Unset "
             "IGNORE_COSMOLIKE_DESXPLANCK_COVARIANCE after start_cocoa.sh, "
-            "then recompile this project."
+            "then recompile this project.",
         )

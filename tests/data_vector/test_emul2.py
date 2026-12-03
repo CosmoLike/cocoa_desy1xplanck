@@ -62,12 +62,18 @@ class TestHybridEmulator(unittest.TestCase):
 
         project = Path(__file__).resolve().parents[2]
         root = project.parents[1]
-        code = Path(os.environ.get(
-            "EMULATOR_CODE_DIR", root / "external_modules/code/emulators/emultrf",
-        ))
-        data = Path(os.environ.get(
-            "EMULATOR_DATA_DIR", root / "external_modules/data/emultrf",
-        ))
+        code = Path(
+            os.environ.get(
+                "EMULATOR_CODE_DIR",
+                root / "external_modules/code/emulators/emultrf",
+            ),
+        )
+        data = Path(
+            os.environ.get(
+                "EMULATOR_DATA_DIR",
+                root / "external_modules/data/emultrf",
+            ),
+        )
         # The CLI uses the installed linear network and the selected hybrid
         # nonlinear network. Missing installations are a skip, while an
         # installed but broken numerical pipeline is a failed test.
@@ -83,7 +89,11 @@ class TestHybridEmulator(unittest.TestCase):
         ]
         missing = [str(path) for path in required if not path.is_file()]
         if missing:
-            self.skipTest("Hybrid emulator inputs are not installed: " + ", ".join(missing))
+            self.skipTest(
+                "Hybrid emulator inputs are not installed: " + ", ".join(
+                    missing,
+                ),
+            )
 
         # Each invocation gets its own output folder. Earlier scientific
         # results are retained, including failed draws and their provenance.
@@ -101,19 +111,37 @@ class TestHybridEmulator(unittest.TestCase):
         focused = frozen / "focused_25.txt"
         # A missing row changes the denominator even when CAMB itself succeeds.
         for path, count in ((prior, 50), (focused, 25)):
-            rows = [s for s in path.read_text().splitlines() if s.strip() and not s.startswith("#")]
-            self.assertEqual(len(rows), count, str(path))
+            rows = [
+                s
+                for s in path.read_text().splitlines()
+                if s.strip() and not s.startswith("#")
+            ]
+            self.assertEqual(
+                len(rows),
+                count,
+                str(path),
+            )
         result = subprocess.run(
-            [sys.executable, str(project / "tests/compare_emulator_camb.py"),
-             "--probe", probe,
-             "--points", str(prior), "--local-points", str(focused),
-             "--advisory", "--output", str(output)],
+            [
+                sys.executable,
+                str(project / "tests/compare_emulator_camb.py"),
+                "--probe",
+                probe,
+                "--points",
+                str(prior),
+                "--local-points",
+                str(focused),
+                "--advisory",
+                "--output",
+                str(output),
+            ],
             cwd=root,
             env=environment,
             check=False,
         )
         self.assertEqual(
-            result.returncode, 0,
+            result.returncode,
+            0,
             "Emulator vector comparison failed; inspect " + str(output),
         )
 

@@ -34,20 +34,33 @@ import cocoa_test_utils as u
 # The shared sequences on this project's examples: example 1 computes
 # cosmic shear (4 source bins), example 2 has 6 lens bins.
 SEQUENCES = u.common_sequences(
-    "real", shear_example="example1", lens_example="example2", nsource=4,
-    nlens=6, tatt=True, rebuild_example="example2_2x2pt",
-    baryons=("antilles-2", "baryons_logPkR.h5"))
+    "real",
+    shear_example="example1",
+    lens_example="example2",
+    nsource=4,
+    nlens=6,
+    tatt=True,
+    rebuild_example="example2_2x2pt",
+    baryons=("antilles-2", "baryons_logPkR.h5"),
+)
 
 # CMB lensing x shear: the source-bin count changed in one process.
 CMB_LENSING = [{
-    "name": "S1k_source_bins_cmb_lensing", "base": "example1",
+    "name": "S1k_source_bins_cmb_lensing",
+    "base": "example1",
     "steps": [[("source_bins", {"nbin": 3})], [("source_bins", {"nbin": 5})]],
-    "evaluate": ["C_ks_tomo_limber", "w_ks_tomo"], "fresh": "base_first",
-    "compare": [1, 2], "expect": "bitwise"}]
+    "evaluate": ["C_ks_tomo_limber", "w_ks_tomo"],
+    "fresh": "base_first",
+    "compare": [1, 2],
+    "expect": "bitwise",
+}]
 SEQUENCES = CMB_LENSING + SEQUENCES
 
 TestSettingSequences = u.setting_sequence_suite(
-    u, name="TestSettingSequences", sequences=SEQUENCES)
+    u,
+    name="TestSettingSequences",
+    sequences=SEQUENCES,
+)
 
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays

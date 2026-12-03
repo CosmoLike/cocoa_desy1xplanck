@@ -59,22 +59,54 @@ import cocoa_test_utils as u
 # label, example, TATT flag, report label); knob_scan binds the
 # example the one-knob-at-a-time scan evaluates.
 TestAccuracyAdvisory = u.accuracy_suite(
-    u, name="TestAccuracyAdvisory",
+    u,
+    name="TestAccuracyAdvisory",
     checks=(
-        ("test_a1_cosmic_shear_nla", "A1", "example1",
-         False, "example1 (cosmic shear, NLA)"),
-        ("test_a2_cosmic_shear_tatt", "A2", "example1",
-         True, "example1 (cosmic shear, TATT)"),
-        ("test_a3_2x2pt_nla", "A3", "example2_2x2pt",
-         False, "example2_2x2pt (2x2pt, NLA)"),
-        ("test_a4_2x2pt_tatt", "A4", "example2_2x2pt",
-         True, "example2_2x2pt (2x2pt, TATT)"),
-        ("test_a5_6x2pt_nla", "A5", "example2",
-         False, "example2 (6x2pt, NLA)"),
-        ("test_a6_6x2pt_tatt", "A6", "example2",
-         True, "example2 (6x2pt, TATT)"),
+        (
+            "test_a1_cosmic_shear_nla",
+            "A1",
+            "example1",
+            False,
+            "example1 (cosmic shear, NLA)",
+        ),
+        (
+            "test_a2_cosmic_shear_tatt",
+            "A2",
+            "example1",
+            True,
+            "example1 (cosmic shear, TATT)",
+        ),
+        (
+            "test_a3_2x2pt_nla",
+            "A3",
+            "example2_2x2pt",
+            False,
+            "example2_2x2pt (2x2pt, NLA)",
+        ),
+        (
+            "test_a4_2x2pt_tatt",
+            "A4",
+            "example2_2x2pt",
+            True,
+            "example2_2x2pt (2x2pt, TATT)",
+        ),
+        (
+            "test_a5_6x2pt_nla",
+            "A5",
+            "example2",
+            False,
+            "example2 (6x2pt, NLA)",
+        ),
+        (
+            "test_a6_6x2pt_tatt",
+            "A6",
+            "example2",
+            True,
+            "example2 (6x2pt, TATT)",
+        ),
     ),
-    knob_scan="example2")
+    knob_scan="example2",
+)
 
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays

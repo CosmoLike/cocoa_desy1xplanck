@@ -24,4 +24,5 @@ if __name__ == "__main__":
     plot_nz_four_reconstructions(
         report_file=directory / "probability.json",
         arrays_file=directory / "probability.npz",
-        output_file=directory / "reconstructions.png")
+        output_file=directory / "reconstructions.png",
+    )

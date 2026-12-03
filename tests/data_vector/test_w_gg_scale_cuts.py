@@ -52,7 +52,10 @@ import cocoa_test_utils as u
 # the class; assigning its return value to the usual module-level name
 # is what makes pytest collect it here.
 TestWggScaleCut = u.w_gg_scale_cut_suite(
-    u, name="TestWggScaleCut", example="example2")
+    u,
+    name="TestWggScaleCut",
+    example="example2",
+)
 
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays

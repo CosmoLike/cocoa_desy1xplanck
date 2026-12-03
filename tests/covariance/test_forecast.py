@@ -52,6 +52,8 @@ def test_forecast_adapter(tmp_path):
     # expected_sizes = (1500, 600): the real-space and Fourier
     # layout lengths of this survey's measurement vector.
     check_project_forecast(
-        interface=ci, survey=survey, expected_sizes=(1500, 600),
+        interface=ci,
+        survey=survey,
+        expected_sizes=(1500, 600),
         directory=tmp_path,
     )

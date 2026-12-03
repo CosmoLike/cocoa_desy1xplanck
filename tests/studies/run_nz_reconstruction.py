@@ -9,7 +9,11 @@ from pathlib import Path
 import sys
 
 # Set BLAS limits before importing NumPy or the compiled interface.
-for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+for key in (
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+):
     os.environ[key] = "1"
 os.environ.setdefault("OMP_NUM_THREADS", "8")
 root = Path(os.environ["ROOTDIR"])
@@ -23,4 +27,8 @@ from cocoa_nz_study import main
 
 
 if __name__ == "__main__":
-    main(harness=harness, native=native, project="desy1xplanck")
+    main(
+        harness=harness,
+        native=native,
+        project="desy1xplanck",
+    )

@@ -85,10 +85,34 @@ from cocoa_testing import (
 # reference 10^9 A_s, fiducial b_i, limit) and kept as a hard boundary
 # of the bounded Fisher contours.
 AMPLITUDE_BIAS_CUTS = {
-    "amplitude_cut_DES_B1_1": ("As_1e9", "DES_B1_1", 2.1, 1.5, 8.),
-    "amplitude_cut_DES_B1_2": ("As_1e9", "DES_B1_2", 2.1, 1.8, 8.),
-    "amplitude_cut_DES_B1_3": ("As_1e9", "DES_B1_3", 2.1, 1.8, 8.),
-    "amplitude_cut_DES_B1_4": ("As_1e9", "DES_B1_4", 2.1, 1.9, 8.),
+    "amplitude_cut_DES_B1_1": (
+        "As_1e9",
+        "DES_B1_1",
+        2.1,
+        1.5,
+        8.,
+    ),
+    "amplitude_cut_DES_B1_2": (
+        "As_1e9",
+        "DES_B1_2",
+        2.1,
+        1.8,
+        8.,
+    ),
+    "amplitude_cut_DES_B1_3": (
+        "As_1e9",
+        "DES_B1_3",
+        2.1,
+        1.8,
+        8.,
+    ),
+    "amplitude_cut_DES_B1_4": (
+        "As_1e9",
+        "DES_B1_4",
+        2.1,
+        1.9,
+        8.,
+    ),
 }
 
 
@@ -98,7 +122,11 @@ AMPLITUDE_BIAS_CUTS = {
 SIGMA8_WINDOW = (0.6, 1.0)
 
 
-def main(*, fisher=False, ladders=None):
+def main(
+    *,
+    fisher=False,  # True runs the CAMB Fisher convergence check
+    ladders=None,  # named accuracy ladders available to the Fisher check
+):
     """Parse the command line and run the shared comparison for this project.
 
     Arguments:
@@ -111,45 +139,107 @@ def main(*, fisher=False, ladders=None):
 
     Exits the process with status 1 when any comparison failed, else 0.
     """
-    description = "Test CAMB Fisher FoM convergence with one fixed stencil spacing." if fisher else __doc__
+    description = (
+        "Test CAMB Fisher FoM convergence with one fixed stencil spacing."
+        if fisher else __doc__
+    )
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--probe", choices=("shear", "6x2pt"), default="shear",
-                        help="Select the matching fixed DES Y3 × Planck PR4 benchmark")
+    parser.add_argument(
+        "--probe",
+        choices=("shear", "6x2pt"),
+        default="shear",
+        help="Select the matching fixed DES Y3 × Planck PR4 benchmark",
+    )
     parser.add_argument("--configuration", default=None)
-    parser.add_argument("--models", type=int, default=50)
-    parser.add_argument("--seed", type=int, default=137)
-    parser.add_argument("--limit", type=float, default=1.0)
-    parser.add_argument("--points", type=Path, help="Named-column parameter table instead of random draws")
-    parser.set_defaults(no_fisher=False, fisher_reference=None, plot_only=None,
-                        validate_fisher_steps=False, save_fisher_contours=False)
+    parser.add_argument(
+        "--models",
+        type=int,
+        default=50,
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=137,
+    )
+    parser.add_argument(
+        "--limit",
+        type=float,
+        default=1.0,
+    )
+    parser.add_argument(
+        "--points",
+        type=Path,
+        help="Named-column parameter table instead of random draws",
+    )
+    parser.set_defaults(
+        no_fisher=False,
+        fisher_reference=None,
+        plot_only=None,
+        validate_fisher_steps=False,
+        save_fisher_contours=False,
+    )
     if fisher:
-        parser.add_argument("--validate-fisher-steps", action="store_true",
-                            help="Explicitly audit full h/h2 and higher-accuracy grids")
-        parser.add_argument("--save-fisher-contours", action="store_true",
-                            help="Also integrate bounded contours for future plots")
+        parser.add_argument(
+            "--validate-fisher-steps",
+            action="store_true",
+            help="Explicitly audit full h/h2 and higher-accuracy grids",
+        )
+        parser.add_argument(
+            "--save-fisher-contours",
+            action="store_true",
+            help="Also integrate bounded contours for future plots",
+        )
     else:
-        parser.add_argument("--no-fisher", action="store_true",
-                            help="Omit the saved Fisher contour")
-        parser.add_argument("--fisher-reference", type=Path,
-                            help="Use a different saved Fisher reference directory")
-    parser.add_argument("--output", type=Path,
-                        help="New result directory below project chains/")
+        parser.add_argument(
+            "--no-fisher",
+            action="store_true",
+            help="Omit the saved Fisher contour",
+        )
+        parser.add_argument(
+            "--fisher-reference",
+            type=Path,
+            help="Use a different saved Fisher reference directory",
+        )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="New result directory below project chains/",
+    )
     if not fisher:
-        parser.add_argument("--plot-only", type=Path,
-                            help="Redraw a completed comparison directory")
-    parser.add_argument("--fisher-sample-power", type=int, default=18,
-                        help="log2 bounded-Fisher proposals per repetition")
-    parser.add_argument("--advisory", action="store_true",
-                        help="Report error sizes; fail only incomplete calculations")
-    parser.add_argument("--local-points", type=Path,
-                        default=None,
-                        help="Override the automatically selected focused Fisher points")
-    parser.add_argument("--mpi", action="store_true",
-                        help="Distribute points and Fisher columns across MPI ranks")
+        parser.add_argument(
+            "--plot-only",
+            type=Path,
+            help="Redraw a completed comparison directory",
+        )
+    parser.add_argument(
+        "--fisher-sample-power",
+        type=int,
+        default=18,
+        help="log2 bounded-Fisher proposals per repetition",
+    )
+    parser.add_argument(
+        "--advisory",
+        action="store_true",
+        help="Report error sizes; fail only incomplete calculations",
+    )
+    parser.add_argument(
+        "--local-points",
+        type=Path,
+        default=None,
+        help="Override the automatically selected focused Fisher points",
+    )
+    parser.add_argument(
+        "--mpi",
+        action="store_true",
+        help="Distribute points and Fisher columns across MPI ranks",
+    )
     parser.set_defaults(ladder=None, lcdm=False)
     if fisher and ladders:
-        parser.add_argument("--ladder", choices=ladders,
-                            help="Run this accuracy ladder of check_fom_convergence.py")
+        parser.add_argument(
+            "--ladder",
+            choices=ladders,
+            help="Run this accuracy ladder of check_fom_convergence.py",
+        )
     args = parser.parse_args()
     if args.ladder and args.validate_fisher_steps:
         parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")

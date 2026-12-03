@@ -16,7 +16,9 @@ _cosmolike_prototype_base.
 # cobaya sees this folder as the package cobaya.likelihoods.desy1xplanck
 # (Cocoa links projects/desy1xplanck/likelihood into cobaya's likelihoods
 # folder), hence the import path below.
-from cobaya.likelihoods.desy1xplanck._cosmolike_prototype_base import _cosmolike_prototype_base
+from cobaya.likelihoods.desy1xplanck._cosmolike_prototype_base import (
+    _cosmolike_prototype_base,
+)
 import cosmolike_desy1xplanck_interface as ci
 import numpy as np
 
