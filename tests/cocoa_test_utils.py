@@ -2,7 +2,7 @@
 bound to the shared Cocoa test machinery.
 
 The machinery itself lives in
-external_modules/code/cosmolike_core/cocoa_testing.py: the check of the
+external_modules/code/cosmolike_core/cocoa_testing/: the check of the
 stored test state, the chi2 pipeline, the worker subprocesses, the race
 and baryon checks, the CFASTPT-vs-FASTPT and Halofit-vs-EE2
 comparisons, and the terminal reports. This file holds what belongs to
@@ -68,13 +68,13 @@ _CORE_DIR = os.path.abspath(
 if _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 import cocoa_testing as _cct
-# cocoa_testing_suites holds the factories that build whole shared
+# cocoa_testing.suites holds the factories that build whole shared
 # test classes bound to this module; the project's test files assign
 # their return values to the module-level names pytest collects
-import cocoa_testing_suites as _cct_suites
-# cocoa_testing_freeze is the shared machinery behind the
+from cocoa_testing import suites as _cct_suites
+# cocoa_testing.freeze is the shared machinery behind the
 # maintainer tool generate_frozen_reference.py
-import cocoa_testing_freeze as _cct_freeze
+from cocoa_testing import freeze as _cct_freeze
 
 # ---- the project data ------------------------------------------------------
 

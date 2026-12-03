@@ -21,7 +21,7 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
-from cocoa_testing_suites import nonlimber_endpoint_suite
+from cocoa_testing.suites import nonlimber_endpoint_suite
 
 TestNonLimberEndpoint = nonlimber_endpoint_suite(
     u=u,
