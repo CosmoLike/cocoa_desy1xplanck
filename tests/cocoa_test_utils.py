@@ -174,6 +174,22 @@ ACCURACY_KNOBS = [
         {"integration_accuracy": 10},
         {},
     ),
+    # Six independent radial integrations enter the 6x2pt vector. In
+    # particular, the last three cannot be inferred from an optical
+    # 3x2pt scan: they cover galaxy-CMB lensing, shear-CMB lensing and
+    # CMB-lensing auto correlations.
+    *(
+        (f"{key} -> {factor:g}", {key: factor}, {})
+        for key in (
+            "integration_accuracy_ss",
+            "integration_accuracy_gs",
+            "integration_accuracy_gg",
+            "integration_accuracy_gk",
+            "integration_accuracy_ks",
+            "integration_accuracy_kk",
+        )
+        for factor in (2.0, 4.0)
+    ),
     (
         "lmax -> 200000",
         {"lmax": 200000},

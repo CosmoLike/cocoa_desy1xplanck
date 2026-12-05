@@ -350,6 +350,28 @@ project's pushed values:
 | `k_per_logint` (CAMB) | 50 |
 | `kmax` (CAMB) | 50 |
 
+The 6×2pt one-setting diagnostic also raises each radial-integration
+multiplier independently to 2 and 4. `ss`, `gs`, and `gg` cover the
+optical shear, galaxy–shear, and clustering terms; `gk`, `ks`, and `kk`
+cover galaxy–CMB-lensing, shear–CMB-lensing, and CMB-lensing auto terms.
+At the frozen example2 NLA point, the measured covariance-weighted
+prediction distances from the unmodified vector are:
+
+| Integration multiplier | At ×2: $`\Delta\chi^2`$ | At ×4: $`\Delta\chi^2`$ |
+| --- | ---: | ---: |
+| `integration_accuracy_ss` | 0.000440 | 0.000373 |
+| `integration_accuracy_gs` | 0.00593 | 0.00531 |
+| `integration_accuracy_gg` | 0.00194 | 0.00192 |
+| `integration_accuracy_gk` | 0.0000732 | 0.0000963 |
+| `integration_accuracy_ks` | 0.000523 | 0.000821 |
+| `integration_accuracy_kk` | 0.000104 | 0.0000837 |
+
+These are changes from the MCMC baseline at one point, not errors
+against a converged reference. They establish that the three CMB
+lensing controls affect the 6×2pt vector and must be included in the
+focused-point and broad-prior integration scans before choosing an
+accuracy setting. [Saved diagnostic values](figures/integration_probe_knobs.tsv)
+
 The nested z-grid construction that `accuracyboost` refines is
 commented in `likelihood/_cosmolike_prototype_base.py`. The default
 `internal_accuracyboost: 1.0` runs the C-FAST-PT convolutions on the
@@ -972,25 +994,21 @@ parameters puts steps into the finite-difference derivatives
 The `--ladder` runs fill the table below. Each run gives three FoM
 targets from one Fisher matrix: $`(w_0,w_a)`$; $`(10^9 A_s,\Omega_m)`$
 with $`w_0,w_a`$ marginalized; and $`(10^9 A_s,\Omega_m)`$ in ΛCDM, with
-$`w_0=-1`$, $`w_a=0`$ fixed. The column "MCMC settings as run (early
-exit on) → Fisher setting" compares the full Fisher matrix at the MCMC
-settings exactly as an MCMC uses them, early exit included, with the
-Fisher setting: it is the test of whether the MCMC settings are enough
-for Fisher. Every ladder rung, Default included, runs with the early
+$`w_0=-1`$, $`w_a=0`$ fixed. Every ladder rung, Default included, runs with the early
 exit off, so the column "Examples (early exit off) → Fisher setting"
 measures only the accuracy controls. The ladder raises CAMB and
 CosmoLike together, so the table does not separate CAMB's own share. A
 negative entry means the coarser setting overestimates the FoM. The last
 step, between the two highest rungs, decides the pass (below 1%).
 
-| Probe | FoM pair | MCMC settings as run (early exit on) → Fisher setting | Examples (early exit off) → Fisher setting | Fisher setting → next rung | Last step |
-| --- | --- | ---: | ---: | ---: | ---: |
-| shear | $`(w_0,w_a)`$ | | | | |
-| shear | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | | | | |
-| shear | $`(10^9 A_s,\Omega_m)`$, ΛCDM | | | | |
-| 6×2pt | $`(w_0,w_a)`$ | | | | |
-| 6×2pt | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | | | | |
-| 6×2pt | $`(10^9 A_s,\Omega_m)`$, ΛCDM | | | | |
+| Probe | FoM pair | Examples (early exit off) → Fisher setting | Fisher setting → next rung | Last step |
+| --- | --- | ---: | ---: | ---: |
+| shear | $`(w_0,w_a)`$ | | | |
+| shear | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | | | |
+| shear | $`(10^9 A_s,\Omega_m)`$, ΛCDM | | | |
+| 6×2pt | $`(w_0,w_a)`$ | | | |
+| 6×2pt | $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | | | |
+| 6×2pt | $`(10^9 A_s,\Omega_m)`$, ΛCDM | | | |
 
 > [!NOTE]
 > Every value cell of this table awaits the rerun of the ladders on the
@@ -1075,14 +1093,11 @@ at its example value, so it cannot find the Fisher setting for probes
 with galaxy clustering; it is a quick check only. The Fisher setting
 comes from the `--ladder` runs above.
 
-Right after Default, the screen (and every `--ladder` run) computes
-"MCMC (as run)": the full Fisher matrix at the example settings with the
-yaml's non-Limber early exit, as an MCMC runs them. Its row in
-`fom_accuracy.tsv` gives the exact FoM ratio to Default for each target
-and has no verdict. The row is the Default calculation, not recomputed,
-where the early exit cannot act: cosmic shear alone, Fourier-space
-spectra, or a benchmark with both tolerances at 0;
-the row says which. The screen reports the three targets of the Result
+All Fisher derivatives run with both non-Limber early-exit tolerances
+set to zero when the interface supports them. This keeps a small
+parameter shift from changing where a projection stops. Ordinary
+emulator and CAMB comparison vectors use the benchmark tolerances.
+The screen reports the three targets of the Result
 block and passes only when every target passes.
 
 | Control | Default | Higher | Highest | Highest+1 |

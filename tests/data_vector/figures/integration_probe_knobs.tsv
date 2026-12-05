@@ -1,0 +1,17 @@
+# desy1xplanck 6x2pt NLA, frozen example2 fiducial; 2026-12-05
+# TestAccuracyAdvisory.test_a0_one_knob_at_a_time; 4 OpenMP threads, 1 BLAS thread
+# Distance: delta.T @ masked_precision @ delta versus the unmodified example2 prediction
+# Each row changes one CosmoLike multiplier; other numerical and physical settings stay fixed
+control	multiplier	prediction_delta_chi2
+integration_accuracy_ss	2	0.000439526
+integration_accuracy_ss	4	0.000373175
+integration_accuracy_gs	2	0.00592948
+integration_accuracy_gs	4	0.00531342
+integration_accuracy_gg	2	0.00193968
+integration_accuracy_gg	4	0.00192312
+integration_accuracy_gk	2	7.32222e-05
+integration_accuracy_gk	4	9.6265e-05
+integration_accuracy_ks	2	0.000522655
+integration_accuracy_ks	4	0.000821341
+integration_accuracy_kk	2	0.000103953
+integration_accuracy_kk	4	8.37456e-05
