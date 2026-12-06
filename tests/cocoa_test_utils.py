@@ -139,6 +139,11 @@ HIGH_ACCURACY_LIKELIHOOD = {
     "kmax_boltzmann": 40.0,     # default 5.0-7.5
 }
 
+# CAMB is held fixed while the native integration scan changes one or
+# more of the six 6x2pt radial rules. Both Evaluate examples use these
+# ordinary controls; changing their power grid would mix two errors.
+NATIVE_SCAN_CAMB = {"AccuracyBoost": 1.05, "k_per_logint": 10, "kmax": 10.0}
+
 # The one-at-a-time scan of test_accuracy.py: each entry is (label,
 # likelihood overrides, camb extra_args overrides), evaluated alone on
 # the example2 NLA configuration before the all-settings checks, so a
@@ -219,7 +224,7 @@ ACCURACY_KNOBS = [
 # run it, and all its sampled priors, not from the frozen configuration.
 # NMODELS_EXAMPLES lists (EXAMPLES key, figure label) pairs.
 NMODELS_CURRENT_PRIOR = True
-NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck - 6×2pt"),)
+NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck PR4 6×2pt: MCMC versus refined predictions"),)
 
 
 # The three stored configurations: cosmic shear (example1), 6x2pt
@@ -254,6 +259,22 @@ EXAMPLES = {
         "source_likelihood": "desy1xplanck.combo_6x2pt",
         "likelihood": "desy1xplanck.combo_2x2pt",
         "tatt_dataset": "tatt_desy1xplanck.dataset",
+    },
+    "emul2_example1": {
+        "frozen_module": "frozen_config_emul2_example1.py",
+        "provenance": "EXAMPLE_EMUL2_EVALUATE1.yaml",
+        "likelihood": "desy1xplanck.cosmic_shear",
+        "emulator": True,
+        "exact_example": "example1",
+        "exact_reference": "example1_nla",
+    },
+    "emul2_example2": {
+        "frozen_module": "frozen_config_emul2_example2.py",
+        "provenance": "EXAMPLE_EMUL2_EVALUATE2.yaml",
+        "likelihood": "desy1xplanck.combo_6x2pt",
+        "emulator": True,
+        "exact_example": "example2",
+        "exact_reference": "example2_nla",
     },
 }
 
@@ -311,6 +332,7 @@ HIGH_ACCURACY_CAMB_EXTRA_ARGS = _cct.HIGH_ACCURACY_CAMB_EXTRA_ARGS
 BARYON_METHODS = _cct.BARYON_METHODS
 BARYON_POINT_OVERRIDES = _cct.BARYON_POINT_OVERRIDES
 NONLINEAR_COMPARISON_POINTS = _cct.NONLINEAR_COMPARISON_POINTS
+NONLINEAR_COMPARISON_PHYSICS = "halofit_version=mead2020; nnu=3.046; standard_neutrino_neff=3.046"
 
 # The 30 CFASTPT-vs-FASTPT comparison points under this project's
 # sampled-parameter prefix; the values are identical in every project.
@@ -349,6 +371,7 @@ _baryon_method = _cct._baryon_method
 _baryon_dataset = _cct._baryon_dataset
 report_chi2_test = _cct.report_chi2_test
 report_race_test = _cct.report_race_test
+report_emul2_race = _cct.report_emul2_race
 report_accuracy = _cct.report_accuracy
 report_knob = _cct.report_knob
 report_fastpt_comparison = _cct.report_fastpt_comparison

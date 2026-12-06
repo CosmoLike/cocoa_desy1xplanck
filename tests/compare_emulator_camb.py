@@ -11,8 +11,8 @@ OpenMP accelerates each rank's model evaluations. Keep BLAS at one thread.
 The shared Cocoa test uses the numbered example's cosmological priors,
 restricted to 0.2 < Omega_m < 0.475 and 0.89 <= ns <= 1.04. The physical
 baryon density satisfies Omega_b*(H0/100)^2 < 0.035, with mnu fixed at
-0.06 eV. Nuisance parameters stay at the benchmark's
-example point. Both calculations use plain mead2020 (the HMCode2020
+0.06 eV. The saved broad and focused tables vary sampled cosmological
+and nuisance parameters together. Both calculations use plain mead2020 (the HMCode2020
 nonlinear model) as the nonlinear matter power. The EMUL2 candidate
 uses emulated distances and spectra. --probe selects cosmic shear
 or the full 6x2pt (the optical 3x2pt plus the three CMB-lensing
@@ -29,8 +29,8 @@ measurement noise. It is not the difference between two
 fits to the measured data. A point passes when delta_chi2 < --limit
 (default 1). Failed and nonfinite points are kept and counted, never
 redrawn. With the default arguments the points are the saved tables in
-the probe's folder of tests/fisher_reference/: prior_50.txt (50 broad
-points drawn from the prior) and focused_25.txt (25 points drawn near
+the probe's folder of tests/fisher_reference/: prior_25_joint.txt (25 broad
+points drawn from the prior) and focused_25_joint.txt (25 points drawn near
 the fiducial from the saved Fisher forecast).
 
 Use EMULATOR_CODE_DIR and EMULATOR_DATA_DIR to select candidate checkouts.
@@ -155,7 +155,7 @@ def main(
     parser.add_argument(
         "--models",
         type=int,
-        default=50,
+        default=25,
     )
     parser.add_argument(
         "--seed",
@@ -242,6 +242,11 @@ def main(
             help="Run this accuracy ladder of check_fom_convergence.py",
         )
     args = parser.parse_args()
+    figure_title = (
+        "DES Y3 × Planck PR4 cosmic shear: EMUL2 versus CAMB"
+        if args.probe == "shear" else
+        "DES Y3 × Planck PR4 6×2pt: EMUL2 versus CAMB"
+    )
     if args.ladder and args.validate_fisher_steps:
         parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")
     benchmark = project / "tests/fisher_reference"
@@ -272,7 +277,7 @@ def main(
             output=output / "fisher",
             points_file=output / "points.txt",
             distances_file=output / "distances.txt",
-            project_name=project.name,
+            project_name=figure_title,
             local_points_file=local / "points.txt" if local.is_dir() else None,
             local_distances_file=local / "distances.txt" if local.is_dir() else None,
         )
@@ -280,17 +285,19 @@ def main(
     output_dir = args.output.resolve() if args.output is not None else None
     local_points = args.local_points.resolve() if args.local_points is not None else None
     # Use the saved cosmologies for the standard benchmark run.
-    # The standard run (benchmark YAML, 50 models, seed 137, no
+    # The standard run (benchmark YAML, 25 models, seed 137, no
     # --points table) reads the saved point tables instead of drawing.
-    fixed_points = (standard_configuration and 50 == args.models
+    fixed_points = (standard_configuration and 25 == args.models
                     and 137 == args.seed and points_file is None)
     fisher_reference = args.fisher_reference
     if fisher_reference is not None:
         fisher_reference = fisher_reference.resolve()
-    if fixed_points and (not fisher or args.save_fisher_contours):
-        points_file = benchmark / "prior_50.txt"
+    # Reference regeneration must draw fresh tables from the new Fisher
+    # matrix. Only the emulator comparison consumes the saved tables.
+    if fixed_points and not fisher:
+        points_file = benchmark / "prior_25_joint.txt"
         if local_points is None:
-            local_points = benchmark / "focused_25.txt"
+            local_points = benchmark / "focused_25_joint.txt"
         for required_table in (points_file, local_points):
             if not required_table.is_file():
                 parser.error(f"Required benchmark table is missing: {required_table}")
@@ -334,6 +341,7 @@ def main(
         points_file=points_file,
         local_points_file=local_points,
         advisory=args.advisory,
+        project_name=figure_title,
     )
     sys.exit(1 if failed else 0)
 

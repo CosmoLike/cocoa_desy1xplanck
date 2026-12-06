@@ -1,0 +1,8 @@
+25/25 pass delta_chi2 < 1.0; 0 nonfinite
+0 outside the sigma8 window [0.6, 1.0] (CAMB sigma8), not scored: model_index []
+median=0.0383039551; maximum=0.267605452
+delta_chi2 < 0.2: 24/25
+delta_chi2 < 0.5: 25/25
+delta_chi2 < 1.0: 25/25
+delta_chi2 < 4.0: 25/25
+delta_chi2 >= 4: 0/25

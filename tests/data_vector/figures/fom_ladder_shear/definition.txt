@@ -1,0 +1,10 @@
+Centered local CAMB Fisher diagnostic, not a fitted posterior.
+Differentiated parameters: As_1e9, ns, H0, omegab, omegam, w, w0pwa, DES_BARYON_Q2, DES_DZ_S1, DES_DZ_S2, DES_DZ_S3, DES_DZ_S4, DES_A1_1, DES_A1_2, DES_M1, DES_M2, DES_M3, DES_M4
+Fixed in this Fisher calculation:
+Exact NLA-independent prior factors omitted:
+Independent Gaussian prior curvature and all selected hard bounds retained. Data/prior linear scores not fitted.
+Explicit amplitude-bias hard cuts retained:
+Supplied derivative columns:
+Fixed data covariance; no covariance derivatives.
+Exactly zero local response:
+A zero response can hide nonlinear dependence, such as an IA slope at zero amplitude. These parameters remain in the bounded integral.

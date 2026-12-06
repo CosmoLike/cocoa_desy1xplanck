@@ -4,33 +4,17 @@ stop_at_error: True
 
 likelihood:
   desy1xplanck.cosmic_shear:
+    # every option not listed here takes the value of likelihood/cosmic_shear.yaml (see its comments)
   #desy1xplanck.combo_2x2pt_ss_sk:
   #desy1xplanck.combo_3x2pt_ss_sk_sk:
+    # path: the folder with this project's data (the .dataset file and the files it names)
     path: ./external_modules/data/desy1xplanck
-    data_file: Y3xPlanckPR4.dataset
-    print_datavector: False
-    print_datavector_file: "./projects/desy1xplanck/chains/theory.modelvector"
-    # accuracyboost: the default 1.0 is the tested setting. Against a
-    # synthetic data vector (EXAMPLE_EVALUATE2, 6x2pt fiducial, the model at
-    # boost 16; 2026-10-01) chi2 = 0.014 at boost 1, 9e-4 at 2, 5e-5 from 3
-    # to 4 and 7e-6 at 5 (the grids refine in dyadic steps); nothing breaks
-    # down above 3 any more. Against the real data chi2 moves by tenths: far
-    # from the best fit it measures the slope of chi2, not the numerical error.
-    accuracyboost: 1.0
-    integration_accuracy: 0
-    lmax: 75000 # lmax computed for real space correlation function
-    kmax_boltzmann: 7.5
-    # 1 EE2, 2 Halofit
-    non_linear_emul: 2
-    IA_model: 0 # NLA (0) or TATT (1)
-    IA_code: 0  # CFASTPT (0) or FASTPT (1) (only works if not NLA)
-    IA_redshift_evolution: 3
-    debug: false
+
+    # baryonic feedback
+    # use_baryon_pca: marginalize baryonic feedback over the amplitudes of principal
+    # components added to the data vector (read from the .dataset's baryon_pca_file);
+    # used only when create_baryon_pca: False and external_baryon_suppression: False
     use_baryon_pca: true
-    create_baryon_pca: false
-    baryon_pca_select_sims: "antilles-2-99/antilles-101-378/antilles-380-400"
-    filename_baryon_pca: "./projects/desy1xplanck/chains/pca.txt"
-    external_baryon_suppression: False
 
 prior:
   emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"
@@ -50,8 +34,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.87
-      max: 1.07
+      min: 0.89
+      max: 1.04
     ref:
       dist: norm
       loc: 0.96605
@@ -82,7 +66,7 @@ params:
   omegam:
     prior:
       min: 0.20000000000000004
-      max: 0.4999999999999999
+      max: 0.475
     ref:
       dist: norm
       loc: 0.316
@@ -110,7 +94,7 @@ params:
   # ---------------------------------------------------------------------------------------
   # WARNING: DO NOT REMOVE omegabh2/omegach2/omegamh2/wa/As/ FROM DERIVED PARAMETERS
   # SEE: github.com/CosmoLike/cocoa#warning-warning-warning-weak-lensing-yaml-files-in-cobaya-
-  # --------------------------------------------------------------------------------------- 
+  # ---------------------------------------------------------------------------------------
   As:
     value: 'lambda As_1e9: 1e-9 * As_1e9'
     latex: A_\mathrm{s}
@@ -154,15 +138,14 @@ params:
   # DES-Y3 nuisance parameters begins
   # ----------------------------------------------------------------------------
   # baryon effects: the first two PCs
-  # Q1 informative: [0, 7]
-  # Q1 wide: [-6, 20]
-  # Q2: [-4, 4] 
+  # Q1: [-6, 20]
+  # Q2: [-4, 4]
   # Baryon PCA amplitudes (use_baryon_pca: true), as in EXAMPLE_MCMC1.yaml;
   # the evaluate point sets both to zero.
   DES_BARYON_Q1:
     prior:
-      min: 0.0
-      max: 7.0
+      min: -6.0
+      max: 20.0
     ref:
       dist: norm
       loc: 2.0
@@ -483,23 +466,72 @@ params:
   #   proposal: 0.005
   #   latex: N_\star
 
-
 theory:
   camb:
     path: ./external_modules/code/CAMB
     stop_at_error: False
     use_renames: True
     extra_args:
+      # halofit_version: the recipe of CAMB's nonlinear Halofit class (mead2020 = HMCode-2020)
       halofit_version: mead2020
-      AccuracyBoost: 1.0
+      # AccuracyBoost: CAMB's global accuracy boost
+      AccuracyBoost: 1.05
+      # lens_potential_accuracy: raises CAMB's max_eta_k for lensed C_l; it also moves
+      # the matter power at the 7e-4 level
       lens_potential_accuracy: 1.0
-      num_massive_neutrinos: 1
-      nnu: 3.046
-      standard_neutrino_neff: 3.046
-      dark_energy_model: ppf
-      accurate_massive_neutrino_transfers: false
-      k_per_logint: 12
+      # kmax: floor of the transfer-function k range [1/Mpc]; the likelihood raises the
+      # effective value to kmax_boltzmann x accuracyboost when that is larger
       kmax: 10
+      # k_per_logint: transfer-function k samples per log interval (0 = CAMB's optimized spacing)
+      k_per_logint: 10
+      # nnu: N_eff, the effective number of neutrino species
+      nnu: 3.046
+      # standard_neutrino_neff: the N_eff assumed in the mnu -> omeganuh2 conversion
+      # and in the BBN Delta N_eff
+      standard_neutrino_neff: 3.046
+      # num_massive_neutrinos: number of massive neutrino eigenstates
+      num_massive_neutrinos: 1
+      # dark_energy_model: ppf = w0-wa dark energy whose perturbations can cross w = -1
+      dark_energy_model: ppf
+      # accurate_massive_neutrino_transfers: full massive-neutrino transfer accuracy
+      accurate_massive_neutrino_transfers: false
+      # CAMB 1.6.7 defaults, pinned so a CAMB update cannot change them
+      # neutrino_hierarchy: neutrino mass splitting (degenerate, normal or inverted)
+      neutrino_hierarchy: degenerate
+      # MassiveNuMethod: massive-neutrino perturbation approximation (Nu_best = CAMB's
+      # accurate default)
+      MassiveNuMethod: Nu_best
+      # meffsterile: effective sterile-neutrino mass [eV] (0 = none)
+      meffsterile: 0.0
+      # TCMB: the CMB temperature today [K]
+      TCMB: 2.7255
+      # bbn_predictor: the BBN table that sets Y_He from ombh2 and Delta N_eff
+      bbn_predictor: "PRIMAT_Yp_DH_ErrorMC_2021.dat"
+      # Alens: scaling of the CMB lensing potential (acts on C_l only)
+      Alens: 1.0
+      # omk: curvature density (0 = flat)
+      omk: 0.0
+      # recombination_model: the recombination history code
+      recombination_model: Recfast
+      # reionization_model: the reionization history (tau is a params entry)
+      reionization_model: TanhReionization
+      # non_linear_model: the nonlinear P(k) class (its recipe is halofit_version above)
+      non_linear_model: Halofit
+      # initial_power_model: the primordial power spectrum class
+      initial_power_model: InitialPowerLaw
+      # lSampleBoost: density of the sampled C_l multipoles
+      lSampleBoost: 1.0
+      # lAccuracyBoost: Boltzmann hierarchy multipole cap boost
+      lAccuracyBoost: 1.0
+      # DoLateRadTruncation: truncate the late-time radiation hierarchies
+      DoLateRadTruncation: true
+      # lens_margin: extra multipole margin added to lmax for lensed C_l
+      lens_margin: 150
+      # k_eta_fac: max_eta_k = k_eta_fac x lmax when lens_potential_accuracy = 0
+      k_eta_fac: 2.5
+      # lens_k_eta_reference: max_eta_k = lens_k_eta_reference x lens_potential_accuracy
+      # when lens_potential_accuracy > 0
+      lens_k_eta_reference: 18000.0
 #  NOTE: under TATT with IA_code: 1 the fastpt defaults are the
 #  converged two-grid configuration: accuracyboost multiplies the
 #  density of the output table cosmolike interpolates (the accuracy
@@ -572,4 +604,5 @@ sampler:
       # eta_bcemu25: 0.10
       # deta_bcemu25: 0.22
       # Nstar_bcemu25: 0.028
+
 output: ./projects/desy1xplanck/chains/EXAMPLE_EVALUATE1

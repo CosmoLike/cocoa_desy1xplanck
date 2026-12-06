@@ -49,13 +49,13 @@ theory:
     stop_at_error: false
     extra_args:
       halofit_version: mead2020
-      AccuracyBoost: 1.0
+      AccuracyBoost: 1.05
       lens_potential_accuracy: 1.0
       num_massive_neutrinos: 1
       nnu: 3.046
       dark_energy_model: ppf
       accurate_massive_neutrino_transfers: false
-      k_per_logint: 12
+      k_per_logint: 10
       kmax: 10
       standard_neutrino_neff: 3.046
       neutrino_hierarchy: degenerate
@@ -134,7 +134,7 @@ likelihood:
     use_baryon_pca: false
     create_baryon_pca: false
     baryon_pca_select_sims: antilles-2-99/antilles-101-378/antilles-380-400
-    filename_baryon_pca: ./projects/lsst_y1/chains/pca.txt
+    filename_baryon_pca: ./projects/desy1xplanck/chains/pca.txt
     external_baryon_suppression: false
     print_datavector: false
     print_datavector_file: ./projects/desy1xplanck/chains/theory.modelvector
@@ -594,8 +594,8 @@ params:
     renames: A
   ns:
     prior:
-      min: 0.87
-      max: 1.07
+      min: 0.89
+      max: 1.04
     ref:
       dist: norm
       loc: 0.96605
@@ -626,7 +626,7 @@ params:
   omegam:
     prior:
       min: 0.20000000000000004
-      max: 0.4999999999999999
+      max: 0.475
     ref:
       dist: norm
       loc: 0.316

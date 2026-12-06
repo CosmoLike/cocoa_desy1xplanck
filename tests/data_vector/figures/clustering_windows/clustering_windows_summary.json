@@ -1,0 +1,27 @@
+{
+  "kcut_h_Mpc": 0.19908999778587624,
+  "display_lens_bin_index": 2,
+  "nonlimber_cap": 150,
+  "source_evaluate_sha256": "2be55845d44037e1a8bd6860e1dfb7222a2920c8bea6ff09232b4234b6992ce8",
+  "configuration_sha256": {
+    "fkem": "be1f16b23abc7770f0dfb94c6d61f5a1278190efad5db33b513e9011528a0943",
+    "svd16": "85c4056de9b117e2368f8a112ffb64a07351bfd4c99a4be8da41333b76d00f1a"
+  },
+  "angles": [
+    {
+      "theta_arcmin": 4.494793488334589,
+      "fkem_uv_fraction": 0.4207297611367041,
+      "svd16_uv_fraction": 0.4207308425134238
+    },
+    {
+      "theta_arcmin": 28.36022963386455,
+      "fkem_uv_fraction": 0.09855505363875668,
+      "svd16_uv_fraction": 0.098556657941979
+    },
+    {
+      "theta_arcmin": 89.68292060841516,
+      "fkem_uv_fraction": 0.09703052305654214,
+      "svd16_uv_fraction": 0.09705481701042232
+    }
+  ]
+}

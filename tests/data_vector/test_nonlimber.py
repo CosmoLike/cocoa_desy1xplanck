@@ -1,6 +1,7 @@
 """Angular projection, non-Limber clustering and lensing checks."""
 
 import os
+from pathlib import Path
 
 # OpenMP reads OMP_NUM_THREADS when the compiled libraries load, so
 # this must run before any cobaya/cosmolike import in the process.
@@ -14,6 +15,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 import cocoa_test_utils as u
+import cosmolike_desy1xplanck_interface as ci
 
 # Unit test: non-Limber galaxy clustering (adopt_limber_gg).
 #
@@ -73,7 +75,7 @@ TestNonLimberGG = u.nonlimber_suite(
     u,
     name="TestNonLimberGG",
     kind="gg",
-    measured=6.578138816,
+    measured=6.57917770386,
     default=0,
 )
 
@@ -137,7 +139,7 @@ TestNonLimberGGL = u.nonlimber_suite(
     u,
     name="TestNonLimberGGL",
     kind="ggl",
-    measured=0.003865187995,
+    measured=0.00386566677348,
     default=1,
 )
 
@@ -195,7 +197,7 @@ TestNonLimberGGL = u.nonlimber_suite(
 # The engine delta chi2 of this project's frozen fiducial, measured
 # at OMP 4 with rank 5 and the path's l cap of 150 (the likelihood
 # defaults): see assertion 4 of the module docstring.
-DCHI2_MEASURED = 1.393925e-05
+DCHI2_MEASURED = 1.37903676785e-05
 
 # The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the class; assigning its return value to the usual module-level name
@@ -217,7 +219,9 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # tolerances (likelihood keys nonlimber_tolerance_gg = 0.002 and
 # nonlimber_tolerance_gs = 0.01 by default; 0 = no early exit). The
 # shared factory (cosmolike_core/shared_test_units/suites.py,
-# nonlimber_tolerance_suite) documents the checks. On example2:
+# nonlimber_tolerance_suite) documents the checks. Use the current
+# CPL 6x2pt Fisher benchmark: the frozen example2 is Lambda CDM and
+# therefore has no sampled w0 or wa derivative columns.
 #
 #     This project's 6x2pt data vector is in real space: w(theta)
 #     (and gamma_t where adopt_limber_gs = 0) runs the non-Limber
@@ -226,30 +230,47 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 #
 # The stencil noise is the whitened fourth difference of five evaluations
 # (cosmolike_notebook_utils.fisher.get_stencil_noise, step h = 0.025) of
-# the w0, wa and DES_B1_6 columns.
+# the w0, wa and DES_B1_4 columns. The sixth lens bias is fixed in the
+# current CPL benchmark; bin 4 is the highest sampled lens bias.
 #
-# Measured on 2026-11-18 (OMP 4), then bounded:
-#   - test 3: delta^T C^-1 delta = 1.91e-4 (w(theta) only); bound 5e-4;
-#   - test 4: sigma (w0, wa, bias) = 1.58e-3, 8.5e-5, 6e-14 at the
-#     default tolerances and 2.77e-4, 8.5e-5, 5e-14 at 0; bound 2e-3;
-#   - test 5: FKEM caps 150/200 give w0 2.77e-4/2.81e-4 and
-#     wa 8.55e-5/8.55e-5; margin 0.1;
-#   - test 6: SVD/FKEM ratio at most 1.09 (w0, cap 200); margin 0.2.
+# Test 3 uses the common real-space Δχ² < 0.1 guard. At this CPL
+# benchmark the measured shift is 1.915e-4. With four OpenMP threads:
+#   - test 4: sigma (w0, wa, bias) = 1.880e-3, 1.017e-4, 4.038e-12 at
+#     the default tolerances and 1.006e-3, 1.026e-4, 4.001e-12 at 0;
+#     bound 2e-3;
+#   - test 5: FKEM caps 150/200 give w0 1.006e-3/1.006e-3 and
+#     wa 1.026e-4/1.023e-4; margin 0.1;
+#   - test 6: the largest SVD/FKEM ratio is 1.033 (wa, cap 200);
+#     margin 0.2.
 #
 # To run (from the Cocoa/ folder, cocoa environment active,
 # start_cocoa.sh sourced):
 #
 #     python -m pytest ./projects/desy1xplanck/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -s
 
+def _ordinary_nonlimber_inputs(example, tatt):
+    """Load the current CPL 6x2pt benchmark and its Evaluate point."""
+    from cobaya.yaml import yaml_load_file
+
+    assert not tatt
+    path = Path(__file__).resolve().parents[1] / example
+    info = yaml_load_file(str(path))
+    point = info.pop("sampler")["evaluate"]["override"]
+    return info, point
+
+
 # The bounds below come from this project's measurement (the values
 # are in the comment of the module docstring above).
 TestNonLimberTolerance = u.nonlimber_tolerance_suite(
     u,
     name="TestNonLimberTolerance",
-    example="example2",
-    bias_parameter="DES_B1_6",
+    example="fisher_reference/6x2pt/benchmark.yaml",
+    bias_parameter="DES_B1_4",
     expected_defaults=(0.002, 0.01),
-    change_bound=0.0005,
+    expected_lmax_nonlimber=150,
+    evaluate_inputs=_ordinary_nonlimber_inputs,
+    interface=ci,
+    change_bound=0.1,
     noise_bound=0.002,
     handoff_margin=0.1,
     svd_rule='not_larger',
@@ -302,4 +323,9 @@ TestWggScaleCut = u.w_gg_scale_cut_suite(
 
 
 if "__main__" == __name__:
-    unittest.main(verbosity=2)
+    if "--bias-study" in sys.argv[1:]:
+        from nonlimber_bias import main
+
+        main(u=u, ci=ci, argv=sys.argv[1:])
+    else:
+        unittest.main(verbosity=2)

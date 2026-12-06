@@ -1,0 +1,53 @@
+{
+  "camb": {
+    "AccuracyBoost": 2.0,
+    "Alens": 1.0,
+    "DoLateRadTruncation": true,
+    "MassiveNuMethod": "Nu_best",
+    "TCMB": 2.7255,
+    "accurate_massive_neutrino_transfers": false,
+    "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
+    "dark_energy_model": "ppf",
+    "halofit_version": "mead2020",
+    "initial_power_model": "InitialPowerLaw",
+    "k_eta_fac": 2.5,
+    "k_per_logint": 50,
+    "kmax": 10,
+    "lAccuracyBoost": 1.0,
+    "lSampleBoost": 1.0,
+    "lens_k_eta_reference": 18000.0,
+    "lens_margin": 150,
+    "lens_potential_accuracy": 1.0,
+    "meffsterile": 0.0,
+    "neutrino_hierarchy": "degenerate",
+    "nnu": 3.046,
+    "non_linear_model": "Halofit",
+    "num_massive_neutrinos": 1,
+    "omk": 0.0,
+    "recombination_model": "Recfast",
+    "reionization_model": "TanhReionization",
+    "standard_neutrino_neff": 3.046
+  },
+  "fisher_config_sha256": "2d3c98d1ba192b69dfaf7b1cca1ca0ff15e223184709854fb318b28ecfa534fb",
+  "likelihood": {
+    "IA_model": 0,
+    "accuracyboost": 2.0,
+    "bias_model": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "integration_accuracy": 4,
+    "lmax_nonlimber": 150,
+    "nonlimber_accuracyboost": 1.0,
+    "nonlimber_lowrank_gg": 0,
+    "nonlimber_lowrank_lmax": 150,
+    "nonlimber_lowrank_rank": 5,
+    "nonlimber_tolerance_gg": 0.0,
+    "nonlimber_tolerance_gs": 0.0
+  },
+  "purpose": "Point selection only; the separate forecast Fisher uses its own documented ladder.",
+  "study": "local Fisher matrix for selecting free-bias comparison points"
+}

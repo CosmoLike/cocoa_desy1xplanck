@@ -1,0 +1,7 @@
+Weighted bounded Fisher draws; count=25; seed=10137.
+Joint cosmology and nuisance draws from the bounded Fisher Gaussian.
+0.2 < Omega_m < 0.475; 0.89 <= ns <= 1.04; 1e9 As <= 3.5; omegabh2 < 0.035; no selection on emulator error.
+Matched EMUL2 support cuts before weighted selection: ['emulator_ns_cap', 'emulator_omegabh2_cap', 'emulator_w0pwa_cap', 'emulator_w_cap'].
+CAMB sigma8 in [0.6, 1.0]; discarded 0 weighted candidates.
+Bounded sample SHA-256: eb517e93622fa7fd828bed042b616786e22833ebaa632f10a198a24263234ef2.
+Both theories evaluate every saved coordinate at the same value.

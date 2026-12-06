@@ -1,0 +1,41 @@
+# Non-Limber settings scan: desy1xplanck example2 (real space)
+# point bank: focused
+# script: tests/data_vector/nonlimber_settings_scan.py
+# configuration: EXAMPLE_EVALUATE2.yaml, the N-random-models example as that check evaluates it
+# points: tests/fisher_reference/6x2pt/native_focused_25.npz (sha256 8424cb448dc44b5ed4923d2d75d84b585fda24199c17a8713f7ca738157ffbe8), 25 points: 25 drawn, 0 held
+# CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10, N_eff applied 3.046
+# likelihood as run: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 1.0, adopt_limber_gg 0, adopt_limber_gs 1, nonlimber_lowrank_gg 0, lmax_nonlimber 150, nonlimber_tolerance_gs 0.01, nonlimber_tolerance_gg 0.002
+# threads: 4 OpenMP per process, 1 process(es)
+# reference: lmax_nonlimber 600, tolerances (gs, gg) = (0, 0), the exit off
+# delta chi2 = (d - d_ref)^T C^-1 (d - d_ref), C^-1 the masked inverse covariance; '> 0.2' counts the points above 0.2
+# time: one cosmolike data-vector computation after a table refresh, mean +- standard error over the 25 points
+
+| cap | tol gs | tol gg | tol in use gg/gs | held: max / median / > 0.2 | focused: max / median / > 0.2 | all: max | time [ms] | passes | note |
+|---|---|---|---|---|---|---|---|---|---|
+| 150 | 0.01 | 0.002 | 0.002/0.01 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 112.5 +- 5.6 | yes |  |
+| 150 | 0.005 | 0.002 | 0.002/0.005 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 123.5 +- 13.6 | yes |  |
+| 150 | 0.002 | 0.002 | 0.002/0.002 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 104.5 +- 3.5 | yes | fastest passing |
+| 150 | 0.001 | 0.001 | 0.001/0.001 | no held points | 0.00695 / 0.004 / 0 of 25 | 0.00695 | 105.4 +- 3.0 | yes | ties in time, time-ranked |
+| 150 | 0 | 0 | 0/0 | no held points | 0.00669 / 0.00395 / 0 of 25 | 0.00669 | 109.5 +- 3.2 | yes |  |
+| 200 | 0.01 | 0.002 | 0.002/0.01 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 110.6 +- 4.1 | yes |  |
+| 200 | 0.005 | 0.002 | 0.002/0.005 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 108.4 +- 3.1 | yes |  |
+| 200 | 0.002 | 0.002 | 0.002/0.002 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 113.3 +- 4.5 | yes |  |
+| 200 | 0.001 | 0.001 | 0.001/0.001 | no held points | 0.00685 / 0.00397 / 0 of 25 | 0.00685 | 118.6 +- 8.0 | yes |  |
+| 200 | 0 | 0 | 0/0 | no held points | 0.00474 / 0.00241 / 0 of 25 | 0.00474 | 117.8 +- 3.6 | yes |  |
+| 400 | 0.01 | 0.002 | 0.002/0.01 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 115.6 +- 3.4 | yes |  |
+| 400 | 0.005 | 0.002 | 0.002/0.005 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 115.6 +- 4.1 | yes |  |
+| 400 | 0.002 | 0.002 | 0.002/0.002 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 116.0 +- 4.6 | yes |  |
+| 400 | 0.001 | 0.001 | 0.001/0.001 | no held points | 0.00685 / 0.00397 / 0 of 25 | 0.00685 | 113.3 +- 3.5 | yes |  |
+| 400 | 0 | 0 | 0/0 | no held points | 0.00185 / 0.000879 / 0 of 25 | 0.00185 | 141.6 +- 4.5 | yes |  |
+| 600 | 0.01 | 0.002 | 0.002/0.01 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 113.9 +- 3.0 | yes |  |
+| 600 | 0.005 | 0.002 | 0.002/0.005 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 119.3 +- 3.3 | yes |  |
+| 600 | 0.002 | 0.002 | 0.002/0.002 | no held points | 0.00755 / 0.00407 / 0 of 25 | 0.00755 | 121.8 +- 4.1 | yes |  |
+| 600 | 0.001 | 0.001 | 0.001/0.001 | no held points | 0.00685 / 0.00397 / 0 of 25 | 0.00685 | 120.6 +- 3.6 | yes |  |
+| 600 | 0 | 0 | 0/0 | no held points | 0 / 0 / 0 of 25 | 0 | 181.5 +- 6.5 | yes | reference |
+
+# rule: the fastest setting whose largest delta chi2 over all 25 points is <= 0.2; settings within 2 standard errors of its time (paired over the points) and within 1% observed cost tie; choose the stricter tied setting
+# time-ranked: lmax_nonlimber 150, nonlimber_tolerance_gs 0.001, nonlimber_tolerance_gg 0.001
+# shipped (likelihood/combo_6x2pt.yaml): lmax_nonlimber 150, nonlimber_tolerance_gs 0.01, nonlimber_tolerance_gg 0.002
+# nonlimber_tolerance_gs is not compared: gamma_t is Limber (adopt_limber_gs 1), so it does not reach the data vector
+# focused MCMC maximum delta chi2: 0.00754633827
+# verdict: PASS, shipped setting on all 25 focused points

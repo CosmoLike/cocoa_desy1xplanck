@@ -1,4 +1,0 @@
-coarse_sampling_valid=True; minimum_effective=200
-maximum_relative_seed_width_spread=0.0061557187
-maximum_seed_mean_spread_in_sigma=0.0065223544
-relative_seed_normalization_spread=0.00045992291

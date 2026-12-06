@@ -1,0 +1,44 @@
+DES Y3 × Planck PR4 6×2pt NLA non-Limber fiducial diagnostic
+Measured with 4 OpenMP threads and 1 BLAS thread.
+Command: python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_nonlimber.py::TestNonLimberGG projects/desy1xplanck/tests/data_vector/test_nonlimber.py::TestNonLimberGGL projects/desy1xplanck/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG
+HMCode2020; N_eff=3.046; frozen 6×2pt fiducial and covariance.
+Input SHA-256:
+  external_modules/code/cosmolike_core/shared_test_units/projection_suites.py 3a7a86d7ab3a3a478b0db49acc22df29b5423714b2592338aeb45ceabb73230d
+  projects/desy1xplanck/tests/frozen/frozen_config_example2.py d81bd20bca3e08705ae980e8c75e1f9ad416a1a4b3c2e196d99f87df4a679457
+  projects/desy1xplanck/tests/frozen/reference_chi2.json 53a81d3f6995c2df65ff3e6de12e45d34b49809be4bd0466934d6d2f7594a591
+  projects/desy1xplanck/tests/data_vector/test_nonlimber.py 15857e7bcf4f72a14bf4e6b843281010888c2ec882bb48bd1634a54588536966
+  projects/desy1xplanck/tests/frozen/data/DESY3xPlanckR4_6x2pt_Maglim_baseline_archive.mask fd9a3b27df82ca8f2dfce8f482596569e6fe13cb7109d38e05cce552a8836c16
+
+All three tests passed. Per-block scores use each block alone with the full precision and need not sum to the total.
+
+delta chi2 report (example2, NLA):
+    non-Limber (default): chi2 = 0.000000 (frozen reference 0.000000)
+    Limber: chi2 = 6.579178
+    delta^T C^-1 delta = 6.57917770386 (pinned 6.57917770386)
+    per lens bin (the bin's block alone):
+      lens bin 3              4.4048486
+      lens bin 2              2.0108475
+      lens bin 1              0.18331014
+      lens bin 0              0.070843594
+delta chi2 report (example2, NLA):
+    Limber (default): chi2 = 0.000000 (frozen reference 0.000000)
+    non-Limber: chi2 = 0.003866
+    delta^T C^-1 delta = 0.00386566677348 (pinned 0.00386566677348)
+    per lens-source pair (the pair's block alone):
+      (lens 3, source 2)       0.001887953
+      (lens 2, source 1)       0.0014010554
+      (lens 2, source 0)       0.00087582318
+      (lens 3, source 1)       0.00073831064
+      (lens 1, source 0)       0.00058265561
+      (lens 0, source 0)       0.00049155611
+      (lens 1, source 1)       0.00022695526
+      (lens 3, source 3)       0.00016196214
+      (lens 2, source 2)       0.00012672635
+      (lens 3, source 0)       2.0897205e-05
+      (lens 0, source 1)       1.5759748e-05
+      (lens 1, source 2)       7.7726641e-06
+      (lens 0, source 2)       4.2687613e-06
+engine report (example2, NLA):
+    FKEM (default): chi2 = 0.000000 (frozen reference 0.000000), 1.83 s
+    low-rank SVD: chi2 = 0.000014, 2.11 s
+    delta^T C^-1 delta = 1.37903676785e-05 (pinned 1.37903676785e-05)

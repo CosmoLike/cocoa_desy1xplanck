@@ -1,0 +1,2 @@
+# estimated fractional FoM shift from selected columns
+-1.594221580003551964e-05

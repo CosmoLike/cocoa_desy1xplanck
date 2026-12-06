@@ -1,0 +1,23 @@
+# physics={'halofit_version': 'mead2020', 'HMCode_logT_AGN': None, 'nnu': 3.046, 'standard_neutrino_neff': 3.046}
+# Same selected stencil columns and full ordinary Fisher at every setting.
+# Unmeasured higher-accuracy contributions are unknown.
+# One block per FoM target; the verdict compares the last two settings (relative tolerance 0.01).
+target	pair	setting	stage	likelihood_accuracyboost	integration_accuracy	nonlimber_accuracyboost	CAMB_AccuracyBoost	k_per_logint	estimated_FoM_over_ordinary	estimated_fractional_change_from_previous	verdict	numerical_settings_file
+w0_wa	w,w0pwa	Default	default_accuracy	1.0	0	1.0	1.05	10	1	0	-	numerical_settings.txt
+w0_wa	w,w0pwa	Rung 1	rung_1	1.0	0	16	1.05	10	0.99998405778419996	-1.594221580003552e-05	-	rung_1/numerical_settings.txt
+w0_wa	w,w0pwa	Rung 2	rung_2	1.0	0	32	1.05	10	0.99998406750870894	9.7246639629844367e-09	-	rung_2/numerical_settings.txt
+w0_wa	w,w0pwa	Rung 3	rung_3	2.0	1	16	2.0	50	0.9991706597233162	-0.00081342074521162377	-	rung_3/numerical_settings.txt
+w0_wa	w,w0pwa	Rung 4	rung_4	3.0	2	32	3.0	75	0.99908636426950992	-8.4365421448295841e-05	-	rung_4/numerical_settings.txt
+w0_wa	w,w0pwa	Rung 5	rung_5	4.0	3	64	4.0	100	0.99906821566071824	-1.8165205172171461e-05	passed	rung_5/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Default	default_accuracy	1.0	0	1.0	1.05	10	1	0	-	numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 1	rung_1	1.0	0	16	1.05	10	0.9999852038239353	-1.479617606470196e-05	-	rung_1/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 2	rung_2	1.0	0	32	1.05	10	0.99998521266106166	8.8372571482864259e-09	-	rung_2/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 3	rung_3	2.0	1	16	2.0	50	0.99920109455779726	-0.00078412969845598202	-	rung_3/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 4	rung_4	3.0	2	32	3.0	75	0.99914272279204897	-5.8418436555185416e-05	-	rung_4/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Rung 5	rung_5	4.0	3	64	4.0	100	0.99912620632446669	-1.653063892226303e-05	passed	rung_5/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Default	default_accuracy	1.0	0	1.0	1.05	10	1	0	-	numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 1	rung_1	1.0	0	16	1.05	10	0.99999988897476288	-1.1102523711503665e-07	-	rung_1/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 2	rung_2	1.0	0	32	1.05	10	0.99999989141667789	2.4419153366039836e-09	-	rung_2/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 3	rung_3	2.0	1	16	2.0	50	0.99958195658474069	-0.00041793487731800472	-	rung_3/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 4	rung_4	3.0	2	32	3.0	75	0.99957848515840531	-3.4728781492798788e-06	-	rung_4/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Rung 5	rung_5	4.0	3	64	4.0	100	0.99957405018506573	-4.4368435350161661e-06	passed	rung_5/numerical_settings.txt
