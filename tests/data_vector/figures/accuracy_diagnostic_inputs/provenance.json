@@ -1,10 +1,10 @@
 {
-  "config": "EXAMPLE_EVALUATE2.yaml",
-  "config_sha256": "2be55845d44037e1a8bd6860e1dfb7222a2920c8bea6ff09232b4234b6992ce8",
+  "config": "EXAMPLE_EVALUATE4.yaml",
+  "config_sha256": "a4cc90f7a1be08d5d48c17f3fad967c485b3ea851d6718ef2515336968903910",
   "focused_bank": "tests/fisher_reference/6x2pt/native_focused_25.npz",
-  "focused_bank_sha256": "8424cb448dc44b5ed4923d2d75d84b585fda24199c17a8713f7ca738157ffbe8",
+  "focused_bank_sha256": "2ad0e4f03bc8f76d4d189520b02f95f742fc625002e07e0f7e32350444be8a59",
   "broad_seed": 153,
-  "point_label": "DES Y1 × Planck PR4, 6×2pt broad seed 153",
+  "point_label": "DES Y3 \u00d7 Planck PR4, 6\u00d72pt broad seed 153",
   "timing_focused_rows": [
     0,
     1,
@@ -23,6 +23,8 @@
     "H0",
     "omegab",
     "omegam",
+    "w",
+    "w0pwa",
     "DES_DZ_S1",
     "DES_DZ_S2",
     "DES_DZ_S3",

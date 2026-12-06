@@ -1,0 +1,155 @@
+"""Plot saved 50 broad and 25 joint w0wa-focused accuracy results together.
+
+The contours marginalize the full w0wa Fisher Gaussian onto the
+matter-density and amplitude plane, centered on the fiducial point.
+No model is evaluated when this plot is redrawn.
+"""
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+import matplotlib
+import numpy as np
+from scipy.stats import chi2
+
+# Figure style of the whole notebook: the shared plotting functions never change
+# rcParams, so these lines set every font, tick and grid default.
+matplotlib.rcParams['mathtext.fontset'] = 'stix'
+matplotlib.rcParams['font.family'] = 'STIXGeneral'
+matplotlib.rcParams['mathtext.rm'] = 'Bitstream Vera Sans'
+matplotlib.rcParams['mathtext.it'] = 'Bitstream Vera Sans:italic'
+matplotlib.rcParams['mathtext.bf'] = 'Bitstream Vera Sans:bold'
+matplotlib.rcParams['xtick.bottom'] = True
+matplotlib.rcParams['xtick.top'] = False
+matplotlib.rcParams['ytick.right'] = False
+matplotlib.rcParams['axes.edgecolor'] = 'black'
+matplotlib.rcParams['axes.linewidth'] = '1.0'
+matplotlib.rcParams['axes.labelsize'] = 'medium'
+matplotlib.rcParams['axes.grid'] = True
+matplotlib.rcParams['grid.linewidth'] = '0.0'
+matplotlib.rcParams['grid.alpha'] = '0.18'
+matplotlib.rcParams['grid.color'] = 'lightgray'
+matplotlib.rcParams['legend.labelspacing'] = 0.77
+matplotlib.rcParams['savefig.bbox'] = 'tight'
+matplotlib.rcParams['savefig.format'] = 'pdf'
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import cocoa_test_utils as u
+from shared_test_units.suites import _nmodels_figure, nmodels_current_info
+
+
+def plot(output: Path) -> None:
+    project = Path(u.TESTS_DIR).parent
+    tests = Path(u.TESTS_DIR)
+    broad_file = tests / "frozen/nmodels_example2.npz"
+    broad_score_file = tests / "data_vector/figures/accuracy_nmodels_example2_seed137.txt"
+    focused_dir = tests / "fisher_reference/6x2pt"
+    bank_file = focused_dir / "native_focused_25.npz"
+    focused_file = tests / "data_vector/figures/focused_full_6x2pt_nla.txt"
+
+    broad_scores = np.loadtxt(broad_score_file, ndmin=2)
+    focused_scores = np.loadtxt(focused_file, ndmin=2)
+    with np.load(broad_file, allow_pickle=False) as saved:
+        broad_names = saved["names"].tolist()
+        broad_values = saved["values"].copy()
+        held = saved["held"].tolist()
+    with np.load(bank_file, allow_pickle=False) as saved:
+        focused_names = saved["names"].tolist()
+        focused_values = saved["values"].copy()
+        fixed = json.loads(saved["fixed_values_json"].item())
+        proposal = saved["proposal_indices"].copy()
+    provenance = json.loads((focused_dir / "native_focused_provenance.json").read_text())
+    if sha256(bank_file.read_bytes()).hexdigest() != provenance["bank_sha256"]:
+        raise ValueError("The focused bank changed after the saved accuracy comparison")
+    if focused_file.read_text().splitlines()[0].find(provenance["bank_sha256"]) < 0:
+        raise ValueError("The focused scores belong to a different bank")
+    if broad_values.shape != (50, len(broad_names)) or focused_values.shape != (25, len(focused_names)):
+        raise ValueError("Expected 50 broad and 25 focused points")
+    if broad_scores.shape != (50, 3) or focused_scores.shape != (25, 5):
+        raise ValueError("Saved score tables have unexpected shapes")
+    np.testing.assert_array_equal(focused_scores[:, 1], proposal)
+    np.testing.assert_allclose(broad_scores[:, 0], broad_values[:, broad_names.index("omegam")])
+    points = [dict(zip(broad_names, map(float, row), strict=True)) for row in broad_values]
+    points += [dict(zip(focused_names, map(float, row), strict=True)) for row in focused_values]
+    scores = np.r_[broad_scores[:, 2], focused_scores[:, 3]]
+    if not np.isfinite(scores).all() or (scores < 0).any():
+        raise ValueError("All 75 prediction distances must be finite and nonnegative")
+
+    metadata = json.loads((focused_dir / "reference.json").read_text())
+    names = metadata["names"]
+    mean = np.asarray(metadata["center"], dtype=float)
+    covariance_file = focused_dir / "bounded_covariance.txt"
+    covariance = np.atleast_2d(np.loadtxt(covariance_file))
+    if covariance.shape != (len(names), len(names)):
+        raise ValueError("Fisher covariance and parameter names disagree")
+    if any(name in fixed for name in ("w", "w0pwa")):
+        raise ValueError("The focused bank must sample w and w0pwa jointly")
+    for name in ("w", "w0pwa"):
+        column = focused_values[:, focused_names.index(name)]
+        if np.ptp(column) <= 0:
+            raise ValueError(f"The focused bank does not vary {name}")
+    plane_idx = [names.index(name) for name in ("omegam", "As_1e9")]
+    center = mean[plane_idx]
+    plane_cov = covariance[np.ix_(plane_idx, plane_idx)]
+    eigenvalues, rotation = np.linalg.eigh(plane_cov)
+    if eigenvalues.min() <= 0:
+        raise ValueError("The marginalized Fisher plane is not positive definite")
+    focused_plane = focused_values[:, [focused_names.index(name)
+                                        for name in ("omegam", "As_1e9")]]
+    offsets = focused_plane - center
+    squared_radius = np.einsum(
+        "ni,ij,nj->n", offsets, np.linalg.inv(plane_cov), offsets)
+    inside_68 = int(np.count_nonzero(squared_radius <= chi2.ppf(0.68, df=2)))
+    inside_95 = int(np.count_nonzero(squared_radius <= chi2.ppf(0.95, df=2)))
+    angle = np.linspace(0, 2 * np.pi, 361)
+    unit = np.vstack((np.cos(angle), np.sin(angle)))
+    panel = []
+    for level in (0.95, 0.68):
+        ellipse = center[:, None] + np.sqrt(chi2.ppf(level, df=2)) * (
+            rotation @ np.diag(np.sqrt(eigenvalues)) @ unit)
+        panel.append([ellipse.T.tolist()])
+
+    output.mkdir(parents=True, exist_ok=False)
+    contour_file = output / "w0wa_accuracy_contours.json"
+    contour_file.write_text(json.dumps({
+        "names": ["omegam", "As_1e9"],
+        "center": center.tolist(),
+        "covariance": plane_cov.tolist(),
+        "definition": "Joint w0wa Fisher marginalized onto the plane; centered on the fiducial",
+        "source_reference_sha256": sha256((focused_dir / "reference.json").read_bytes()).hexdigest(),
+        "source_covariance_sha256": sha256(covariance_file.read_bytes()).hexdigest(),
+        "focused_bank_sha256": provenance["bank_sha256"],
+        "focused_scores_sha256": sha256(focused_file.read_bytes()).hexdigest(),
+        "focused_bounds": {
+            name: [float(focused_plane[:, column].min()),
+                   float(focused_plane[:, column].max())]
+            for column, name in enumerate(("omegam", "As_1e9"))
+        },
+        "focused_inside_68": inside_68,
+        "focused_inside_95": inside_95,
+        "panels": {"omegam": panel},
+    }, indent=2) + "\n")
+    _, fiducial = nmodels_current_info(u=u, example="example2")
+    np.testing.assert_allclose(
+        center, [fiducial["omegam"], fiducial["As_1e9"]], rtol=0, atol=1e-12,
+        err_msg="The Fisher contours must be centered on the plotted fiducial",
+    )
+    u.EXAMPLES["example2"]["nmodels_focused_fisher"] = str(contour_file)
+    figure = _nmodels_figure(
+        u=u, example="example2", points=points, deltas=scores.tolist(),
+        figure_dir=str(output), seed=137, limit=u.CHI2_TOLERANCE,
+        held=held + [False] * 25, focused=[False] * 50 + [True] * 25,
+        case="DES Y3 × Planck PR4 6×2pt, NLA", fiducial=fiducial,
+    )
+    print(f"Saved {figure}; broad failures {(scores[:50] >= 0.2).sum()}/50; "
+          f"focused failures {(scores[50:] >= 0.2).sum()}/25; "
+          f"focused contour coverage {inside_68}/25 at 68%, {inside_95}/25 at 95%")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    plot(parser.parse_args().output)

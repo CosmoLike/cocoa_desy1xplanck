@@ -1,0 +1,473 @@
+timing: True
+debug: False
+stop_at_error: False
+
+likelihood:
+  desy1xplanck.cosmic_shear:
+    # every option not listed here takes the value of likelihood/cosmic_shear.yaml (see its comments)
+    # path: the folder with this project's data (the .dataset file and the files it names)
+    path: ./external_modules/data/desy1xplanck
+
+    # baryonic feedback
+    # use_baryon_pca: marginalize baryonic feedback over the amplitudes of principal
+    # components added to the data vector (read from the .dataset's baryon_pca_file);
+    # used only when create_baryon_pca: False and external_baryon_suppression: False
+    use_baryon_pca: True
+
+prior:
+  emulator_omegabh2_cap: "lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf"
+
+params:
+  As_1e9:
+    prior:
+      min: 1.0000000000000002
+      max: 3.5
+    ref:
+      dist: norm
+      loc: 2.1
+      scale: 0.2
+    proposal: 0.2
+    latex: 10^9 A_\mathrm{s}
+    drop: true
+    renames: A
+  ns:
+    prior:
+      min: 0.89
+      max: 1.04
+    ref:
+      dist: norm
+      loc: 0.96605
+      scale: 0.015
+    proposal: 0.015
+    latex: n_\mathrm{s}
+  H0:
+    prior:
+      min: 55
+      max: 84.99999999999999
+    ref:
+      dist: norm
+      loc: 67.32
+      scale: 3
+    proposal: 3
+    latex: H_0
+  omegab:
+    prior:
+      min: 0.03
+      max: 0.07
+    ref:
+      dist: norm
+      loc: 0.0495
+      scale: 0.005
+    proposal: 0.005
+    latex: \Omega_\mathrm{b}
+    drop: true
+  omegam:
+    prior:
+      min: 0.20000000000000004
+      max: 0.475
+    ref:
+      dist: norm
+      loc: 0.316
+      scale: 0.015
+    proposal: 0.015
+    latex: \Omega_\mathrm{m}
+    drop: true
+  w:
+    prior:
+      min: -1.9999999999999998
+      max: -0.01
+    ref:
+      dist: norm
+      loc: -0.99
+      scale: 0.05
+    proposal: 0.05
+    latex: w_{0,\mathrm{DE}}
+  w0pwa:
+    prior:
+      min: -3
+      max: -0.40000000000000013
+    ref:
+      dist: norm
+      loc: -0.99
+      scale: 0.05
+    proposal: 0.05
+    latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
+    drop: true
+  wa:
+    value: 'lambda w0pwa, w: w0pwa - w'
+    latex: w_{a,\mathrm{DE}}
+  mnu:
+    value: 0.06
+  tau:
+    value: 0.0697186
+    latex: \tau_\mathrm{reio}
+  # ---------------------------------------------------------------------------------------
+  # ------------------------------------- DERIVED PARAMETERS ------------------------------
+  # ---------------------------------------------------------------------------------------
+  # WARNING: DO NOT REMOVE omegabh2/omegach2/omegamh2/wa/As/ FROM DERIVED PARAMETERS
+  # SEE: github.com/CosmoLike/cocoa#warning-warning-warning-weak-lensing-yaml-files-in-cobaya-
+  # ---------------------------------------------------------------------------------------
+  As:
+    value: 'lambda As_1e9: 1e-9 * As_1e9'
+    latex: A_\mathrm{s}
+  omegabh2:
+    value: 'lambda omegab, H0: omegab*(H0/100)**2'
+    latex: \Omega_\mathrm{b} h^2
+  omegach2:
+    value: 'lambda omegam, omegab, mnu, H0: (omegam-omegab)*(H0/100)**2-(mnu*(3.046/3)**0.75)/94.0708'
+    latex: \Omega_\mathrm{c} h^2
+  omegal:
+    latex: \Omega_\Lambda
+  omegamh2:
+    derived: 'lambda omegam, H0: omegam*(H0/100)**2'
+    latex: \Omega_\mathrm{m} h^2
+  sigma8:
+    latex: \sigma_8
+  s8h5:
+    derived: 'lambda sigma8, H0: sigma8*(H0*1e-2)**(-0.5)'
+    latex: \sigma_8/h^{0.5}
+  s8omegamp5:
+    derived: 'lambda sigma8, omegam: sigma8*omegam**0.5'
+    latex: \sigma_8 \Omega_\mathrm{m}^{0.5}
+  s8omegamp25:
+    derived: 'lambda sigma8, omegam: sigma8*omegam**0.25'
+    latex: \sigma_8 \Omega_\mathrm{m}^{0.25}
+  s8:
+    derived: 'lambda sigma8, omegam: sigma8*(omegam/0.3)**0.5'
+    latex: S_8
+  age:
+    latex: '{\rm{Age}}/\mathrm{Gyr}'
+  rdrag:
+    latex: r_\mathrm{drag}
+  yheused:
+    latex: Y_P^\mathrm{BBN}
+  omegan2:
+    latex: \Omega_\mathrm{\\nu} h^2
+  omegan:
+    derived: 'lambda omegan2, H0: omegan2/((H0/100)**2)'
+    latex: \Omega_\mathrm{\nu}
+  # ----------------------------------------------------------------------------
+  # DES-Y3 nuisance parameters begins
+  # ----------------------------------------------------------------------------
+  # baryon effects: the first two PCs
+  # Q1: [-6, 20]
+  # Q2: [-4, 4]
+  DES_BARYON_Q1:
+    prior:
+      min: -6.0
+      max: 20.0
+    ref:
+      dist: norm
+      loc: 2.0
+      scale: 0.5
+    proposal: 0.5
+    latex: Q_\mathrm{DES}^1
+  DES_BARYON_Q2:
+    prior:
+      min: -4.0
+      max: 4.0
+    ref:
+      dist: norm
+      loc: 2.0
+      scale: 0.5
+    proposal: 0.5
+    latex: Q_\mathrm{DES}^2
+  # WL photo-z errors
+  DES_DZ_S1:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.018
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.018
+    proposal: 0.009
+    latex: \Delta z_\mathrm{s,DES}^1
+  DES_DZ_S2:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.015
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.015
+    proposal: 0.0075
+    latex: \Delta z_\mathrm{s,DES}^2
+  DES_DZ_S3:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.011
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.011
+    proposal: 0.0055
+    latex: \Delta z_\mathrm{s,DES}^3
+  DES_DZ_S4:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.017
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.017
+    proposal: 0.0085
+    latex: \Delta z_\mathrm{s,DES}^4
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # Intrinsic alignment
+  DES_A1_1:
+    prior:
+      min: -5
+      max:  5
+    ref:
+      dist: norm
+      loc: 0.7
+      scale: 0.5
+    proposal: 0.75
+    latex: A_\mathrm{1-IA,DES}^1
+  DES_A1_2:
+    prior:
+      min: -5
+      max:  5
+    ref:
+      dist: norm
+      loc: -1.7
+      scale: 0.5
+    proposal: 0.75
+    latex: A_\mathrm{1-IA,DES}^2
+  DES_A1_3:
+    value: 0
+    latex: A_\mathrm{1-IA,DES}^3
+  DES_A1_4:
+    value: 0
+    latex: A_\mathrm{1-IA,DES}^4
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  DES_A2_1:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^1
+  DES_A2_2:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^2
+  DES_A2_3:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^3
+  DES_A2_4:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^4
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  DES_BTA_1:
+    value: 0.0
+    latex: A_\mathrm{BTA-IA,DES}^1
+  DES_BTA_2:
+    value: 0
+    latex: A_\mathrm{BTA-IA,DES}^2
+  DES_BTA_3:
+    value: 0
+    latex: A_\mathrm{BTA-IA,DES}^3
+  DES_BTA_4:
+    value: 0
+    latex: A_\mathrm{BTA-IA,DES}^4
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # ------------------------------------------------------------------------
+  # Shear calibration parameters
+  DES_M1:
+    prior:
+      dist: norm
+      loc: -0.0063
+      scale: 0.0091
+    ref:
+      dist: norm
+      loc: -0.0063
+      scale: 0.0091
+    proposal: 0.0045
+    latex: m_\mathrm{DES}^1
+  DES_M2:
+    prior:
+      dist: norm
+      loc: -0.0198
+      scale: 0.0078
+    ref:
+      dist: norm
+      loc: -0.0198
+      scale: 0.0078
+    proposal: 0.004
+    latex: m_\mathrm{DES}^2
+  DES_M3:
+    prior:
+      dist: norm
+      loc: -0.0241
+      scale: 0.0076
+    ref:
+      dist: norm
+      loc: -0.0241
+      scale: 0.0076
+    proposal: 0.004
+    latex: m_\mathrm{DES}^3
+  DES_M4:
+    prior:
+      dist: norm
+      loc: -0.0369
+      scale: 0.0076
+    ref:
+      dist: norm
+      loc: -0.0369
+      scale: 0.0076
+    proposal: 0.004
+    latex: m_\mathrm{DES}^4
+  # ----------------------------------------------------------------------------
+  # DES-Y3 nuisance parameters ends
+  # ----------------------------------------------------------------------------
+
+theory:
+  camb:
+    path: ./external_modules/code/CAMB
+    use_renames: True
+    extra_args:
+      # halofit_version: the recipe of CAMB's nonlinear Halofit class (mead2020 = HMCode-2020)
+      halofit_version: mead2020
+      # AccuracyBoost: CAMB's global accuracy boost
+      AccuracyBoost: 1.05
+      # lens_potential_accuracy: raises CAMB's max_eta_k for lensed C_l; it also moves
+      # the matter power at the 7e-4 level
+      lens_potential_accuracy: 1.0
+      # kmax: floor of the transfer-function k range [1/Mpc]; the likelihood raises the
+      # effective value to kmax_boltzmann x accuracyboost when that is larger
+      kmax: 10
+      # k_per_logint: transfer-function k samples per log interval (0 = CAMB's optimized spacing)
+      k_per_logint: 10
+      # nnu: N_eff, the effective number of neutrino species
+      nnu: 3.046
+      # standard_neutrino_neff: the N_eff assumed in the mnu -> omeganuh2 conversion
+      # and in the BBN Delta N_eff
+      standard_neutrino_neff: 3.046
+      # num_massive_neutrinos: number of massive neutrino eigenstates
+      num_massive_neutrinos: 1
+      # dark_energy_model: ppf = w0-wa dark energy whose perturbations can cross w = -1
+      dark_energy_model: ppf
+      # accurate_massive_neutrino_transfers: full massive-neutrino transfer accuracy
+      accurate_massive_neutrino_transfers: false
+      # CAMB 1.6.7 defaults, pinned so a CAMB update cannot change them
+      # neutrino_hierarchy: neutrino mass splitting (degenerate, normal or inverted)
+      neutrino_hierarchy: degenerate
+      # MassiveNuMethod: massive-neutrino perturbation approximation (Nu_best = CAMB's
+      # accurate default)
+      MassiveNuMethod: Nu_best
+      # meffsterile: effective sterile-neutrino mass [eV] (0 = none)
+      meffsterile: 0.0
+      # TCMB: the CMB temperature today [K]
+      TCMB: 2.7255
+      # bbn_predictor: the BBN table that sets Y_He from ombh2 and Delta N_eff
+      bbn_predictor: "PRIMAT_Yp_DH_ErrorMC_2021.dat"
+      # Alens: scaling of the CMB lensing potential (acts on C_l only)
+      Alens: 1.0
+      # omk: curvature density (0 = flat)
+      omk: 0.0
+      # recombination_model: the recombination history code
+      recombination_model: Recfast
+      # reionization_model: the reionization history (tau is a params entry)
+      reionization_model: TanhReionization
+      # non_linear_model: the nonlinear P(k) class (its recipe is halofit_version above)
+      non_linear_model: Halofit
+      # initial_power_model: the primordial power spectrum class
+      initial_power_model: InitialPowerLaw
+      # lSampleBoost: density of the sampled C_l multipoles
+      lSampleBoost: 1.0
+      # lAccuracyBoost: Boltzmann hierarchy multipole cap boost
+      lAccuracyBoost: 1.0
+      # DoLateRadTruncation: truncate the late-time radiation hierarchies
+      DoLateRadTruncation: true
+      # lens_margin: extra multipole margin added to lmax for lensed C_l
+      lens_margin: 150
+      # k_eta_fac: max_eta_k = k_eta_fac x lmax when lens_potential_accuracy = 0
+      k_eta_fac: 2.5
+      # lens_k_eta_reference: max_eta_k = lens_k_eta_reference x lens_potential_accuracy
+      # when lens_potential_accuracy > 0
+      lens_k_eta_reference: 18000.0
+
+sampler:
+  mcmc:
+    # ---------------------------------------------------------------------
+    # File (w/ path) or matrix defining a covariance matrix for the proposal:
+    # - null (default): will be generated from params info (prior and proposal)
+    # - matrix: remember to set `covmat_params` to the parameters in the matrix
+    covmat:
+    covmat_params:
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # Proposal covariance matrix learning
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    learn_proposal: True
+    # Don't learn if convergence better than...
+    learn_proposal_Rminus1_min: 0.03
+    # Don't learn if convergence is worse than...
+    learn_proposal_Rminus1_max: 150
+    # (even earlier if a param is not in the given covariance matrix)
+    learn_proposal_Rminus1_max_early: 300.
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # Convergence and stopping
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # Maximum number of posterior evaluations
+    max_samples: .inf
+    # Gelman-Rubin R-1 on means
+    Rminus1_stop: 0.02
+    # Gelman-Rubin R-1 on std deviations
+    Rminus1_cl_stop: 0.2
+    Rminus1_cl_level: 0.95
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # Exploiting speed hierarchy
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    measure_speeds: False
+    drag: False
+    oversample_power: 0.2
+    oversample_thin: True
+    blocking:
+      - [1,
+          [
+             As_1e9, ns, H0, omegab, omegam, w, w0pwa
+          ]
+        ]
+      - [25,
+          [
+            DES_DZ_S1, DES_DZ_S2, DES_DZ_S3, DES_DZ_S4,DES_A1_1, DES_A1_2
+          ]
+        ]
+      - [50,
+          [
+            DES_M1, DES_M2, DES_M3, DES_M4, DES_BARYON_Q1, DES_BARYON_Q2
+          ]
+        ]
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # Avoid chain getting suck forever
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    max_tries: .inf
+    burn_in: 0
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # When no MPI used, number of fractions of the chain to compare
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    Rminus1_single_split: 4
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+
+output: ./projects/desy1xplanck/chains/EXAMPLE_MCMC3

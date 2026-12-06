@@ -21,6 +21,9 @@ cover the three probes with both IA models:
   A3. 2x2pt (example2_2x2pt), NLA       A4. 2x2pt, TATT
   A5. 6x2pt (example2), NLA             A6. 6x2pt, TATT
 
+TestJointDarkEnergySamplers checks that the joint-w0wa MCMC examples
+carry the same priors and numerical controls as the focused checks.
+
 The checks evaluate against data vectors generated at the frozen
 point when the frozen state was built (the synthetic NLA vector, or the
 TATT-generated one for the TATT checks), so the chi2 sits at a minimum
@@ -206,11 +209,12 @@ def _native_points():
     return [(cct.RANDOM_MODEL_SEED + index, points[index]) for index in rows]
 
 
-def _native_inputs(config):
-    """Build the current Evaluate model and its full sampled fiducial point.
+def _native_inputs(config, *, joint_dark_energy=False):
+    """Build the Evaluate model and its full sampled fiducial point.
 
     The native scan uses the live prior and CAMB settings, matching
-    the points drawn by the N-random-models check.
+    the points drawn by the N-random-models check. Focused checks can
+    also sample the Fisher forecast's joint dark-energy coordinates.
     """
     from cobaya.input import update_info
     from cobaya.parameterization import Parameterization
@@ -231,6 +235,26 @@ def _native_inputs(config):
     like["print_datavector"] = False
     like["IA_model"] = int(config["tatt"])
     info["likelihood"][case["likelihood"]] = like
+    if joint_dark_energy:
+        reference = project / "tests/fisher_reference"
+        if example != "example1":
+            reference /= "6x2pt"
+        benchmark = yaml_load_file(str(reference / "benchmark.yaml"))
+        example_number = 3 if example == "example1" else 4
+        joint = yaml_load_file(str(project / f"EXAMPLE_EVALUATE{example_number}.yaml"))
+        joint_override = joint.pop("sampler")["evaluate"]["override"]
+        joint.pop("output", None)
+        ordinary = yaml_load_file(str(project / case["provenance"]))
+        ordinary.pop("sampler")
+        ordinary.pop("output", None)
+        for name in ("w", "w0pwa"):
+            if joint["params"][name] != benchmark["params"][name]:
+                raise ValueError(f"Joint example {example_number} differs from Fisher {name} prior")
+            ordinary["params"][name] = joint["params"][name]
+            info["params"][name] = joint["params"][name].copy()
+            fiducial[name] = joint_override[name]
+        if joint != ordinary:
+            raise ValueError(f"Joint example {example_number} changes more than dark energy")
     if config["tatt"]:
         for name, value in u.TATT_POINT.items():
             block = info["params"][name]
@@ -260,8 +284,47 @@ TestNativeIntegrationAccuracy = projection_suites.native_integration_suite(
 )
 
 
+class TestJointDarkEnergySamplers(unittest.TestCase):
+    """Catch a w0wa sampler whose priors or controls differ from the accuracy test."""
+
+    def test_joint_examples_match_accuracy_inputs(self):
+        from pathlib import Path
+
+        from cobaya.parameterization import Parameterization
+        from cobaya.yaml import yaml_load_file
+
+        project = Path(u.TESTS_DIR).parent
+        for number, baseline in ((3, 1), (4, 2)):
+            with self.subTest(example=number):
+                mcmc = yaml_load_file(str(project / "mcmc" /
+                                          f"EXAMPLE_MCMC{number}.yaml"))
+                ordinary = yaml_load_file(str(project / "mcmc" /
+                                             f"EXAMPLE_MCMC{baseline}.yaml"))
+                evaluate = yaml_load_file(str(project / f"EXAMPLE_EVALUATE{number}.yaml"))
+                for name in ("w", "w0pwa"):
+                    self.assertEqual(mcmc["params"][name], evaluate["params"][name])
+                self.assertEqual(mcmc["likelihood"], evaluate["likelihood"])
+                mcmc_camb = mcmc["theory"]["camb"].copy()
+                evaluate_camb = evaluate["theory"]["camb"].copy()
+                mcmc_camb.pop("stop_at_error", None)
+                evaluate_camb.pop("stop_at_error", None)
+                self.assertEqual(mcmc_camb, evaluate_camb)
+                for section in ("theory", "likelihood", "prior"):
+                    self.assertEqual(mcmc.get(section), ordinary.get(section))
+                for name in set(ordinary["params"]) - {"w", "w0pwa"}:
+                    self.assertEqual(mcmc["params"][name], ordinary["params"][name])
+                sampled = set(Parameterization(info_params=mcmc["params"]).sampled_params())
+                blocks = [name for _, names in mcmc["sampler"]["mcmc"]["blocking"]
+                          for name in names]
+                self.assertEqual(len(blocks), len(set(blocks)))
+                self.assertEqual(set(blocks), sampled)
+
+
 class TestFocusedNativeAccuracy(unittest.TestCase):
-    """Require the MCMC quadrature to pass 25 full-coordinate Fisher points."""
+    """Catch quadrature drift away from the fiducial on 25 Fisher points.
+
+    It also catches a reference whose local-node refinement has not converged.
+    """
 
     def test_focused_native_accuracy(self):
         import json
@@ -318,7 +381,7 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
             names, values, indices = banks[probe]
             points = [(int(index), dict(zip(names, row, strict=True)))
                       for index, row in enumerate(values)]
-            info, warmup = _native_inputs(config)
+            info, warmup = _native_inputs(config, joint_dark_energy=True)
             like_name = u.EXAMPLES[config["example"]]["likelihood"]
             default = yaml_load_file(str(project / "likelihood" /
                                          (like_name.split(".")[-1] + ".yaml")))
@@ -369,7 +432,10 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
 
 
 class TestFocusedFullAccuracy(unittest.TestCase):
-    """Score complete MCMC and refined models on 25 joint Fisher draws."""
+    """Catch combined CAMB and CosmoLike errors hidden by native-only checks.
+
+    All 25 Fisher points must pass both complete refined references.
+    """
 
     def test_focused_full_accuracy(self):
         from copy import deepcopy
@@ -392,7 +458,8 @@ class TestFocusedFullAccuracy(unittest.TestCase):
         read_vector = _masked_vector_fn(u, ci)
         high_camb = dict(u.HIGH_ACCURACY_CAMB_EXTRA_ARGS)
         output = Path(getattr(self, "focused_output",
-                              project / "tests/data_vector/figures"))
+                              project / "chains/focused_full_accuracy"))
+        output.mkdir(parents=True, exist_ok=True)
         selected_family = os.environ.get("COCOA_FOCUSED_FAMILY")
         if selected_family is not None and os.environ.get("COCOA_FOCUSED_MPI") != "1":
             raise ValueError("A focused family can be selected only by the MPI runner")
@@ -423,7 +490,7 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             if values.shape != (25, len(names)) or indices.shape != (25,):
                 raise ValueError(f"{family}: focused bank needs 25 complete rows")
 
-            info, _ = _native_inputs(config)
+            info, _ = _native_inputs(config, joint_dark_energy=True)
             like_name, = info["likelihood"]
             sampled = tuple(Parameterization(info_params=info["params"]).sampled_params())
             if not set(sampled).issubset(names):

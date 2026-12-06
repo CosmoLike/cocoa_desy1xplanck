@@ -1,4 +1,4 @@
-"""Save one live 6x2pt broad point and ten focused timing points.
+"""Save one 6x2pt broad point and ten joint w0wa timing points.
 
 The complete-model cost diagnostic reads these files with --config,
 --point and --timing-points. It does not construct a likelihood here.
@@ -26,10 +26,13 @@ from shared_test_units.accuracy_diagnostic import _validate_points
 def prepare(output: Path) -> None:
     u.require_cocoa_environment()
     project = Path(u.TESTS_DIR).parent
-    info, _ = _native_inputs(NATIVE_FAMILIES["6x2pt_nla"])
+    info, _ = _native_inputs(NATIVE_FAMILIES["6x2pt_nla"], joint_dark_energy=True)
     sampled = tuple(Parameterization(info_params=info["params"]).sampled_params())
     seed, broad = _native_points()[0]
-    target = {name: float(broad[name]) for name in sampled}
+    missing = set(sampled) - set(broad)
+    if missing != {"w", "w0pwa"}:
+        raise ValueError(f"Unexpected coordinates absent from the broad bank: {missing}")
+    target = {name: float(broad[name]) if name in broad else -1.0 for name in sampled}
     bank = project / "tests/fisher_reference/6x2pt/native_focused_25.npz"
     provenance = json.loads((bank.parent / "native_focused_provenance.json").read_text())
     if sha256(bank.read_bytes()).hexdigest() != provenance["bank_sha256"]:
@@ -57,14 +60,14 @@ def prepare(output: Path) -> None:
     (output / "point.yaml").write_text(yaml_dump(target))
     np.savetxt(output / "timing_points.txt", table, fmt="%.17g",
                header=" ".join(sampled))
-    source = project / "EXAMPLE_EVALUATE2.yaml"
+    source = project / "EXAMPLE_EVALUATE4.yaml"
     provenance = {
         "config": str(source.relative_to(project)),
         "config_sha256": sha256(source.read_bytes()).hexdigest(),
         "focused_bank": str(bank.relative_to(project)),
         "focused_bank_sha256": sha256(bank.read_bytes()).hexdigest(),
         "broad_seed": seed,
-        "point_label": f"DES Y1 × Planck PR4, 6×2pt broad seed {seed}",
+        "point_label": f"DES Y3 × Planck PR4, 6×2pt broad seed {seed}",
         "timing_focused_rows": list(range(10)),
         "sampled_fields": list(sampled),
     }

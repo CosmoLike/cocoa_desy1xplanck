@@ -15,26 +15,20 @@ flowchart TB
   A["tests/README.md: run both sectors"] --> B["data_vector/README.md"]
   A --> C["covariance/README.md"]
   B --> D["frozen/ + manifest_sha256.json: pinned inputs"]
-  D --> E["Asserted checks: Δχ² drift, race conditions, caches"]
-  D --> F["Advisory reports: accuracy, HMCode2020 vs EE2, emulators"]
+  D --> E["Asserted checks: Δχ² drift, focused accuracy, race conditions, caches"]
+  D --> F["Advisory reports: broad accuracy, HMCode2020 vs EE2, emulators"]
   C --> G["Covariance build enabled"]
   G --> H["Covariance checks: algebra, quadrature, production"]
 ```
 
-Frozen regressions read `frozen/`; numerical scans also use saved or
-reproducible parameter draws, and hybrid checks read the production
-YAMLs. The [data-vector guide](data_vector/README.md#cache_ladder) shows
-how to compare cached and fresh predictions. The covariance sector
-builds independent inputs and requires the covariance-enabled project.
+Frozen regressions read `frozen/`; numerical scans also use saved
+parameter tables and hybrid checks read the production YAMLs. The
+[data-vector guide](data_vector/README.md#cache_ladder) shows how to
+compare cached and fresh predictions. The covariance sector builds
+independent inputs and requires the covariance-enabled project.
 
-The data-vector sector includes the setting-sequence tests
-(`data_vector/test_cache_consistency.py`): they change cosmolike
-settings in one process, as a notebook does between evaluations, and
-compare every result bit for bit with a separate process that saw only
-the final settings. A change the loaded data layout cannot follow must
-stop with a clear message instead of returning numbers computed from
-the earlier settings. The sequences here include the source-bin count
-changed under the CMB lensing cross-correlation.
+The setting-sequence checks include changes to the source-bin count
+under the CMB lensing cross-correlation.
 
 # Table of contents
 
@@ -44,8 +38,8 @@ changed under the CMB lensing cross-correlation.
 
 ## Running the tests <a name="running_tests"></a>
 
-These steps assume Cocoa and this project are installed, the Cocoa Conda environment
-is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
+Use Bash from `cocoa/Cocoa/` with Cocoa and this project installed and
+the Cocoa Conda environment active.
 
 Run the sectors in separate Python invocations: they initialize different
 compiled-library state. Running one project at a time also avoids importing
@@ -75,7 +69,7 @@ unset IGNORE_COSMOLIKE_DESXPLANCK_COVARIANCE
 source ./projects/desy1xplanck/scripts/compile_desy1xplanck.sh
 ```
 
-**Step 5:** Run the covariance sector.
+**Step 5:** run the covariance sector.
 
 ```bash
 python -m pytest ./projects/desy1xplanck/tests/covariance
@@ -88,9 +82,7 @@ asserted regressions from advisory accuracy reports.
 
 Frozen configurations and inputs are protected by `manifest_sha256.json`.
 Do not regenerate references to silence an unexplained failure. The
-[data-vector guide](data_vector/README.md#refreeze) documents the deliberate
-reference-update procedure and its limits; the covariance sector stores no
-reference values.
+sector guides document the deliberate reference-update procedure and its limits.
 
 ## Checking the hybrid examples <a name="hybrid_example_checks"></a>
 
@@ -115,12 +107,11 @@ python ./projects/desy1xplanck/min/EXAMPLE_EMUL2_MINIMIZE2.py --check
 Two slower numerical checks have their own sections in the data-vector guide:
 
 - [Hybrid-emulator accuracy test](data_vector/README.md#hybrid-emulator-accuracy-test)
-  compares EMUL2 and CAMB at 25 broad and 25 focused joint
-  cosmology–nuisance draws per probe. The guide gives the figures and
-  procedure for [regenerating the Fisher references](data_vector/README.md#fisher_reference_regeneration).
+  compares EMUL2 and CAMB at 25 broad and 25 focused joint cosmology–nuisance draws per
+  probe. The guide gives the measurements, figures and procedure for
+  [regenerating the Fisher references](data_vector/README.md#fisher_reference_regeneration).
 - [FoM convergence](data_vector/README.md#fom-convergence)
-  describes the numerical setting used for Fisher forecasts, the
-  `--ladder` measurement, and a quick screen: four settings with the non-Limber
-  early exit disabled during derivatives, passing when each of the three
-  estimated Fisher figures of merit changes by less than 1% between the
-  last two.
+  explains how the quick screen and short global ladder test finite differences
+  with both early exits disabled. The standard forecast varies CPL at
+  $w_0=-1,w_a=0$. Its full baseline supports three targets, including
+  the amplitude–matter constraint with dark energy fixed.

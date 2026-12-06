@@ -1,6 +1,6 @@
-"""Draw 25 supported joint Fisher points from the live benchmark per probe.
+"""Draw 25 supported joint w0wa Fisher points per probe.
 
-Condition the saved bounded Fisher covariance on coordinates fixed by
+Condition the saved bounded Fisher covariance on other coordinates fixed by
 every live family, then reject candidates outside any tested prior.
 No private sampler archive or preselected cosmology table is needed.
 """
@@ -75,7 +75,8 @@ def build(probe: str) -> None:
     live = []
     extra_specs = {}
     for family in families:
-        info, _ = accuracy_test._native_inputs(accuracy_test.NATIVE_FAMILIES[family])
+        info, _ = accuracy_test._native_inputs(
+            accuracy_test.NATIVE_FAMILIES[family], joint_dark_energy=True)
         prior = Prior(Parameterization(info["params"]), info_prior=info.get("prior"))
         live.append((family, prior, info))
         for name in prior.params:

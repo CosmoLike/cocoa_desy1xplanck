@@ -1,17 +1,19 @@
-# desy1xplanck 6x2pt NLA, frozen example2 fiducial; 2026-12-05
+# DES Y3 × Planck PR4 6x2pt NLA, frozen example2 fiducial; 2026-12-06T17:46:19.425219+00:00
 # TestAccuracyAdvisory.test_a0_one_knob_at_a_time; 4 OpenMP threads, 1 BLAS thread
+# frozen_config_example2.py sha256=d81bd20bca3e08705ae980e8c75e1f9ad416a1a4b3c2e196d99f87df4a679457
+# CAMB AccuracyBoost=1.05 k_per_logint=10 kmax=10
 # Distance: delta.T @ masked_precision @ delta versus the unmodified example2 prediction
 # Each row changes one CosmoLike multiplier; other numerical and physical settings stay fixed
 control	multiplier	prediction_delta_chi2
-integration_accuracy_ss	2	0.000439526
-integration_accuracy_ss	4	0.000373175
-integration_accuracy_gs	2	0.00592948
-integration_accuracy_gs	4	0.00531342
-integration_accuracy_gg	2	0.00193968
-integration_accuracy_gg	4	0.00192312
-integration_accuracy_gk	2	7.32222e-05
-integration_accuracy_gk	4	9.6265e-05
-integration_accuracy_ks	2	0.000522655
-integration_accuracy_ks	4	0.000821341
-integration_accuracy_kk	2	0.000103953
-integration_accuracy_kk	4	8.37456e-05
+integration_accuracy_ss	2	0.00043962300688213558
+integration_accuracy_ss	4	0.00037321809968832208
+integration_accuracy_gs	2	0.0059290969341579793
+integration_accuracy_gs	4	0.0053103648818961634
+integration_accuracy_gg	2	0.0019381877731750247
+integration_accuracy_gg	4	0.0019216468350175076
+integration_accuracy_gk	2	7.3233699429873348e-05
+integration_accuracy_gk	4	9.6387462195014816e-05
+integration_accuracy_ks	2	0.00052287824877372976
+integration_accuracy_ks	4	0.00082156422711382134
+integration_accuracy_kk	2	0.00010365696520809039
+integration_accuracy_kk	4	8.3559937370447773e-05

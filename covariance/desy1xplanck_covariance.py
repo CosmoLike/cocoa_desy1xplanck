@@ -88,7 +88,7 @@ def configuration(
             "mnu": 0.0,
             "AccuracyBoost": 1.0,
             "CLAccuracyBoost": 1.0,
-            "CAMBAccuracyBoost": 1.0,
+            "CAMBAccuracyBoost": 1.05,
             "kmax": 20.0,
             "k_per_logint": 20,
             "non_linear_emul": 2,

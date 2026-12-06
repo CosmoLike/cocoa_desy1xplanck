@@ -12,7 +12,8 @@ theory:
       # halofit_version: the recipe of CAMB's nonlinear Halofit class (mead2020 = HMCode-2020)
       halofit_version: mead2020
       # AccuracyBoost: CAMB's global accuracy boost
-      AccuracyBoost: 1.0
+      # At least the MCMC CAMB boost (1.05); covariance retains its finer transfer grid.
+      AccuracyBoost: 1.05
       # lens_potential_accuracy: raises CAMB's max_eta_k for lensed C_l; it also moves
       # the matter power at the 7e-4 level
       lens_potential_accuracy: 1.0
