@@ -1,5 +1,7 @@
 # Data-vector and likelihood tests
 
+[View all saved plots](FIGURES.md).
+
 The tests compare against a saved snapshot of the project, the folder
 `frozen/`. In this guide, "frozen" means "stored in that snapshot". The
 snapshot and its checksum list `manifest_sha256.json` are in the parent
