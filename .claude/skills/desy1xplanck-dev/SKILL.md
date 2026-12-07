@@ -65,11 +65,11 @@ wrappers and covariances.
   parameters together, reuse fixed-seed points and keep known failures as
   separate checks. Use posterior or bounded Fisher draws for the focus.
   Require $\Delta\chi^2<0.2$ there with the full retained covariance. Broad
-  misses guide postprocessing. Isolated failures outside the focused region
-  do not justify higher ordinary defaults. Try local controls before global boosts.
-  Choose the cheapest passing setting by timing ten changing points
-  after warm-up on the same machine with actual OpenMP threads and one BLAS
-  thread. Timings are descriptive across machines; apply YAML changes explicitly.
+  misses guide postprocessing. Broad-prior failures, however many, do not by
+  themselves justify higher ordinary defaults. Select by golden rule 1 of the
+  Cocoa maintenance skill (fixed scripted order, local controls first, 10%
+  rule on committed CosmoLike times); timings taken during a run never select.
+  Timings are descriptive across machines; apply YAML changes explicitly.
   Start the Fisher screen at those ordinary controls with the same cap and
   both early exits disabled. Use a short global High/Higher/Highest ladder
   and the approximate FoM from selected refined derivatives only.
