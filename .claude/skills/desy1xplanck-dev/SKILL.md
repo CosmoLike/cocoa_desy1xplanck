@@ -68,7 +68,7 @@ wrappers and covariances.
   misses guide postprocessing. Broad-prior failures, however many, do not by
   themselves justify higher ordinary defaults. Select by golden rule 1 of the
   Cocoa maintenance skill (fixed scripted order, local controls first, 10%
-  rule on committed CosmoLike times); timings taken during a run never select.
+  rule on committed times); timings taken during a run never select.
   Timings are descriptive across machines; apply YAML changes explicitly.
   Start the Fisher screen at those ordinary controls with the same cap and
   both early exits disabled. Use a short global High/Higher/Highest ladder
@@ -77,7 +77,8 @@ wrappers and covariances.
   [golden rules](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#golden-rules-check-every-change-against-these).
 - Before any expensive test run (FoM ladder, Fisher reference, E5, N-models,
   refreeze), check every configuration it reads twice against the current
-  standard (golden rule 13): HMCode2020, N_eff 3.046, the pinned CAMB set,
+  standard (golden rule 13): HMCode2020, N_eff 3.046, each example's pinned
+  CAMB set,
   MCMC accuracy for route comparisons, Fisher settings only for derivatives.
 - C, interface and performance work follows the core
   [cosmolike-dev skill](../../../../../external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/SKILL.md).
