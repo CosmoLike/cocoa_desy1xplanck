@@ -1,4 +1,4 @@
-"""Draw 25 supported joint w0wa Fisher points per probe.
+"""Draw 25 supported Fisher points per probe and tested dark-energy model.
 
 Condition the saved bounded Fisher covariance on other coordinates fixed by
 every live family, then reject candidates outside any tested prior.
@@ -49,7 +49,9 @@ def reference_draw(rng: np.random.Generator, specification: dict) -> float:
     raise ValueError(f"No supported reference law for {specification}")
 
 
-def build(probe: str) -> None:
+def build(probe: str, model: str = "lcdm") -> None:
+    if model not in ("lcdm", "w0wa"):
+        raise ValueError(f"Unknown focused model: {model}")
     directory = REFERENCE / ("6x2pt" if probe == "6x2pt" else "")
     reference = directory / "reference.json"
     covariance_file = directory / "bounded_covariance.txt"
@@ -76,7 +78,7 @@ def build(probe: str) -> None:
     extra_specs = {}
     for family in families:
         info, _ = accuracy_test._native_inputs(
-            accuracy_test.NATIVE_FAMILIES[family], joint_dark_energy=True)
+            accuracy_test.NATIVE_FAMILIES[family], joint_dark_energy=(model == "w0wa"))
         prior = Prior(Parameterization(info["params"]), info_prior=info.get("prior"))
         live.append((family, prior, info))
         for name in prior.params:
@@ -138,7 +140,8 @@ def build(probe: str) -> None:
             break
     if len(accepted) != 25:
         raise RuntimeError(f"Only {len(accepted)} supported points in 100000 proposals")
-    output = directory / "native_focused_25.npz"
+    prefix = "w0wa_" if model == "w0wa" else ""
+    output = directory / f"{prefix}native_focused_25.npz"
     hashes = {
         "source_reference_sha256": digest(reference),
         "source_covariance_sha256": digest(covariance_file),
@@ -155,13 +158,15 @@ def build(probe: str) -> None:
         "physics": "HMCode2020; N_eff=3.046; live Evaluate priors",
         "bank_sha256": digest(output), **hashes,
     }
-    (directory / "native_focused_provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
-    print(f"{probe}: 25 supported joint draws in {proposal_indices[-1]} proposals")
+    (directory / f"{prefix}native_focused_provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+    print(f"{probe}, {model}: 25 supported draws in {proposal_indices[-1]} proposals")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--probe", choices=("shear", "6x2pt", "all"), default="all")
-    probe = parser.parse_args().probe
+    parser.add_argument("--model", choices=("lcdm", "w0wa"), default="lcdm")
+    args = parser.parse_args()
+    probe = args.probe
     for selected in (("shear", "6x2pt") if probe == "all" else (probe,)):
-        build(selected)
+        build(selected, model=args.model)

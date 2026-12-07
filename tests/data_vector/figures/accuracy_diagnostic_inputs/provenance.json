@@ -1,7 +1,7 @@
 {
   "config": "EXAMPLE_EVALUATE4.yaml",
   "config_sha256": "a4cc90f7a1be08d5d48c17f3fad967c485b3ea851d6718ef2515336968903910",
-  "focused_bank": "tests/fisher_reference/6x2pt/native_focused_25.npz",
+  "focused_bank": "tests/fisher_reference/6x2pt/w0wa_native_focused_25.npz",
   "focused_bank_sha256": "2ad0e4f03bc8f76d4d189520b02f95f742fc625002e07e0f7e32350444be8a59",
   "broad_seed": 153,
   "point_label": "DES Y3 \u00d7 Planck PR4, 6\u00d72pt broad seed 153",

@@ -33,8 +33,8 @@ def prepare(output: Path) -> None:
     if missing != {"w", "w0pwa"}:
         raise ValueError(f"Unexpected coordinates absent from the broad bank: {missing}")
     target = {name: float(broad[name]) if name in broad else -1.0 for name in sampled}
-    bank = project / "tests/fisher_reference/6x2pt/native_focused_25.npz"
-    provenance = json.loads((bank.parent / "native_focused_provenance.json").read_text())
+    bank = project / "tests/fisher_reference/6x2pt/w0wa_native_focused_25.npz"
+    provenance = json.loads((bank.parent / "w0wa_native_focused_provenance.json").read_text())
     if sha256(bank.read_bytes()).hexdigest() != provenance["bank_sha256"]:
         raise ValueError("The focused Fisher bank changed after its provenance was saved.")
     for key, filename in (

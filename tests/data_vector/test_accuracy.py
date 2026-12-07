@@ -336,6 +336,10 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
         u.require_cocoa_environment()
         u.verify_frozen()
         project = Path(u.TESTS_DIR).parent
+        model = os.environ.get("COCOA_FOCUSED_MODEL", "lcdm")
+        if model not in ("lcdm", "w0wa"):
+            raise ValueError(f"Unknown focused model: {model}")
+        prefix = "w0wa_" if model == "w0wa" else ""
         output = Path(getattr(self, "focused_native_output",
                               project / "chains/native_integration"))
         output.mkdir(parents=True, exist_ok=True)
@@ -349,8 +353,8 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
             folder = project / "tests/fisher_reference"
             if probe == "6x2pt":
                 folder /= "6x2pt"
-            record = json.loads((folder / "native_focused_provenance.json").read_text())
-            bank = folder / "native_focused_25.npz"
+            record = json.loads((folder / f"{prefix}native_focused_provenance.json").read_text())
+            bank = folder / f"{prefix}native_focused_25.npz"
             if u.sha256_of(bank) != record["bank_sha256"]:
                 raise ValueError(f"Focused native bank changed: {bank}")
             with np.load(bank, allow_pickle=False) as saved:
@@ -381,7 +385,7 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
             names, values, indices = banks[probe]
             points = [(int(index), dict(zip(names, row, strict=True)))
                       for index, row in enumerate(values)]
-            info, warmup = _native_inputs(config, joint_dark_energy=True)
+            info, warmup = _native_inputs(config, joint_dark_energy=(model == "w0wa"))
             like_name = u.EXAMPLES[config["example"]]["likelihood"]
             default = yaml_load_file(str(project / "likelihood" /
                                          (like_name.split(".")[-1] + ".yaml")))
@@ -413,7 +417,7 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
                 projection_suites._native_distances(reference, finer, precision),
             ))
             np.savetxt(
-                output / f"focused_{family}.txt",
+                output / f"{prefix}focused_{family}.txt",
                 np.column_stack((np.arange(25), indices, distances)),
                 fmt=("%d", "%d", "%.17g", "%.17g", "%.17g"),
                 header=(f"{family}; MCMC {mcmc}; reference {NATIVE_REFERENCE}; "
@@ -452,6 +456,10 @@ class TestFocusedFullAccuracy(unittest.TestCase):
         u.require_cocoa_environment()
         u.verify_frozen()
         project = Path(u.TESTS_DIR).parent
+        model = os.environ.get("COCOA_FOCUSED_MODEL", "lcdm")
+        if model not in ("lcdm", "w0wa"):
+            raise ValueError(f"Unknown focused model: {model}")
+        prefix = "w0wa_" if model == "w0wa" else ""
         def digest(path):
             return sha256(path.read_bytes()).hexdigest()
 
@@ -471,8 +479,8 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             folder = project / "tests/fisher_reference"
             if config["example"] != "example1":
                 folder = folder / "6x2pt"
-            bank = folder / "native_focused_25.npz"
-            provenance = json.loads((folder / "native_focused_provenance.json").read_text())
+            bank = folder / f"{prefix}native_focused_25.npz"
+            provenance = json.loads((folder / f"{prefix}native_focused_provenance.json").read_text())
             if digest(bank) != provenance["bank_sha256"]:
                 raise ValueError("The focused bank differs from its saved provenance.")
             with np.load(bank, allow_pickle=False) as saved:
@@ -490,7 +498,7 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             if values.shape != (25, len(names)) or indices.shape != (25,):
                 raise ValueError(f"{family}: focused bank needs 25 complete rows")
 
-            info, _ = _native_inputs(config, joint_dark_energy=True)
+            info, _ = _native_inputs(config, joint_dark_energy=(model == "w0wa"))
             like_name, = info["likelihood"]
             sampled = tuple(Parameterization(info_params=info["params"]).sampled_params())
             if not set(sampled).issubset(names):
@@ -555,7 +563,7 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             if not np.isfinite(scores).all():
                 raise ValueError(f"{family}: nonfinite prediction distance")
             np.savetxt(
-                output / f"focused_full_{family}.txt",
+                output / f"{prefix}focused_full_{family}.txt",
                 np.column_stack((np.arange(25), indices, scores)),
                 fmt=("%d", "%d", *("%.17g",) * 3),
                 header=(f"{family}; bank_sha256 {digest(bank)}; 25 complete points; "

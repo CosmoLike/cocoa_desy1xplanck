@@ -665,31 +665,39 @@ checks that reference.
 
 **Focused-point MCMC check.** <a name="native_integration_focused"></a>
 
-The test uses 25 joint $`w_0`$–$`w_a`$ and nuisance-parameter draws
-from each HMCode2020 bounded Fisher reference. For this numerical
-stress check, the [shear w0wa example](../../EXAMPLE_EVALUATE3.yaml)
-and [6×2pt w0wa example](../../EXAMPLE_EVALUATE4.yaml) sample the
-benchmark's dark-energy priors while retaining the shipped MCMC
-integration and CAMB settings. The test checks that these examples
-differ from their ΛCDM counterparts only in the two dark-energy priors.
-The matching [shear sampler](../../mcmc/EXAMPLE_MCMC3.yaml) and
-[6×2pt sampler](../../mcmc/EXAMPLE_MCMC4.yaml) use those priors and
-include both dark-energy coordinates in their proposal blocks;
-`TestJointDarkEnergySamplers` checks that their numerical controls
-match the ΛCDM samplers.
-The generator keeps drawing until 25 distinct points pass every
-relevant live prior. Coordinates sampled by the
-live shear example but absent from its Fisher reference are drawn from
-their stated reference laws. The 2×2pt test takes the coordinates it
-samples from the joint 6×2pt bank. The saved bank records the source
-reference, covariance, benchmark hashes and accepted proposal indices;
-the test refuses a changed source or an incomplete bank.
+The primary bank matches the tested ΛCDM [shear](../../EXAMPLE_EVALUATE1.yaml)
+and [6×2pt](../../EXAMPLE_EVALUATE2.yaml) examples: it fixes
+$`w=-1`$ and $`w_0+w_a=-1`$. It draws 25 cosmology and nuisance
+points from each HMCode2020 bounded Fisher reference, conditional on
+those fixed values. The generator keeps drawing until 25 distinct
+points pass every relevant live prior. The 2×2pt test takes its sampled
+coordinates from the 6×2pt bank. Each bank records source hashes and
+accepted proposal indices; the test refuses changed sources or an
+incomplete bank.
 [Shear bank and provenance](../fisher_reference/native_focused_provenance.json) ·
 [Joint bank and provenance](../fisher_reference/6x2pt/native_focused_provenance.json)
 
-The separate [N-random-models check](#nmodels_figure) retains the
-shipped ΛCDM example for its 50 broad draws. Its figure overlays the
-joint focused bank from this test.
+The optional w0wa bank tests the separate
+[shear](../../EXAMPLE_EVALUATE3.yaml) and
+[6×2pt](../../EXAMPLE_EVALUATE4.yaml) dark-energy examples. Those
+examples keep the ΛCDM numerical controls while sampling both dark-energy
+coordinates. Their [shear](../fisher_reference/w0wa_native_focused_provenance.json)
+and [joint](../fisher_reference/6x2pt/w0wa_native_focused_provenance.json)
+banks and scores are preserved separately. `TestJointDarkEnergySamplers`
+checks the corresponding MCMC examples and proposal blocks.
+
+**Bank step 1:** Regenerate the ΛCDM banks after rebuilding the Fisher
+references.
+
+```bash
+python projects/desy1xplanck/tests/fisher_reference/prepare_native_integration_points.py --model lcdm
+```
+
+**Bank step 2:** Regenerate the separate w0wa banks.
+
+```bash
+python projects/desy1xplanck/tests/fisher_reference/prepare_native_integration_points.py --model w0wa
+```
 
 For each of the six likelihood families, `TestFocusedNativeAccuracy`
 compares the effective MCMC setting with both the level-10 local-×2
@@ -705,20 +713,30 @@ not omit an unsupported point.
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedNativeAccuracy
 ```
 
-All six families pass at every focused point. The largest reference-to-
-finer distance is $`4.77\times10^{-10}`$, so the reference is stable on
-these draws. The table gives the largest $`\Delta\chi^2`$ over each
-25-point bank; the MCMC setting is global level 0 with all six local
-multipliers at 1.
+All six ΛCDM families pass at every focused point. The largest
+reference-to-finer distance is $`1.09\times10^{-8}`$. The table gives
+the largest $`\Delta\chi^2`$ over each 25-point bank; the MCMC
+setting is global level 0 with all six local multipliers at 1.
 
 | Probe and IA model | MCMC versus reference, max $`\Delta\chi^2`$ | MCMC versus finer, max $`\Delta\chi^2`$ | Saved rows |
 | --- | ---: | ---: | --- |
-| Cosmic shear, NLA | 0.002067 | 0.002067 | [25 points](figures/focused_shear_nla.txt) |
-| Cosmic shear, TATT | 0.002093 | 0.002093 | [25 points](figures/focused_shear_tatt.txt) |
-| 2×2pt, NLA | 0.04325 | 0.04325 | [25 points](figures/focused_2x2pt_nla.txt) |
-| 2×2pt, TATT | 0.04308 | 0.04308 | [25 points](figures/focused_2x2pt_tatt.txt) |
-| 6×2pt, NLA | 0.04531 | 0.04531 | [25 points](figures/focused_6x2pt_nla.txt) |
-| 6×2pt, TATT | 0.04514 | 0.04514 | [25 points](figures/focused_6x2pt_tatt.txt) |
+| Cosmic shear, NLA | 0.01274 | 0.01274 | [25 points](figures/focused_shear_nla.txt) |
+| Cosmic shear, TATT | 0.01298 | 0.01299 | [25 points](figures/focused_shear_tatt.txt) |
+| 2×2pt, NLA | 0.04681 | 0.04681 | [25 points](figures/focused_2x2pt_nla.txt) |
+| 2×2pt, TATT | 0.04632 | 0.04632 | [25 points](figures/focused_2x2pt_tatt.txt) |
+| 6×2pt, NLA | 0.05280 | 0.05280 | [25 points](figures/focused_6x2pt_nla.txt) |
+| 6×2pt, TATT | 0.05227 | 0.05227 | [25 points](figures/focused_6x2pt_tatt.txt) |
+
+The separate w0wa bank also passes all 25 points in each family; its
+largest native distance is 0.04531 in the
+[6×2pt NLA record](figures/w0wa_focused_6x2pt_nla.txt). The other five
+saved records use the same `w0wa_` prefix.
+
+**Step 2:** Repeat the focused check on the w0wa examples.
+
+```bash
+COCOA_FOCUSED_MODEL=w0wa python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedNativeAccuracy
+```
 
 #### Broad-prior stress points <a name="native_integration_broad"></a>
 
@@ -882,8 +900,8 @@ python -m pytest -s projects/desy1xplanck/tests/data_vector \
 
 #### Complete MCMC setting at focused points <a name="focused_full_accuracy"></a>
 
-`TestFocusedFullAccuracy` evaluates all 25 supported Fisher draws in
-each of the six probe and alignment families. Each point receives the
+`TestFocusedFullAccuracy` defaults to the 25 ΛCDM Fisher draws
+matching each tested example. Each point receives the
 complete MCMC setting and two independent refined predictions with
 local factors ×2 and ×4. The refined models
 also use the high CAMB and CosmoLike controls in the table above.
@@ -917,20 +935,34 @@ BLAS thread; the saved tables also report the local-×2 times.
 
 | Probe and alignment | MCMC versus refined ×2, max $`\Delta\chi^2`$ | MCMC versus refined ×4, max $`\Delta\chi^2`$ | Refined ×2 versus ×4, max $`\Delta\chi^2`$ | MCMC / refined ×4 time (s) |
 | --- | ---: | ---: | ---: | ---: |
-| [Cosmic shear, NLA](figures/focused_full_shear_nla.txt) | 0.0024419 | 0.002442 | $`1.74\times10^{-11}`$ | 1.77 / 25.52 |
-| [Cosmic shear, TATT](figures/focused_full_shear_tatt.txt) | 0.0024711 | 0.0024711 | $`1.74\times10^{-11}`$ | 1.77 / 26.25 |
-| [2×2pt, NLA](figures/focused_full_2x2pt_nla.txt) | 0.043553 | 0.043552 | $`4.31\times10^{-10}`$ | 1.79 / 41.67 |
-| [2×2pt, TATT](figures/focused_full_2x2pt_tatt.txt) | 0.043386 | 0.043384 | $`4.33\times10^{-10}`$ | 1.80 / 43.86 |
-| [6×2pt, NLA](figures/focused_full_6x2pt_nla.txt) | 0.056607 | 0.056605 | $`4.65\times10^{-10}`$ | 1.80 / 46.15 |
-| [6×2pt, TATT](figures/focused_full_6x2pt_tatt.txt) | 0.05643 | 0.056428 | $`4.68\times10^{-10}`$ | 1.84 / 50.68 |
+| [Cosmic shear, NLA](figures/focused_full_shear_nla.txt) | 0.013138 | 0.013141 | $`1.08\times10^{-8}`$ | 1.44 / 18.50 |
+| [Cosmic shear, TATT](figures/focused_full_shear_tatt.txt) | 0.013393 | 0.013396 | $`1.09\times10^{-8}`$ | 1.71 / 19.57 |
+| [2×2pt, NLA](figures/focused_full_2x2pt_nla.txt) | 0.049293 | 0.049293 | $`2.70\times10^{-10}`$ | 1.85 / 41.94 |
+| [2×2pt, TATT](figures/focused_full_2x2pt_tatt.txt) | 0.048805 | 0.048804 | $`2.71\times10^{-10}`$ | 2.17 / 39.45 |
+| [6×2pt, NLA](figures/focused_full_6x2pt_nla.txt) | 0.067435 | 0.067434 | $`3.01\times10^{-10}`$ | 1.52 / 41.92 |
+| [6×2pt, TATT](figures/focused_full_6x2pt_tatt.txt) | 0.066889 | 0.066888 | $`3.02\times10^{-10}`$ | 1.47 / 38.14 |
 
-The largest MCMC distance, 0.056607, is below the 0.2 target against
+The largest ΛCDM MCMC distance, 0.067435, is below the 0.2 target against
 both references. The two refined grids differ only in local integration
 multipliers; their agreement, at least seven orders of magnitude below
 the target, checks native convergence of the reference.
-These focused results support the MCMC
+These ΛCDM focused results support the MCMC
 settings near the Fisher region; the [broad-prior native scan](#native_integration_broad)
 sets the separate postprocessing integration choice.
+
+The separate w0wa examples also pass all six complete-model checks at
+25 points each. Their largest MCMC-to-refined distance is 0.056607;
+the largest refined-grid distance is $`4.68\times10^{-10}`$.
+The [6×2pt NLA](figures/w0wa_focused_full_6x2pt_nla.txt) and
+[6×2pt TATT](figures/w0wa_focused_full_6x2pt_tatt.txt) records contain
+the largest complete-model scores. The matching shear and 2×2pt
+records retain the same `w0wa_` prefix.
+
+**Step 3:** Repeat the complete-model check for the w0wa examples.
+
+```bash
+COCOA_FOCUSED_MODEL=w0wa python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedFullAccuracy
+```
 
 #### Complete-model cost diagnostic <a name="accuracy_cost"></a>
 
@@ -1173,36 +1205,44 @@ The 50 rows use numbered streams with seeds 137–186. A row that fails
 the resolved prior or the joint amplitude cut is replaced within its
 own stream. Every sampled coordinate varies; the broad bank has no
 held-coordinate group. The independent
-[focused complete-model check](#focused_full_accuracy) tests 25 joint
-Fisher draws for all six probe and intrinsic-alignment families.
+[focused complete-model check](#focused_full_accuracy) tests 25
+conditional ΛCDM Fisher draws for all six probe and alignment families.
 
 #### The N-random-models figure <a name="nmodels_figure"></a>
 
-Circles mark the 50 broad-prior draws from the shipped ΛCDM example;
-triangles mark the 25 joint $`w_0`$–$`w_a`$ Fisher draws used by the
+Circles mark the 50 broad-prior draws from ΛCDM Example 2;
+triangles mark the 25 conditional ΛCDM Fisher draws used by its
 focused accuracy check. Cosmology and nuisance coordinates vary
-together within each bank. The focused check samples the benchmark's
-dark-energy priors while using the shipped MCMC numerical settings.
+together within each bank while $`w=-1`$ and $`w_0+w_a=-1`$ stay fixed.
 The amplitude axis shows the
 largest $`A_s b_i^2/(A_s b_i^2)_{\rm fid}`$ among the six lens bins.
 The dashed line marks $`\Delta\chi^2=0.2`$, and the color scale stops at 1.
 The upper-middle panel overlays the 68% and 95% marginalized
-$`(\Omega_m,10^9 A_s)`$ [joint w0wa Fisher contours](figures/w0wa_accuracy_contours.json),
+$`(\Omega_m,10^9 A_s)`$ [conditional ΛCDM Fisher contours](figures/lcdm_accuracy_contours.json),
 centered on the fiducial; the upper-right panel shows them on tighter
 axes. The broad circles compare the MCMC vector with the saved refined
 N-models reference. The focused triangles compare it with the local-×4
 refined reference; the [local-×2 check](#focused_full_accuracy) gives
 the same conclusion to much better than the 0.2 target.
 
-<img src="figures/accuracy_nmodels75_example2_seed137.png" width="900" alt="DES Y3 × Planck PR4 6×2pt MCMC accuracy: 50 broad-prior circles and 25 joint w0wa Fisher-focused triangles with marginalized contours">
+<img src="figures/accuracy_nmodels75_example2_seed137.png" width="900" alt="DES Y3 × Planck PR4 6×2pt ΛCDM MCMC accuracy: 50 broad-prior circles and 25 conditional ΛCDM Fisher-focused triangles with matching contours">
 
-The joint focused bank spans $`0.246\leq\Omega_m\leq0.363`$ and
-$`1.413\leq10^9 A_s\leq2.443`$. In the marginalized plane, 18 of its
-25 points lie inside the 68% ellipse and 23 inside the 95% ellipse.
+The ΛCDM focused bank spans $`0.271\leq\Omega_m\leq0.327`$ and
+$`1.728\leq10^9 A_s\leq2.489`$. In the marginalized plane, 16 of its
+25 points lie inside the 68% ellipse and all 25 inside the 95% ellipse.
 The 25 points were selected in the full Fisher space, so a projection
 outside the 95% ellipse is allowed.
 
 [All 75 plotted values](figures/accuracy_nmodels75_example2_seed137.txt)
+
+The separate w0wa stress figure uses the same broad circles, 25 w0wa
+focused triangles, and [w0wa Fisher contours](figures/w0wa_accuracy_contours.json).
+It does not define the ΛCDM Example 2 MCMC bank. All 25 w0wa points
+pass the complete-model target.
+
+<img src="figures/w0wa_accuracy_nmodels75_example2_seed137.png" width="900" alt="DES Y3 × Planck PR4 6×2pt w0wa stress check: broad ΛCDM circles, w0wa focused triangles, and matching w0wa contours">
+
+[All 75 w0wa stress values](figures/w0wa_accuracy_nmodels75_example2_seed137.txt)
 
 **Plot step 1:** Redraw from the saved 50-point bank and six-family
 focused record into a fresh directory, without evaluating a model.
@@ -1211,12 +1251,18 @@ focused record into a fresh directory, without evaluating a model.
 python projects/desy1xplanck/tests/data_vector/plot_nmodels75.py --output /tmp/desy1xplanck_nmodels75
 ```
 
+**Plot step 2:** Redraw the separate w0wa stress figure.
+
+```bash
+python projects/desy1xplanck/tests/data_vector/plot_nmodels75.py --model w0wa --output /tmp/desy1xplanck_nmodels75_w0wa
+```
+
 #### Measured N-random-models results <a name="nmodels_results"></a>
 
 The ordinary and refined 6×2pt predictions differ by a median
 $`\Delta\chi^2=0.225`$ across the 50 broad draws. **27/50 exceed 0.2**;
 the maximum is $`249.1`$ at seed 146. These broad-prior differences
-are a majority of the broad sample. All 25 joint Fisher-focused draws
+are a majority of the broad sample. All 25 conditional ΛCDM focused draws
 pass. The [focused complete-model check](#focused_full_accuracy) decides
 the MCMC setting near the Fisher region. The broad failures require
 greater precision when those points are used for postprocessing.
