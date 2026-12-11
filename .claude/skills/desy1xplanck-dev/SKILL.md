@@ -63,9 +63,7 @@ wrappers and covariances.
 - For ordinary MCMC, evaluate, Nautilus, minimization and profiles, save
   25 focused and 25 broad draws per configuration. Vary cosmology and nuisance
   parameters together, reuse fixed-seed points and keep known failures as
-  separate checks. Prefer these samples to a sample of a check's own:
-  points far from the fiducial usually belong to the N-models check.
-  Use posterior or Fisher draws for the focus. Keep every
+  separate checks. Use posterior or Fisher draws for the focus. Keep every
   point, focused or broad, inside the emulator-friendly region (Cocoa
   maintenance skill, section "The emulator-friendly region for tests").
   Require $\Delta\chi^2<0.2$ there with the full retained covariance. Broad
