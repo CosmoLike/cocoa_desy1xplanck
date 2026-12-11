@@ -591,7 +591,7 @@ if "__main__" == __name__:
 
         u.ACCURACY_DIAGNOSTIC_LOCAL_KEYS = NATIVE_KEYS[1:]
         u.ACCURACY_DIAGNOSTIC_FINER_LOCAL_FACTOR = 5
-        main(u=u, argv=sys.argv[2:], extended=True)
+        main(u=u, argv=sys.argv[2:])
     elif sys.argv[1:2] in (["--native-mpi"], ["--native-output"]):
         import argparse
 
