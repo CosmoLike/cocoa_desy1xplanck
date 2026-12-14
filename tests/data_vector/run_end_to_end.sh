@@ -30,7 +30,8 @@
 # Environment:
 #   OMP_NUM_THREADS OpenMP threads per rank of the steps that scale
 #                   (required: README, Running the tests, Step two)
-#   COCOA_RANKS     MPI ranks of those steps (2 when unset)
+#   COCOA_RANKS     MPI ranks for those steps. Defaults to SLURM_NTASKS
+#                   in an allocation, or 2 outside Slurm.
 #   COCOA_RUN_NAME  optional name for a new run (default: job ID or MMDD-HHMM)
 #   LAST_STAGE      last stage to run (9)
 #
@@ -117,6 +118,7 @@ unset_env_vars () {
   unset -v PROJECT_COMMIT CORE_COMMIT
   unset -v SUMMARY WORKING_LOG SETTINGS_LOG RUN_TESTS_DIR RUN_DATA_VECTOR_DIR
   unset -v RUN_FIGURES_DIR FISHER_DIR RUN_W0WA_DIR ITEM RECOMPUTED
+  unset -v STAGE_REUSED
   unset -v STAGE_NUMBER STAGE_CHECKED STAGE_PASSED STAGE_FAILED STAGE_SECONDS
   unset -v STEP_THREADS PROGRESS MPIRUN PROBE STAGE STEP
   unset -v STATUS STEP_SECONDS FAILED END_STATUS PART_NAME
@@ -379,7 +381,7 @@ run_step () {
 
   # 1. leave the step out when it finished in an earlier attempt
   if step_done "${NAME}"; then
-    echo "-- [${STAGE_NUMBER}] ${NAME} (done)"
+    STAGE_REUSED=$((STAGE_REUSED + 1))
     return 0
   fi
 
@@ -491,6 +493,11 @@ begin_stage () {
 
 # Only attempted steps add to the counts. Resumed skips take no time here.
 finish_stage () {
+  # A resume can skip dozens of steps. Keep their names in progress.txt.
+  if [ "${STAGE_REUSED:-0}" -gt 0 ]; then
+    printf '\tPreviously completed steps\t%s\n' "${STAGE_REUSED}"
+  fi
+  STAGE_REUSED=0
   if [ "${STAGE_CHECKED:-0}" -gt 0 ]; then
     printf 'Stage %s steps    %s checked, %s passed, %s failed in %s s\n' \
       "${STAGE_NUMBER}" "${STAGE_CHECKED}" "${STAGE_PASSED}" \
@@ -513,7 +520,15 @@ read_options "$@" || return 1;
 # Python of the .local environment (it finds Cobaya); mpirun of Conda
 PYTHON="${ROOTDIR:?}/.local/bin/python"
 
-RANKS="${COCOA_RANKS:-2}"
+# An interactive Slurm allocation supplies the same count as run_uofa.sbatch.
+# Keep an explicit choice, for example COCOA_RANKS=4 on part of a node.
+RANKS="${COCOA_RANKS-${SLURM_NTASKS-2}}"
+case "${RANKS}" in
+  ''|0*|*[!0-9]*)
+    error "MPI RANKS: set COCOA_RANKS to a positive integer"
+    return 1
+    ;;
+esac
 
 # The steps that scale split their work over RANKS processes, and each
 # process uses THREADS OpenMP threads (threads share one process's
