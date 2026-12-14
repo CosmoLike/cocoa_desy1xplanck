@@ -105,7 +105,9 @@ if begin_stage 6 "ΛCDM and w0wa"; then
   run_step w0wa_native_post "${RANKS:?}" "${SURVEY:?}" \
     native-post \
     --group w0wa \
-    --mpi || { error "STEP FAILED: native postprocessing"; return 1; }
+    --mpi \
+    ${RECOMPUTE_OPTION} \
+    || { error "STEP FAILED: native postprocessing"; return 1; }
 
   run_step "apply_${GROUP:?}" 1 "${SURVEY:?}" \
     apply \
