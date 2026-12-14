@@ -1,0 +1,286 @@
+# Baseline copy of EXAMPLE_EMUL2_EVALUATE2.yaml for the tests: every CosmoLike and CAMB setting stated.
+# Changed only by reviewed developer edits; no test run or user script writes it.
+timing: true
+debug: false
+stop_at_error: true
+likelihood:
+  desy1xplanck.combo_6x2pt:
+    path: ./external_modules/data/desy1xplanck
+    data_file: Y3xPlanckPR4.dataset
+    accuracyboost: 1.0
+    internal_accuracyboost: 1.0
+    nonlimber_accuracyboost: 1.0
+    nonlimber_zmax: 4.0
+    pk_z_refinement: 1
+    pk_k_refinement: 1
+    fastpt_refinement: 1
+    lensing_efficiency_refinement: 1
+    nonlimber_tolerance_gg: 0.002
+    nonlimber_tolerance_gs: 0.01
+    lmax_nonlimber: 150
+    integration_accuracy: 0
+    integration_accuracy_ss: 1.0
+    integration_accuracy_gs: 1.0
+    integration_accuracy_gg: 1.0
+    integration_accuracy_gk: 1.0
+    integration_accuracy_ks: 1.0
+    integration_accuracy_kk: 1.0
+    photoz_histogram_akima: 0
+    photoz_histogram_akima_factor: 3
+    photoz_interpolation_type: 0
+    photoz_zmid_convention: 0
+    adopt_limber_gs: 1
+    adopt_limber_gg: 0
+    include_HOD_GX: 0
+    include_halo_IA: 0
+    nonlimber_lowrank_gg: 0
+    nonlimber_lowrank_rank: 5
+    nonlimber_lowrank_lmax: 150
+    lmax: 75000
+    kmax_boltzmann: 7.5
+    growth_k: 0.05
+    speed: 1
+    use_emulator: 2
+    debug: false
+    non_linear_emul: 2
+    external_nz_modeling: 0
+    IA_redshift_evolution: 3
+    IA_model: 0
+    IA_code: 0
+    bias_model:
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    use_baryon_pca: false
+    add_baryons_on_dv: false
+    which_bsims_add_on_dv: antilles-2
+    create_baryon_pca: false
+    baryon_pca_select_sims: antilles-2-99/antilles-101-378/antilles-380-400
+    filename_baryon_pca: ./projects/desy1xplanck/chains/pca.txt
+    external_baryon_suppression: false
+    print_datavector: false
+    print_datavector_file: ./projects/desy1xplanck/chains/theory.modelvector
+    fixed_params:
+      DES_DZ_L5:
+        value: 0.002
+      DES_DZ_L6:
+        value: 0.002
+      DES_B1_5:
+        value: 2.0
+      DES_B1_6:
+        value: 2.2
+      DES_DZ2_L5:
+        value: 1.08
+      DES_DZ2_L6:
+        value: 0.845
+      DES_PM5:
+        value: 0.0
+      DES_PM6:
+        value: 0.0
+prior:
+  emulator_omegabh2_cap: 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf'
+  emulator_ns_cap: 'lambda ns: 0.0 if ns <= 1.0625 else -np.inf'
+  emulator_w_cap: 'lambda w: 0.0 if w >= -1.35 else -np.inf'
+  emulator_w0pwa_cap: 'lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf'
+  amplitude_cut: 'lambda As_1e9, DES_B1_1, DES_B1_2, DES_B1_3, DES_B1_4: 0.0 if (As_1e9/2.1)*max((DES_B1_1/1.5)**2, (DES_B1_2/1.8)**2, (DES_B1_3/1.8)**2, (DES_B1_4/1.9)**2) <= 8 else -np.inf'
+params:
+  As_1e9:
+    prior:
+      min: 1.0000000000000002
+      max: 3.5
+    ref:
+      dist: norm
+      loc: 2.1
+      scale: 0.25
+    proposal: 0.2
+    latex: 10^9 A_\mathrm{s}
+    renames: A
+  ns:
+    prior:
+      min: 0.89
+      max: 1.04
+    ref:
+      dist: norm
+      loc: 0.96605
+      scale: 0.01
+    proposal: 0.01
+    latex: n_\mathrm{s}
+  H0:
+    prior:
+      min: 55
+      max: 84.99999999999999
+    ref:
+      dist: norm
+      loc: 67.32
+      scale: 5
+    proposal: 3
+    latex: H_0
+  omegab:
+    prior:
+      min: 0.03
+      max: 0.07
+    ref:
+      dist: norm
+      loc: 0.0495
+      scale: 0.004
+    proposal: 0.004
+    latex: \Omega_\mathrm{b}
+  omegam:
+    prior:
+      min: 0.20000000000000004
+      max: 0.475
+    ref:
+      dist: norm
+      loc: 0.316
+      scale: 0.01
+    proposal: 0.01
+    latex: \Omega_\mathrm{m}
+  w0pwa:
+    value: -1.0
+    latex: w_{0,\mathrm{DE}}+w_{a,\mathrm{DE}}
+  w:
+    value: -1.0
+    latex: w_{0,\mathrm{DE}}
+  wa:
+    value: 'lambda w0pwa, w: w0pwa - w'
+    derived: false
+    latex: w_{a,\mathrm{DE}}
+  mnu:
+    value: 0.06
+  omegabh2:
+    value: 'lambda omegab, H0: omegab*(H0/100)**2'
+    latex: \Omega_\mathrm{b} h^2
+  omegach2:
+    value: 'lambda omegam, omegab, mnu, H0: (omegam-omegab)*(H0/100)**2-(mnu*(3.046/3)**0.75)/94.0708'
+    latex: \Omega_\mathrm{c} h^2
+  As:
+    value: 'lambda As_1e9: 1e-9 * As_1e9'
+    latex: A_\mathrm{s}
+  DES_BARYON_Q1:
+    value: 0.0
+    latex: Q_\mathrm{DES}^1
+  DES_BARYON_Q2:
+    value: 0.0
+    latex: Q_\mathrm{DES}^2
+  DES_A2_1:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^1
+  DES_A2_2:
+    value: 0.0
+    latex: A_\mathrm{2-IA,DES}^2
+  DES_BTA_1:
+    value: 0.0
+    latex: A_\mathrm{BTA-IA,DES}^1
+theory:
+  emulrdrag:
+    path: ./cobaya/cobaya/theories/
+    provides:
+    - rdrag
+    extra_args:
+      file:
+      - external_modules/data/emultrf/BAO_SN_RES/emul_lcdm_rdrag_GP.joblib
+      extra:
+      - external_modules/data/emultrf/BAO_SN_RES/extra_lcdm_rdrag.npy
+      ord:
+      - - omegabh2
+        - omegach2
+  emulbaosn:
+    path: ./cobaya/cobaya/theories/
+    stop_at_error: true
+    provides:
+    - comoving_radial_distance
+    - angular_diameter_distance
+    - Hubble
+    extra_args:
+      device: cpu
+      file:
+      - None
+      - external_modules/data/emultrf/BAO_SN_RES/w0wa/emul_w0wa_H.pt
+      extra:
+      - None
+      - external_modules/data/emultrf/BAO_SN_RES/w0wa/extra_w0wa_H.npy
+      ord:
+      - None
+      - - omegam
+        - H0
+        - w
+        - wa
+      extrapar:
+      - MLA: INT
+        ZMIN: 0.0001
+        ZMAX: 3
+        NZ: 600
+      - MLA: ResMLP
+        offset: 0.0
+        INTDIM: 4
+        NLAYER: 6
+        TMAT: external_modules/data/emultrf/BAO_SN_RES/w0wa/PCA_w0wa_H.npy
+        ZLIN: external_modules/data/emultrf/BAO_SN_RES/w0wa/z_lin_w0wa.npy
+  emulmps:
+    path: ./cobaya/cobaya/theories/
+    stop_at_error: true
+    provides:
+    - Pk_interpolator
+    - Pk_grid
+    - sigma8
+    extra_args:
+      model_file: external_modules/data/emultrf/emulmps/npce_emul/emulator_npce.keras
+      metadata_file: external_modules/data/emultrf/emulmps/npce_emul/metadata.joblib
+      nl_model_file: external_modules/data/emultrf/emulmps/w0wa_mead2020/emulator_mead2020.keras
+      nl_metadata_file: external_modules/data/emultrf/emulmps/w0wa_mead2020/metadata.joblib
+      cold_power: eisenstein_hu
+      cold_neutrino_species: 1
+      use_syren: false
+      param_order:
+      - As_1e9
+      - ns
+      - H0
+      - omegab
+      - omegam
+      - w
+      - wa
+      nonlinear_method: halofit+
+      kmax_cut: 50.0
+      lin_source: emul
+      boost_source: emul
+      fixed_params:
+        HMCode_logT_AGN: 7.8
+        mnu: 0.06
+sampler:
+  evaluate:
+    N: 1
+    override:
+      As_1e9: 2.1
+      ns: 0.96605
+      H0: 67.32
+      omegab: 0.04
+      omegam: 0.3
+      DES_DZ_S1: 0.0
+      DES_DZ_S2: 0.0
+      DES_DZ_S3: 0.0
+      DES_DZ_S4: 0.0
+      DES_M1: -0.0063
+      DES_M2: -0.0198
+      DES_M3: -0.0241
+      DES_M4: -0.0369
+      DES_DZ_L1: -0.009
+      DES_DZ_L2: -0.035
+      DES_DZ_L3: -0.005
+      DES_DZ_L4: -0.007
+      DES_B1_1: 1.5
+      DES_B1_2: 1.8
+      DES_B1_3: 1.8
+      DES_B1_4: 1.9
+      DES_DZ2_L1: 0.98
+      DES_DZ2_L2: 1.31
+      DES_DZ2_L3: 0.87
+      DES_DZ2_L4: 0.92
+      DES_PM1: 0.0
+      DES_PM2: 0.0
+      DES_PM3: 0.0
+      DES_PM4: 0.0
+      DES_A1_1: -0.7
+      DES_A1_2: -1.7
+output: ./projects/desy1xplanck/chains/EXAMPLE_EMUL2_EVALUATE2

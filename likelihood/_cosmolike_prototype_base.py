@@ -98,38 +98,22 @@ import cosmolike_desy1xplanck_interface as ci
 COSMOLIKE_OMP_THREADS = int(os.environ.get("OMP_NUM_THREADS", 1))
 
 def with_omp_threads(fn):
-    """Wrap fn so that cosmolike gets its OpenMP thread count back first.
+    """Restore the CosmoLike OpenMP team before a likelihood call.
 
-    A decorator is a function that receives a function and returns a
-    replacement: writing @with_omp_threads above a method definition
-    stores the returned wrapper under the method's name. Each call of the
-    wrapper runs ci.set_omp_threads(COSMOLIKE_OMP_THREADS) and then the
-    original method with the same arguments (*args and **kwargs collect
-    the positional and the keyword arguments and pass them on unchanged).
-
-    The reason: cosmolike's loops run in parallel with OpenMP and take the
-    number of threads from omp_get_max_threads(), which starts at
-    OMP_NUM_THREADS. Some Python libraries call omp_set_num_threads(1)
-    without saying so; that call changes the setting for the whole
-    process, so every later cosmolike loop would run on one core.
-    ci.set_omp_threads also keeps the BLAS calls inside cosmolike on one
-    thread. functools.wraps copies the name and the docstring of fn onto
-    the wrapper, so error messages and help() still show the original.
-
-    Arguments:
-      fn = the method to wrap (set_cosmo_related, set_source_related,
-           set_lens_related and get_datavector below).
-
-    Returns:
-      the wrapper function: same arguments and return value as fn.
+    The wrapper normally uses the count set when the module loaded.
+    The thread check can override it on one likelihood instance without
+    reducing the team used by CAMB. The returned function passes the
+    arguments and result through unchanged.
     """
     @functools.wraps(fn)
     def wrapper(
+        self,
         *args,  # positional arguments passed to the decorated method
         **kwargs,  # keyword arguments passed to the decorated method
     ):
-        ci.set_omp_threads(COSMOLIKE_OMP_THREADS)
-        return fn(*args, **kwargs)
+        count = getattr(self, "_cosmolike_omp_threads", COSMOLIKE_OMP_THREADS)
+        ci.set_omp_threads(n=count)
+        return fn(self, *args, **kwargs)
     return wrapper
 
 # Prefix of every nuisance-parameter name of this project (DES_M1,
@@ -354,6 +338,24 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       )
     # m = the smallest power of two >= accuracyboost (1 for a boost of at
     # most 1), capped at 16, then multiplied by pk_z_refinement
+    kref = getattr(self, "pk_k_refinement", 1)
+    if not (float(kref) == int(kref) and 1 <= int(kref)):
+      raise LoggedError(
+          self.log,
+          "pk_k_refinement = %s: must be a positive integer",
+          kref,
+      )
+    refinement = {}
+    for key in ("fastpt_refinement", "lensing_efficiency_refinement"):
+      value = getattr(self, key, 1)
+      if not (float(value) == int(value) and 1 <= int(value) <= 16):
+        raise LoggedError(
+            self.log,
+            "%s = %s: must be an integer from 1 to 16",
+            key,
+            value,
+        )
+      refinement[key] = int(value)
     m = int(min(2**np.ceil(np.log2(max(1.0, self.accuracyboost))), 16))
     m = m*int(zref)
     self.z_interp_2D = np.concatenate(
@@ -405,7 +407,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.log10k_interp_2D = np.linspace(
         -4.99,
         2.0,
-        int(1250+250*self.accuracyboost),
+        (int(1250+250*self.accuracyboost)-1)*int(kref)+1,
     )
     self.len_log10k_interp_2D = len(self.log10k_interp_2D)
     # ------------------------------------------------------------------------
@@ -478,6 +480,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             "internal_accuracyboost",
             1.0,
         )),
+    )
+
+    ci.init_fastpt_refinement(refinement=refinement["fastpt_refinement"])
+    ci.init_lensing_efficiency_refinement(
+        refinement=refinement["lensing_efficiency_refinement"],
     )
 
     # The exact (non-Limber) projection evaluates its line-of-sight

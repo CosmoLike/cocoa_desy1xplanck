@@ -38,6 +38,14 @@ nonlimber_zmax: 4.0
 # (CAMB is unchanged). Fourier-space C_ell feel the interpolation error most:
 # roman_fourier uses 2, real-space projects 1
 pk_z_refinement: 1
+# pk_k_refinement: integer multiplier of the P(k, z) k nodes (1500 at accuracyboost 1)
+pk_k_refinement: 1
+# fastpt_refinement: integer multiplier of the C FAST-PT output k grid (TATT, one-loop
+# bias), on top of accuracyboost
+fastpt_refinement: 1
+# lensing_efficiency_refinement: integer multiplier of the scale-factor grid of the
+# lensing efficiencies, on top of accuracyboost; it also sizes halo-model tables
+lensing_efficiency_refinement: 1
 # nonlimber_tolerance_gg: early exit from the exact (non-Limber) galaxy clustering
 # C_ell: per lens bin, the cheap Limber C_ell takes over at the first ell where the
 # two differ by less than this fraction (0.002 = 0.2%). Smaller = more exact

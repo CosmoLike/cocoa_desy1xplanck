@@ -163,6 +163,31 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       (py::arg("nonlimber_boost") = 1.0).none(false)
     );
 
+  m.def("init_lensing_efficiency_refinement",
+      &cosmolike_interface::init_lensing_efficiency_refinement,
+      "Multiply the intervals of the lensing-efficiency scale-factor grid "
+      "(Ntable.N_a) on top of the accuracy boost (integer 1-16; 1 = the "
+      "accuracy boost alone)",
+      (py::arg("refinement") = 1).none(false)
+    );
+
+  m.def("init_fastpt_refinement",
+      &cosmolike_interface::init_fastpt_refinement,
+      "Multiply the intervals of the C-FAST-PT output k grid on top of the "
+      "accuracy boost (integer 1-16; 1 = the accuracy boost alone)",
+      (py::arg("refinement") = 1).none(false)
+    );
+
+  m.def("get_lensing_efficiency_nodes",
+      &cosmolike_interface::get_lensing_efficiency_nodes,
+      "Return Ntable.N_a, the lensing-efficiency scale-factor grid size"
+    );
+
+  m.def("get_fastpt_nodes",
+      &cosmolike_interface::get_fastpt_nodes,
+      "Return the C-FAST-PT output k grid size of the next table build"
+    );
+
   m.def("init_nonlimber_zmax",
       &cosmolike_interface::init_nonlimber_zmax,
       "Upper redshift of the galaxy and cluster non-Limber FFTLog grids; "
