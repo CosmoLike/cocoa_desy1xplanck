@@ -8,7 +8,7 @@
 #SBATCH --ntasks-per-socket=9
 #SBATCH --cpus-per-task=5
 #SBATCH --exclusive
-#SBATCH --time=48:00:00
+#SBATCH --time=05:00:00
 #SBATCH --export=ALL
 
 # The desy1xplanck end-to-end test run on one 96-core node of the University of
