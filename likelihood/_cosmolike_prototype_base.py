@@ -1518,7 +1518,14 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       float, -chi2/2.
     """
-    return -0.5 * ci.compute_chi2(datavector)
+    # CARMA borrows the array during scoring. Keep its storage alive even
+    # when the native predictor returned a Python list.
+    theory = np.require(
+        datavector,
+        dtype=np.float64,
+        requirements=["C", "A", "W", "O"],
+    )
+    return -0.5 * ci.compute_chi2(datavector=theory)
 
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------

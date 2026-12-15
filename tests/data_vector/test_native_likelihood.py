@@ -19,10 +19,8 @@ from the files with numpy instead:
 
 The model is the frozen 6x2pt configuration (example2, NLA): its
 dataset reads tests/frozen/data/, the pinned DES Y3 × Planck PR4 files.
-The covariance file uses the 10-column CosmoLike format
-(i, j, theta_i, theta_j, four bin indices, Gaussian part,
-non-Gaussian part); the likelihood's covariance is the sum of the last
-two columns. The C reader scales the final CMB-lensing auto block by
+The covariance file gives the row, column and covariance of each entry.
+The C reader scales the final CMB-lensing auto block by
 the dataset's Hartlap factor before inverting the retained covariance.
 
 To run (from the Cocoa/ folder, cocoa environment active,
@@ -109,7 +107,7 @@ def _read_covariance(
       - 3 columns: i, j, value;
       - 4 columns: i, j, Gaussian part, non-Gaussian part;
       - 10 columns: i, j, theta_i, theta_j, four bin indices, Gaussian
-        part, non-Gaussian part (this project's covariance).
+        part, non-Gaussian part.
     The value of an entry is the sum of its parts. Filling both (i, j)
     and (j, i) rebuilds the symmetric matrix whether the file lists one
     triangle or both.
@@ -195,6 +193,14 @@ def test_mask_data_and_quadratic_form(likelihood):
         f"{masked_nonzero} masked rows of the compiled data are nonzero; "
         "the masked data vector must hold zeros outside the mask")
 
+    # The sampler scores a list. Losing its last entry erases a retained
+    # Planck lensing bandpower even when the theory exactly matches the data.
+    assert mask[-1] and compiled_data[-1] != 0.0
+    matched = compiled_data.tolist()
+    assert instance.compute_logp(datavector=matched) == 0.0
+    matched[-1] = 0.0
+    assert instance.compute_logp(datavector=matched) < 0.0
+
     # A smooth deterministic residual exercises the off-diagonal
     # entries. Each row's residual is scaled by its own standard
     # deviation, so cosmic shear and galaxy clustering enter with
@@ -206,12 +212,18 @@ def test_mask_data_and_quadratic_form(likelihood):
     theory = np.zeros(len(mask))
     theory[rows] = data[rows] + residual
     expected = residual @ np.linalg.solve(selected, residual)
-    np.testing.assert_allclose(
-        -2.0*instance.compute_logp(theory),
-        expected,
-        rtol=2e-10,
-        atol=1e-9,
-    )
+    storage = np.full(2 * len(theory), np.nan)
+    view = storage[::2]
+    view[:] = theory
+    view.setflags(write=False)
+    for vector in (theory, theory.tolist(), view):
+        np.testing.assert_allclose(
+            -2.0 * instance.compute_logp(datavector=vector),
+            expected,
+            rtol=2e-10,
+            atol=1e-9,
+        )
+    np.testing.assert_array_equal(view, theory)
 
 
 def test_fiducial_likelihood_matches_its_vector(likelihood):
