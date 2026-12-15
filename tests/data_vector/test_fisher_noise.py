@@ -232,11 +232,11 @@ class NoisyModel:
         """Store the noise size, the covariance factor and the generator.
 
         Arguments:
-          sigma0       = whitened noise of one evaluation (>= 0).
-          cholesky     = the (N_DATA, N_DATA) factor L of C = L L^T.
-          coefficients = the dict of smooth_model_coefficients.
-          seed         = seed of the noise generator (ignored when
-                         deterministic is True).
+          sigma0        = whitened noise of one evaluation (>= 0).
+          cholesky      = the (N_DATA, N_DATA) factor L of C = L L^T.
+          coefficients  = the dict of smooth_model_coefficients.
+          seed          = seed of the noise generator (ignored when deterministic is
+                          True).
           deterministic = True seeds each draw by the parameters.
         """
         self.sigma0 = sigma0

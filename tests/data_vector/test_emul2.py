@@ -178,8 +178,8 @@ class TestHybridEmulator(unittest.TestCase):
         """Run the fixed 25 broad and 25 focused points for one probe.
 
         Arguments:
-          probe = "shear" or "6x2pt": the benchmark folder of
-                  tests/fisher_reference/ and the --probe of the CLI.
+          probe = "shear" or "6x2pt": the benchmark folder of tests/fisher_reference/
+                  and the --probe of the CLI.
 
         The point tables are counted before the run: a missing row would
         change the fraction of passing points even when CAMB succeeds.

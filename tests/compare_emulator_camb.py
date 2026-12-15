@@ -132,12 +132,11 @@ def main(
     """Parse the command line and run the shared comparison for this project.
 
     Arguments:
-      fisher = False for the emulator comparison (this file's command);
-        True for the CAMB-only FoM convergence check that
-        check_fom_convergence.py runs. The two modes share the benchmark
-        and the MPI split. The Fisher mode adds --validate-fisher-steps
-        and --save-fisher-contours; the comparison adds --no-fisher,
-        --fisher-reference and --plot-only.
+      fisher = False for the emulator comparison (this file's command); True for the
+               CAMB-only FoM convergence check that check_fom_convergence.py runs. The
+               two modes share the benchmark and the MPI split. The Fisher mode adds
+               --validate-fisher-steps and --save-fisher-contours; the comparison adds
+               --no-fisher, --fisher-reference and --plot-only.
 
     Exits the process with status 1 when any comparison failed, else 0.
     """

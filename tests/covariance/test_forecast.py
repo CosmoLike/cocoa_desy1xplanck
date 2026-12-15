@@ -41,9 +41,9 @@ def test_forecast_adapter(tmp_path):
     """Real and Fourier components repeat at one/eight threads and save intact.
 
     Arguments:
-      tmp_path = a temporary folder pytest creates for this test (a
-                 built-in fixture, passed by the argument's name); the
-                 check writes its archives there.
+      tmp_path = a temporary folder pytest creates for this test (a built-in
+                 fixture, passed by the argument's name); the check writes its
+                 archives there.
 
     Returns:
       nothing; a failed assertion inside check_project_forecast fails

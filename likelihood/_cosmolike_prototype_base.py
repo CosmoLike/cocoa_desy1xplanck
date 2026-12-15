@@ -182,8 +182,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     without `fixed_params` keep their defaults unchanged.
 
     Arguments:
-      defaults = the combination's default options (dict, `params`
-                 included), changed in place
+      defaults      = the combination's default options (dict, `params`
+                      included), changed in place
       input_options = the user's options for this likelihood (dict)
 
     Returns:
@@ -1307,8 +1307,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         (yaml option cold_power: eisenstein_hu).
 
     Arguments:
-      lnPL = ln P_lin [(Mpc/h)^3], flattened as set_cosmology's
-             lnP_linear (Fortran order: k index slow, z index fast)
+      lnPL = ln P_lin [(Mpc/h)^3], flattened as set_cosmology's lnP_linear
+             (Fortran order: k index slow, z index fast)
       h    = H0/100
 
     Returns:

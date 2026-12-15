@@ -43,15 +43,16 @@ def configuration(
     of each distribution; the number densities below set the noise.
 
     Arguments:
-      accuracy_boost = None keeps the accuracy values of default.yaml (the
-                       file next to this module); 1, 2, 4 or 8 refines them.
-      gaussian = optional mapping of the Gaussian-only choices: nonlimber
-                 (bool), ia (none, NLA or TATT) and the amplitudes A1, A2,
-                 B_TA (gaussian_model of cosmolike_notebook_utils checks
-                 them).
-      accuracy_overrides = named internal accuracy settings of
-                 default.yaml, given as keyword arguments (the ** collects
-                 them into a dictionary).
+      accuracy_boost     = None keeps the accuracy values of default.yaml
+                           (the file next to this module); 1, 2, 4 or 8
+                           refines them.
+      gaussian           = optional mapping of the Gaussian-only choices:
+                           nonlimber (bool), ia (none, NLA or TATT) and the
+                           amplitudes A1, A2, B_TA (gaussian_model of
+                           cosmolike_notebook_utils checks them).
+      accuracy_overrides = named internal accuracy settings of default.yaml,
+                           given as keyword arguments (the ** collects them
+                           into a dictionary).
 
     Returns:
       dict with every setting resolved, the accuracy parameters before the
@@ -193,7 +194,7 @@ def initialize(
 
     Arguments:
       interface = the imported cosmolike_desy1xplanck_interface module.
-      settings = the resolved mapping of configuration().
+      settings  = the resolved mapping of configuration().
 
     Returns:
       dict of the installed CAMB tables (in the set_cosmology format),
@@ -222,13 +223,14 @@ def compute(
 
     Arguments:
       interface = the interface after initialize().
-      settings = the resolved mapping of configuration().
-      space = "real" (angular bins, 1500 entries) or "fourier" (bandpowers,
-              600 entries: one E-mode shear spectrum replaces xi_+ and xi_-).
-      rows = None for the full layout, or a subset of the measured rows.
-      progress = None, or a function called with (stage, elapsed_seconds).
-      backend = None for the notebook wrappers, interface.covariance for
-                the production bindings of the command-line runner.
+      settings  = the resolved mapping of configuration().
+      space     = "real" (angular bins, 1500 entries) or "fourier"
+                  (bandpowers, 600 entries: one E-mode shear spectrum
+                  replaces xi_+ and xi_-).
+      rows      = None for the full layout, or a subset of the measured rows.
+      progress  = None, or a function called with (stage, elapsed_seconds).
+      backend   = None for the notebook wrappers, interface.covariance for
+                  the production bindings of the command-line runner.
 
     Returns:
       the shared forecast dict: the matrices, the resolved settings and the
