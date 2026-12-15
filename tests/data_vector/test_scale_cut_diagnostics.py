@@ -53,7 +53,7 @@ ELL = np.array([
     10.0,
     100.0,
     1000.0,
-])  # includes the old fatal l <= 20
+])  # two multipoles on the low-l branch (l <= 20), which must stay finite
 RTOL = 1e-10
 
 
@@ -124,7 +124,7 @@ def test_rf_C_ss(shear_state):
         l=float(ELL[0]),
         ni=0,
         nj=1,
-    )  # l = 3: the old fatal
+    )  # l = 3: a point on the low-l branch (l <= 20)
     assert np.isclose(
         ee,
         EE[1, 0, 0, 1],

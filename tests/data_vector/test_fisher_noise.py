@@ -889,6 +889,7 @@ def test_exact_shear_calibration_matches_five_point(real_space):
     baseline[1] = 0.0  # One masked angular entry must stay zero.
 
     def prediction(values):
+        """Return the toy data vector: the baseline scaled by the two calibrations."""
         # Two angular entries for each of (0,0), (0,1), (1,1).
         factors = np.repeat(
             [
