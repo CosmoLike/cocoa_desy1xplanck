@@ -82,9 +82,9 @@ Run from the Cocoa/ folder, with the cocoa environment active and
 start_cocoa.sh sourced, either in one process or with the points split over
 MPI processes:
 
-    python projects/<project>/tests/data_vector/nonlimber_settings_scan.py
+    python projects/desy1xplanck/tests/data_vector/nonlimber_settings_scan.py
     OMP_NUM_THREADS=5 mpirun -n 2 --bind-to none python -m mpi4py \\
-        projects/<project>/tests/data_vector/nonlimber_settings_scan.py --mpi
+        projects/desy1xplanck/tests/data_vector/nonlimber_settings_scan.py --mpi
 """
 
 import os
@@ -225,7 +225,7 @@ def project_relative(path):
       path = an absolute path inside the project.
 
     Returns:
-      the path relative to projects/<project>/.
+      the path relative to projects/desy1xplanck/.
     """
     project_dir = os.path.dirname(TESTS_DIR)
     return os.path.relpath(path, project_dir)

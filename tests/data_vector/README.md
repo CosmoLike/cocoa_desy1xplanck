@@ -55,7 +55,7 @@ from affecting unrelated checks.
 1. [Running the tests](#run_tests)
     1. [End-to-end run](#end_to_end)
     2. [Numerical selections](#numerical_selections)
-    3. [Cluster appendix](#hpc_mpi_accuracy)
+    3. [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy)
 2. [The tests](#the_tests)
     1. [CAMB settings of the checks](#camb_baseline)
     2. [The CFASTPT vs FASTPT comparison](#cfastpt_fastpt)
@@ -99,22 +99,23 @@ from affecting unrelated checks.
     4. [Quick screen](#fom_quick_screen)
     5. [Running the FoM checks](#fom_running)
 5. [Appendix](#appendix)
-    1. [FAQ: What does this project's snapshot hold?](#frozen_copy)
-    2. [FAQ: Why does the non-Limber galaxy clustering use separable growth?](#gg_growth_fix)
+    1. [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy)
+    2. [FAQ: What does this project's snapshot hold?](#frozen_copy)
     3. [FAQ: How can maintainers refresh the snapshot?](#refreeze)
+    4. [FAQ: Why does the non-Limber galaxy clustering use separable growth?](#gg_growth_fix)
 
 ## Running the tests <a name="run_tests"></a>
 
 Use Bash in the main `cocoa/Cocoa/` directory with the Cocoa Conda
 environment activated.
 
-**Step 1:** Load Cocoa.
+**Step :one:**: Load Cocoa.
 
 ```bash
 source start_cocoa.sh
 ```
 
-**Step 2:** Set four OpenMP threads and one BLAS thread.
+**Step :two:**: Set four OpenMP threads and one BLAS thread.
 
 - Linux
 
@@ -128,7 +129,7 @@ source start_cocoa.sh
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 3:** Run the data-vector tests.
+**Step :three:**: Run the data-vector tests.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector
@@ -153,7 +154,9 @@ python -m unittest discover -s projects/desy1xplanck/tests/data_vector -v
 
 ### Run the end-to-end tests <a name="end_to_end"></a>
 
-From the activated `Cocoa/` directory, use the thread settings above.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
+[Running the tests](#run_tests).
 Set `COCOA_RANKS` to the number of MPI processes. The [input check](check_end_to_end.sh)
 checks the scripts and the survey inputs without running the accuracy scans.
 
@@ -234,23 +237,51 @@ The [N-random-models check](run_nmodels.sh) uses 25 focused and 50 broad
 points. The [quadratic-bias comparison](run_bias_study.sh) checks the
 clustering approximation separately. Use `--with-fisher` for the full free-bias calculation when its local Fisher inputs are absent.
 
-### Reading the run
+### How the run works <a name="how-the-run-works"></a>
 
-The runner prints the folder under `projects/desy1xplanck/chains/data_vector_tests/`.
-`summary.txt` lists the git commits, exit status and seconds for each step.
-`logs/<step>.log` contains the full output. The numerical records above
-are under `tests/data_vector/survey_accuracy/<probe>/`. The paired timing
-files belong to the run. They are never used as inputs from another run.
+**Before the run.** [check_end_to_end.sh](check_end_to_end.sh) checks
+that the scripts parse and answer `--help`, runs the steps that have a
+no-model mode and redraws the committed records. It prints the number
+of failed checks.
 
-Replace `RUN_FOLDER` with the printed path to continue an interrupted run.
+**Settings.** `COCOA_RANKS`, `OMP_NUM_THREADS`, `COCOA_RUN_NAME` and
+`LAST_STAGE`; the header of [run_end_to_end.sh](run_end_to_end.sh)
+explains them and the options.
 
-```bash
-source projects/desy1xplanck/tests/data_vector/run_end_to_end.sh --resume RUN_FOLDER --with-fisher
-```
+**Resuming a run.** The runner prints the run folder under
+`projects/desy1xplanck/chains/data_vector_tests/`; `--resume RUN_FOLDER` runs its
+unfinished steps in order. The worker preflight check runs at every start, since a
+resume can sit on a new allocation. To rerun a finished step:
 
-Selections change the run's YAML copies. `recommended_settings.tsv` lists
-differences from the baseline. [Publication](publish_run.sh) is a separate
-developer step after reviewing a finished run.
+1. Set its `1` to `0` in `progress.txt`, or delete its lines.
+2. If the step crashed, delete the output folder it left.
+3. Source `run_end_to_end.sh --resume RUN_FOLDER` again (with
+   `--with-fisher` when the run uses it).
+
+**When the run stops.**
+
+- A failed setup step (one whose output later steps read, such as the
+  run's yaml copies) stops the run.
+- A failed test is recorded in `summary.txt`; the run continues.
+
+**What the run writes.** Everything goes into the run folder. The
+numerical records sit under its `tests/data_vector/survey_accuracy/<probe>/`;
+the paired timing files belong to the run and are never read from
+another run.
+
+| File | What it holds |
+| --- | --- |
+| `summary.txt` | the commits of each start, then one line per step: stage, name, status, seconds |
+| `progress.txt` | `<step> 1` (finished) or `<step> 0` lines; the last line of a step is its state |
+| `logs/<step>.log` | the output of each step |
+
+**Notes.** The scripts read the yaml copies and records from the run
+folder, never from the repository: `git status` stays clean after the
+run. Selections change only the run's yaml copies;
+`recommended_settings.tsv` lists the differences from the baseline, and
+[publication](publish_run.sh) is a separate developer step after
+reviewing a finished run. Never start two runs of the same project at
+the same time. The SLURM log file name contains the job ID.
 
 ## The tests <a name="the_tests"></a>
 
@@ -340,7 +371,7 @@ The checks fall into three groups:
   and EuclidEmulator2, report their differences without applying the
   numerical-error tolerance.
 
-**Step 1:** Run the twelve frozen regression tests for cosmic shear,
+**Step :one:**: Run the twelve frozen regression tests for cosmic shear,
 2×2pt and 6×2pt.
 
 ```bash
@@ -352,7 +383,7 @@ parameters, requiring a drift below 0.2. It also compares the fiducial
 evaluated alone and after nine other points, requiring a drift below
 10⁻⁴. The second comparison detects evaluation-order dependence.
 
-**Step 2:** Check the dataset mask, data vector and retained covariance independently.
+**Step :two:**: Check the dataset mask, data vector and retained covariance independently.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_native_likelihood.py
@@ -454,26 +485,26 @@ comparison vector at each point.
 > The FAST-PT default grid meets the threshold; the raised grid checks
 > convergence. Run both sweeps from the activated `Cocoa/` directory.
 
-**Step 1:** Compare the implementations at the MCMC CAMB and
+**Step :one:**: Compare the implementations at the MCMC CAMB and
 CosmoLike settings, saving the printed point distances.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_matter_power.py -k TestCfastptVsFastptSweep > /tmp/desy1xplanck_fastpt_default.log
 ```
 
-**Step 2:** Repeat with the raised CAMB and CosmoLike settings.
+**Step :two:**: Repeat with the raised CAMB and CosmoLike settings.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_matter_power.py -k TestCfastptVsFastptSweep --high=1 > /tmp/desy1xplanck_fastpt_raised.log
 ```
 
-**Step 3:** Save the checked six-sweep record.
+**Step :three:**: Save the checked six-sweep record.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/save_fastpt_grid_comparison.py /tmp/desy1xplanck_fastpt_default.log /tmp/desy1xplanck_fastpt_raised.log projects/desy1xplanck/tests/data_vector/figures/fastpt_grid_comparison.json
 ```
 
-**Step 4:** Redraw the figure from that record.
+**Step :four:**: Redraw the figure from that record.
 
 ```bash
 python external_modules/code/cosmolike_core/shared_test_units/plot_fastpt_sweep.py projects/desy1xplanck/tests/data_vector/figures/fastpt_grid_comparison.json projects/desy1xplanck/tests/data_vector/figures/fastpt_grid_comparison.png
@@ -508,19 +539,19 @@ than a numerical-accuracy pass test. The saved tables give every score.
 [Shear scores](figures/hmcode2020_vs_ee2/nonlinear_example1.txt) ·
 [6×2pt scores](figures/hmcode2020_vs_ee2/nonlinear_example2.txt)
 
-**Step 1:** Evaluate both probes under the frozen scale cuts.
+**Step :one:**: Evaluate both probes under the frozen scale cuts.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_matter_power.py -k TestHalofitVsEE2
 ```
 
-**Step 2:** Copy the measured tables into the published figure folder.
+**Step :two:**: Copy the measured tables into the published figure folder.
 
 ```bash
 cp projects/desy1xplanck/chains/nonlinear_comparison/frozen/nonlinear_example{1,2}.txt projects/desy1xplanck/tests/data_vector/figures/hmcode2020_vs_ee2/
 ```
 
-**Step 3:** Redraw the panels from those tables.
+**Step :three:**: Redraw the panels from those tables.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_matter_power.py --redraw projects/desy1xplanck/tests/data_vector/figures/hmcode2020_vs_ee2
@@ -533,29 +564,33 @@ that mask before it can make a physical comparison.
 
 ### The EE2 modification tests <a name="ee2_tests"></a>
 
+Cocoa runs a modified EuclidEmulator2 build: the original code rebuilt
+the emulator at every call, ran its interpolation loops serially, could
+not hold the 111 redshifts the likelihood requests in its fixed
+101-redshift buffer, and leaked memory. The Cocoa build constructs the
+emulator once, caches its data, evaluates in parallel and interpolates
+bilinearly instead of bicubically, which is why the test compares the
+final shear prediction; the fork's README section
+[Cocoa modifications to EuclidEmulator2](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/README.md#cocoa_mods)
+has the details.
+
 The matched comparison evaluates ten shear cosmologies with Cocoa's
 parallel EE2 implementation and the original serial implementation.
 It compares the final masked predictions with the survey covariance.
 The largest measured distance is $`\Delta\chi^2=7.16\times10^{-7}`$,
 below the 0.2 limit. The two builds use identical training data and a
-grid of 111 redshifts by 1,500 wavenumbers.
-
-The timing covers only the nonlinear boost, after one warm-up and ten
-changing cosmologies. It excludes CAMB and the survey projection. With
-one BLAS thread, the mean boost times were 376 ms for the original,
-50.2 ms for Cocoa at one OpenMP thread, 28.1 ms at four, and 25.7 ms
-at eight. The largest relative difference from the original boost was
-0.643%.
+grid of 111 redshifts by 1,500 wavenumbers. The largest relative
+difference from the original boost was 0.643%.
 
 ![Ten DES Y3 × Planck PR4 shear comparisons with the original EE2](figures/ee2_modifications/ee2_modifications.png)
 
-**Step 1:** Repeat the matched comparison in a new directory.
+**Step :one:**: Repeat the matched comparison in a new directory.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_matter_power.py --ee2-benchmark /tmp/desy1xplanck_ee2
 ```
 
-**Step 2:** Redraw from the saved record.
+**Step :two:**: Redraw from the saved record.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_matter_power.py --redraw-ee2 /tmp/desy1xplanck_ee2
@@ -584,7 +619,7 @@ same point alone and again after nine other evaluations, with the
 configured OpenMP threads. The frozen-score drift must be below 0.2;
 the two repeatability scores must agree within $`10^{-4}`$.
 
-**Step 1:** Run the frozen emulator checks.
+**Step :one:**: Run the frozen emulator checks.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_emul2.py::TestEmul2Advisory
@@ -604,20 +639,20 @@ The cumulative response adds the absolute contribution below a
 wavenumber cut. These are diagnostics of sensitivity; running them
 removes no bins from the likelihood.
 
-**Step 1:** Run the four scalar-versus-batch and cumulative-response
+**Step :one:**: Run the four scalar-versus-batch and cumulative-response
 checks on the frozen TATT shear point.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_scale_cut_diagnostics.py
 ```
 
-**Step 2:** Save a figure and its arrays from the same frozen point.
+**Step :two:**: Save a figure and its arrays from the same frozen point.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_scale_cut_diagnostics.py --plot /tmp/desy1xplanck_scale_cut_responses.png
 ```
 
-**Step 3:** Redraw the figure without evaluating a model.
+**Step :three:**: Redraw the figure without evaluating a model.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_scale_cut_diagnostics.py --redraw /tmp/desy1xplanck_scale_cut_responses.png
@@ -662,7 +697,7 @@ differ by at most 0.003 percentage points. The angular signal retains
 a 42.1% high-wavenumber contribution at 4.49 arcmin. [Measured fractions](figures/clustering_windows/clustering_windows_summary.json) ·
 [window arrays and configuration hashes](figures/clustering_windows/clustering_windows.npz)
 
-**Step 1:** Run the window study in a fresh directory. It saves
+**Step :one:**: Run the window study in a fresh directory. It saves
 checkpoints and resumes after interruption.
 
 ```bash
@@ -670,7 +705,7 @@ python projects/desy1xplanck/tests/data_vector/plot_clustering_windows.py \
   --output /tmp/desy1xplanck_clustering_windows
 ```
 
-**Step 2:** Redraw from the saved arrays without evaluating a model.
+**Step :two:**: Redraw from the saved arrays without evaluating a model.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/plot_clustering_windows.py \
@@ -753,7 +788,7 @@ $`\Delta\chi^2`$ must be below 0.2. The test fails on an incomplete bank,
 changed inputs, a nonfinite prediction, or a failed distance; it does
 not omit an unsupported point.
 
-**Step 1:** Run the focused check after the standard four-thread setup above.
+**Step :one:**: Run the focused check after the standard four-thread setup above.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedNativeAccuracy
@@ -778,7 +813,7 @@ largest native distance is 0.04531 in the
 [6×2pt NLA record](figures/w0wa_focused_6x2pt_nla.txt). The other five
 saved records use the same `w0wa_` prefix.
 
-**Step 2:** Repeat the focused check on the w0wa examples.
+**Step :two:**: Repeat the focused check on the w0wa examples.
 
 ```bash
 COCOA_FOCUSED_MODEL=w0wa python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedNativeAccuracy
@@ -801,7 +836,7 @@ guides postprocessing. Focused-point checks decide the MCMC setting.
 
 #### Running the native integration check <a name="native_integration_running"></a>
 
-**Step 1:** Set eight OpenMP threads and one BLAS thread for the timing
+**Step :one:**: Set eight OpenMP threads and one BLAS thread for the timing
 comparison.
 
 - Linux
@@ -816,14 +851,14 @@ comparison.
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 2:** Run the 25-point, six-family scan into a fresh directory.
+**Step :two:**: Run the 25-point, six-family scan into a fresh directory.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py \
   --native-output /tmp/desy1xplanck_native_scan
 ```
 
-**Step 3:** Redraw its figure from the saved table.
+**Step :three:**: Redraw its figure from the saved table.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py \
@@ -903,7 +938,7 @@ focused-point and broad-prior integration scans before choosing an
 accuracy setting. [Saved diagnostic values](figures/integration_probe_knobs.tsv)
 record the frozen-configuration hash and CAMB controls 1.05/10/10.
 
-**Step 1:** Remeasure the twelve one-control distances into a fresh file.
+**Step :one:**: Remeasure the twelve one-control distances into a fresh file.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/measure_integration_probe_knobs.py --output /tmp/desy1xplanck_integration_probe_knobs.tsv
@@ -929,7 +964,7 @@ with the radial grid (`external_modules/code/cosmolike/cosmo2D.c`).
 Use the activated `Cocoa/` directory and setup in
 [Running the tests](#run_tests).
 
-**Step 1:** Choose which tests to run.
+**Step :one:**: Choose which tests to run.
 
 **Accuracy checks only**
 
@@ -961,13 +996,13 @@ per-evaluation wall time after one warm-up. A routine pytest run writes
 these tables to `chains/focused_full_accuracy/`; it does not overwrite
 the published records.
 
-**Step 1:** Run the focused comparison.
+**Step :one:**: Run the focused comparison.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedFullAccuracy
 ```
 
-**Step 2:** After reviewing all six results, deliberately refresh the
+**Step :two:**: After reviewing all six results, deliberately refresh the
 published tables.
 
 ```bash
@@ -1004,7 +1039,7 @@ The [6×2pt NLA](figures/w0wa_focused_full_6x2pt_nla.txt) and
 the largest complete-model scores. The matching shear and 2×2pt
 records retain the same `w0wa_` prefix.
 
-**Step 3:** Repeat the complete-model check for the w0wa examples.
+**Step :three:**: Repeat the complete-model check for the w0wa examples.
 
 ```bash
 COCOA_FOCUSED_MODEL=w0wa python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedFullAccuracy
@@ -1082,32 +1117,32 @@ cat /tmp/desy1xplanck_cost_inputs/provenance.json
 cp /tmp/desy1xplanck_cost_inputs/point.yaml /tmp/desy1xplanck_cost_inputs/timing_points.txt /tmp/desy1xplanck_cost_inputs/provenance.json projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/
 ```
 
-**Step 1:** Set four OpenMP threads and one BLAS thread.
+**Step :one:**: Set four OpenMP threads and one BLAS thread.
 
 ```bash
 export COCOA_TEST_OMP_THREADS=4 OMP_NUM_THREADS=4 OMP_THREAD_LIMIT=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
 
-**Step 2:** Check the saved point, timing rows and all 36 candidate
+**Step :two:**: Check the saved point, timing rows and all 36 candidate
 settings without building a model.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --dry-run
 ```
 
-**Step 3:** Measure the candidate vectors and their ten-point costs.
+**Step :three:**: Measure the candidate vectors and their ten-point costs.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --output /tmp/desy1xplanck_cost_base
 ```
 
-**Step 4:** Set two OpenMP threads for the accuracy-only references.
+**Step :four:**: Set two OpenMP threads for the accuracy-only references.
 
 ```bash
 export COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 OMP_THREAD_LIMIT=2
 ```
 
-**Step 5:** Measure the high-controls local-×4 reference at the same
+**Step :five:**: Measure the high-controls local-×4 reference at the same
 target point. This accuracy-only run limits the large 6×2pt working
 arrays; it does not contribute to the four-thread timing comparison.
 
@@ -1115,19 +1150,19 @@ arrays; it does not contribute to the four-thread timing comparison.
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --reference-only-local 4 --output /tmp/desy1xplanck_cost_local4
 ```
 
-**Step 6:** Measure an independent high-controls local-×5 vector.
+**Step :six:**: Measure an independent high-controls local-×5 vector.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --reference-only-local 5 --output /tmp/desy1xplanck_cost_local5
 ```
 
-**Step 7:** Restore four OpenMP threads for the timing comparison.
+**Step :seven:**: Restore four OpenMP threads for the timing comparison.
 
 ```bash
 export COCOA_TEST_OMP_THREADS=4 OMP_NUM_THREADS=4 OMP_THREAD_LIMIT=4
 ```
 
-**Step 8:** Rescore every saved candidate against both references and
+**Step :eight:**: Rescore every saved candidate against both references and
 time the setting selected by the six-family native scan with the other
 controls raised.
 
@@ -1143,7 +1178,7 @@ python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose \
   --output /tmp/desy1xplanck_cost_refined
 ```
 
-**Step 9:** Redraw the panels from the saved record without evaluating
+**Step :nine:**: Redraw the panels from the saved record without evaluating
 a model. The published directory above is also a valid `--replot`
 input.
 
@@ -1221,12 +1256,13 @@ both with HMCode2020 and $`N_\mathrm{eff}=3.046`$.
 
 #### Running the N-random-models check <a name="nmodels_running"></a>
 
-Run from the activated `Cocoa/` directory with the thread settings in
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
 [Running the tests](#run_tests).
 
 **Compare with the saved vectors**
 
-**Step 1:** Compare the ordinary predictions with the saved vectors.
+**Step :one:**: Compare the ordinary predictions with the saved vectors.
 
 ```bash
 python -m pytest -s projects/desy1xplanck/tests/data_vector/test_accuracy.py -k nmodels
@@ -1239,7 +1275,7 @@ To refresh the refined reference, use the same environment.
 
 **Refresh the saved vectors**
 
-**Step 1:** Recompute and save the 50 refined predictions.
+**Step :one:**: Recompute and save the 50 refined predictions.
 
 ```bash
 python projects/desy1xplanck/tests/generate_frozen_reference.py --nmodels
@@ -1363,7 +1399,7 @@ above the fiducial `omegab: 0.04`; and the double-power-law point is
 chosen to keep the baryon fraction inside SP(k)'s calibrated band
 over the full redshift grid.
 
-**Step 1:** Run the accuracy checks.
+**Step :one:**: Run the accuracy checks.
 
 ```bash
 python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
@@ -1379,7 +1415,7 @@ vector stored at freeze time (`generate_frozen_reference.py
 --baryons`); a frozen-fit $`\chi^2`$ drift above the tolerance means cosmolike or the
 `bfmt` theory block changed its prediction since the freeze.
 
-**Step 2:** Run the drift tests.
+**Step :two:**: Run the drift tests.
 
 ```bash
 python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
@@ -1419,7 +1455,7 @@ The [saved vectors, mask and inverse covariance](photoz_conventions_dxi.npz)
 reproduce these distances. The calculation uses the frozen HMCode2020
 configuration and the 400 retained cosmic-shear rows.
 
-**Step 1:** Run the scored round-trip check.
+**Step :one:**: Run the scored round-trip check.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_photoz_conventions.py
@@ -1446,7 +1482,7 @@ The command builds the four NLA cosmic-shear variants and writes
 
 #### Redshift-table state (`test_nz_cache_roundtrip.py`) <a name="nz_cache_roundtrip"></a>
 
-**Step 1:** Run the synthetic histogram and interpolation checks without CAMB.
+**Step :one:**: Run the synthetic histogram and interpolation checks without CAMB.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_nz_cache_roundtrip.py
@@ -1502,7 +1538,7 @@ clustering projection using a limited number of basis functions.
 The test switches the frozen 6×2pt NLA point from FKEM to rank-5 SVD
 at cap 150, then back:
 
-**Step 1:** Run the low-rank clustering check.
+**Step :one:**: Run the low-rank clustering check.
 
 ```bash
 python -m pytest -s -v \
@@ -1519,7 +1555,7 @@ angular clustering windows, checks that larger wavenumber thresholds
 leave nested contributions, and requires the original prediction after
 restoring the cut:
 
-**Step 2:** Run the clustering scale-cut check.
+**Step :two:**: Run the clustering scale-cut check.
 
 ```bash
 python -m pytest -s -v \
@@ -1531,7 +1567,7 @@ to redshift 4.0. This check tests valid moves between 4.0, 5.0 and 4.5,
 refuses invalid endpoints, and compares each result with a fresh
 process for both alignment models and both clustering engines:
 
-**Step 3:** Run the radial-endpoint check.
+**Step :three:**: Run the radial-endpoint check.
 
 ```bash
 python -m pytest -s -v \
@@ -1547,7 +1583,7 @@ this project walks it on the 6x2pt configuration (`example2`, where
 every sector of the ladder is sampled), in both intrinsic-alignment
 models.
 
-**Step 1:** Run the sector-ladder cache check.
+**Step :one:**: Run the sector-ladder cache check.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_cache_consistency.py -k TestCacheConsistency
@@ -1569,7 +1605,7 @@ choices and the `antilles-2` baryonic scenario. This project also
 checks the CMB-lensing × shear response when the source-bin count
 changes within one process.
 
-**Step 1:** Run the setting-sequence check.
+**Step :one:**: Run the setting-sequence check.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_cache_consistency.py -k TestSettingSequences
@@ -1613,14 +1649,14 @@ is the MCMC setting, so this non-Limber control does not require a
 separate postprocessing change on those points.
 [Broad-prior setting record](figures/nonlimber_settings_scan_broad.txt)
 
-**Step 1:** Rescore the focused Fisher bank into a fresh record.
+**Step :one:**: Rescore the focused Fisher bank into a fresh record.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/nonlimber_settings_scan.py \
   --bank focused --output /tmp/desy1xplanck_nonlimber_focused.txt
 ```
 
-**Step 2:** Rescore the broad-prior bank separately.
+**Step :two:**: Rescore the broad-prior bank separately.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/nonlimber_settings_scan.py \
@@ -1668,7 +1704,7 @@ cap 200; test 6 allows the SVD noise at most 1.2 times FKEM with the
 galaxy-shear cap matched (the largest measured ratio is 1.033, in
 $`w_a`$ at cap 200).
 
-**Step 1:** Run the tolerance checks alone.
+**Step :one:**: Run the tolerance checks alone.
 
 ```bash
 python -m pytest projects/desy1xplanck/tests/data_vector/test_nonlimber.py \
@@ -1704,49 +1740,49 @@ does not establish either engine's absolute accuracy.
 
 Use the [activated Cocoa directory](#run_tests) and a fresh output directory.
 
-**Step 1:** Check the model and priors.
+**Step :one:**: Check the model and priors.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study preflight --output /tmp/desy1xplanck_bias150
 ```
 
-**Step 2:** Check the four quadratic-bias derivatives.
+**Step :two:**: Check the four quadratic-bias derivatives.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study steps --output /tmp/desy1xplanck_bias150
 ```
 
-**Step 3:** Build the local Fisher matrix.
+**Step :three:**: Build the local Fisher matrix.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study fisher --output /tmp/desy1xplanck_bias150
 ```
 
-**Step 4:** Draw the broad and focused points.
+**Step :four:**: Draw the broad and focused points.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study points --output /tmp/desy1xplanck_bias150
 ```
 
-**Step 5:** Draw the bounded marginalized Fisher contours.
+**Step :five:**: Draw the bounded marginalized Fisher contours.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study contours --output /tmp/desy1xplanck_bias150
 ```
 
-**Step 6:** Compare the engines on the same rows.
+**Step :six:**: Compare the engines on the same rows.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study compare --output /tmp/desy1xplanck_bias150
 ```
 
-**Step 7:** Check radial refinement at the two worst points.
+**Step :seven:**: Check radial refinement at the two worst points.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study radial --output /tmp/desy1xplanck_bias150
 ```
 
-**Step 8:** Redraw the comparison from saved scores.
+**Step :eight:**: Redraw the comparison from saved scores.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study redraw-comparison --output /tmp/desy1xplanck_bias150
@@ -1761,7 +1797,7 @@ The static configuration check confirms that each source EMUL2 YAML
 uses emulator providers for distances, matter power and σ₈ and contains
 no CAMB theory block:
 
-**Step 1:** Check that EMUL2 YAMLs contain no CAMB provider.
+**Step :one:**: Check that EMUL2 YAMLs contain no CAMB provider.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_emul2.py::TestEmul2YamlsUseOnlyEmulators
@@ -1877,7 +1913,7 @@ predictions or a comparison
 with no valid vectors fails E5. The E5 adapter treats large prediction errors
 as advisory. The strict standalone command also checks the error threshold.
 
-**Step 1:** Run the saved-point E5 comparison.
+**Step :one:**: Run the saved-point E5 comparison.
 
 ```bash
 python -m pytest projects/desy1xplanck/tests/data_vector/test_emul2.py -k e5
@@ -1885,31 +1921,34 @@ python -m pytest projects/desy1xplanck/tests/data_vector/test_emul2.py -k e5
 
 ### Running the comparison <a name="emulator_running"></a>
 
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
+[Running the tests](#run_tests).
 The installed emulator code and trained models are used by default. For
-separate candidate checkouts, use the following commands from activated
-Cocoa. The nonlinear files must exist under `emulmps/w0wa_mead2020/`
-in the selected data checkout.
+separate candidate checkouts, use the following commands. The nonlinear
+files must exist under `emulmps/w0wa_mead2020/` in the selected data
+checkout.
 
-**Step 1:** select the candidate code checkout.
+**Step :one:**: select the candidate code checkout.
 
 ```bash
 export EMULATOR_CODE_DIR=/path/to/candidate_code
 ```
 
-**Step 2:** select the candidate model-data checkout.
+**Step :two:**: select the candidate model-data checkout.
 
 ```bash
 export EMULATOR_DATA_DIR=/path/to/emulators_data_lcdm
 ```
 
-**Step 3:** choose the OpenMP thread count. The driver keeps BLAS
+**Step :three:**: choose the OpenMP thread count. The driver keeps BLAS
 at one thread and sets TensorFlow before importing the numerical libraries.
 
 ```bash
 export OMP_NUM_THREADS=4
 ```
 
-**Step 4:** run the comparison.
+**Step :four:**: run the comparison.
 
 ```bash
 python projects/desy1xplanck/tests/compare_emulator_camb.py --advisory
@@ -1947,7 +1986,7 @@ exclusion test, and the prior draws are not posterior samples.
 
 For MPI, run from the main `Cocoa/` directory with the environment activated.
 
-**Step 1:** Set four OpenMP threads and one BLAS thread per rank.
+**Step :one:**: Set four OpenMP threads and one BLAS thread per rank.
 
 - Linux
 
@@ -1961,7 +2000,7 @@ For MPI, run from the main `Cocoa/` directory with the environment activated.
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 2:** Run the comparison with two MPI ranks.
+**Step :two:**: Run the comparison with two MPI ranks.
 
 - Linux
 
@@ -1985,7 +2024,7 @@ network installation.
 
 ### Plot a saved comparison <a name="emulator_plot"></a>
 
-**Step 1:** Redraw a completed comparison from its saved predictions,
+**Step :one:**: Redraw a completed comparison from its saved predictions,
 distances and contours.
 
 ```bash
@@ -2019,7 +2058,7 @@ Use the activated `Cocoa/` directory and the thread settings of
 [FoM convergence](#fom-convergence). The commands below use the macOS
 launcher; on Linux, use the `mpirun` options of that section.
 
-**Step 1:** Compute a candidate reference for one benchmark.
+**Step :one:**: Compute a candidate reference for one benchmark.
 
 - shear
 
@@ -2038,7 +2077,7 @@ launcher; on Linux, use the `mpirun` options of that section.
 The run writes the candidate to `reference/` inside the output folder;
 `tests/fisher_reference/` is not changed.
 
-**Step 2:** Review the candidate's tables and contours, then replace
+**Step :two:**: Review the candidate's tables and contours, then replace
 the files of the benchmark's folder under `tests/fisher_reference/` with
 them.
 
@@ -2205,9 +2244,11 @@ Choose `--probe shear` (default) or `--probe 6x2pt`.
 
 ### Running the FoM checks <a name="fom_running"></a>
 
-Run from the main `Cocoa/` directory with the Cocoa environment activated.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
+[Running the tests](#run_tests).
 
-**Step 1:** Set four OpenMP threads and one BLAS thread per rank.
+**Step :one:**: Set four OpenMP threads and one BLAS thread per rank.
 
 - Linux
 
@@ -2223,7 +2264,7 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
         OPENBLAS_NUM_THREADS=1 \
           OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 2:** Run the check with two MPI ranks.
+**Step :two:**: Run the check with two MPI ranks.
 
 - Linux
 
@@ -2240,7 +2281,7 @@ Run from the main `Cocoa/` directory with the Cocoa environment activated.
 The run directory contains `fisher/fom_accuracy.tsv`, the effective
 settings, and the measured and omitted columns.
 
-**Step 3:** Run the ladders behind the measured FoM table, one per probe,
+**Step :three:**: Run the ladders behind the measured FoM table, one per probe,
 with fresh `--output` folders. Each run writes its rung table to
 `fisher/fom_accuracy.tsv`. The commands below use the macOS launcher; on
 Linux, use the `mpirun` options of Step 2.
@@ -2260,6 +2301,109 @@ Linux, use the `mpirun` options of Step 2.
         --output projects/desy1xplanck/chains/fom_ladder/6x2pt
 
 ## Appendix <a name="appendix"></a>
+
+## :interrobang: FAQ: How do I run the tests on a cluster? <a name="hpc_mpi_accuracy"></a>
+
+[run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
+University of Arizona (UofA) cluster: one 96-core node, 18 MPI ranks ×
+5 OpenMP threads where a step scales, 9 ranks per socket. Its `#SBATCH` lines pin the maintainers' partition, qos and
+account; pass other values as `sbatch` options when the cluster
+needs them.
+
+**With a batch job:**
+
+**Step :one:**: Check the scripts and saved inputs. From the main
+`Cocoa/` directory with Cocoa activated (`source start_cocoa.sh`):
+
+```bash
+source projects/desy1xplanck/tests/data_vector/check_end_to_end.sh
+```
+
+**Step :two:**: Submit one job.
+
+```bash
+sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch
+```
+
+To recompute the Fisher summaries and run the FoM screens too, submit
+with `--with-fisher`:
+
+```bash
+sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch --with-fisher
+```
+
+**On an interactive node:**
+
+**Step :one:**: Allocate one node with the same layout.
+
+```bash
+salloc --nodes=1 --ntasks=18 --ntasks-per-node=18 --ntasks-per-socket=9 \
+  --cpus-per-task=5 --exclusive --time=05:00:00
+```
+
+**Step :two:**: Set the ranks and threads. Keep the BLAS exports from
+Step :two: of [Running the tests](#run_tests).
+
+```bash
+export COCOA_RANKS=18 OMP_NUM_THREADS=5
+```
+
+**Step :three:**: Start the run from `Cocoa/`.
+
+```bash
+source projects/desy1xplanck/tests/data_vector/run_end_to_end.sh --with-fisher
+```
+
+**What you get.** Results go to
+`projects/desy1xplanck/chains/data_vector_tests/<job id>/`; the section
+[How the run works](#how-the-run-works) explains the run folder,
+`summary.txt` and resuming.
+
+### Moving a run to a laptop
+
+The run folder holds every record and figure, so a laptop can read the
+results without the cluster.
+
+**Step :one:**: On the cluster, from the activated `Cocoa/` folder,
+pack the run folder and print its checksum (replace `JOB_ID` with the
+ID that `sbatch` prints).
+
+```bash
+tar -C projects/desy1xplanck/chains/data_vector_tests -cJf desy1xplanck_run_JOB_ID.tar.xz JOB_ID
+```
+
+```bash
+sha256sum desy1xplanck_run_JOB_ID.tar.xz
+```
+
+**Step :two:**: On the laptop, from the activated `Cocoa/` folder, copy
+the archive (`HOST` is the cluster login and `PATH_TO_COCOA` its
+`Cocoa/` folder).
+
+```bash
+rsync -avP HOST:PATH_TO_COCOA/desy1xplanck_run_JOB_ID.tar.xz .
+```
+
+**Step :three:**: Check that the checksum matches the one printed in
+Step one.
+
+```bash
+shasum -a 256 desy1xplanck_run_JOB_ID.tar.xz
+```
+
+**Step :four:**: Unpack it.
+
+```bash
+mkdir -p projects/desy1xplanck/chains/data_vector_tests
+```
+
+```bash
+tar -C projects/desy1xplanck/chains/data_vector_tests -xJf desy1xplanck_run_JOB_ID.tar.xz
+```
+
+The run is then at `projects/desy1xplanck/chains/data_vector_tests/JOB_ID/`.
+Git does not track `chains/`.
+
 
 ## :interrobang: FAQ: What does this project's snapshot hold? <a name="frozen_copy"></a>
 
@@ -2285,6 +2429,40 @@ the NLA tests and `frozen/data/tatt_desy1xplanck.dataset` (TATT
 model) for the TATT tests. Both come from the 6x2pt model, whose
 full-length vector serves every probe.
 
+## :interrobang: FAQ: How can maintainers refresh the snapshot? <a name="refreeze"></a>
+
+A deliberate change to the data vectors, n(z), covariance, examples,
+or likelihood defaults requires a re-freeze.
+
+The steps below assume the Conda cocoa environment is active
+(`conda activate cocoa`), the shell is bash, and the current folder is
+the cocoa main folder `cocoa/Cocoa`.
+
+**Step :one:**: activate the private Python environment by sourcing
+the script `start_cocoa.sh`
+
+    source start_cocoa.sh
+
+**Step :two:**: rebuild the snapshot
+
+    python ./projects/desy1xplanck/tests/generate_frozen_reference.py --overwrite
+
+It deletes `frozen/`, rebuilds it from the current project, prints the
+six new reference $`\chi^2`$ values, and rewrites the manifest. The
+deletion removes the baryonic-feedback drift vectors too, so the drift
+tests have no inputs until the next step. It keeps the stored vectors of the
+[N-random-models check](#nmodels_check) (`frozen/nmodels_example2.npz`);
+regenerate those with `--nmodels` when that check asks for it.
+
+**Step :three:**: add the baryonic-feedback drift vectors back
+
+    python ./projects/desy1xplanck/tests/generate_frozen_reference.py --baryons
+
+It stores one default-settings vector per feedback method and re-pins
+the manifest. Review the printed $`\chi^2`$ values against the old
+references before committing: they define what every later test run
+compares against.
+
 ## :interrobang: FAQ: Why does the non-Limber galaxy clustering use separable growth? <a name="gg_growth_fix"></a>
 
 Below $`\ell = 150`$ cosmolike's `C_cl_tomo` computes
@@ -2307,46 +2485,3 @@ $`P_{\mathrm{lin}}(k, z)`$ has scale-dependent growth (massive neutrinos);
 subtracting it instead would leave a residual that never cancels and
 would offset every $`C_\ell^{gg}`$ below the switch to Limber. The
 snapshot's reference vectors are computed with the matched terms.
-
-## :interrobang: FAQ: How can maintainers refresh the snapshot? <a name="refreeze"></a>
-
-A deliberate change to the data vectors, n(z), covariance, examples,
-or likelihood defaults requires a re-freeze.
-
-The steps below assume the Conda cocoa environment is active
-(`conda activate cocoa`), the shell is bash, and the current folder is
-the cocoa main folder `cocoa/Cocoa`.
-
-**Step 1:** activate the private Python environment by sourcing
-the script `start_cocoa.sh`
-
-    source start_cocoa.sh
-
-**Step 2:** rebuild the snapshot
-
-    python ./projects/desy1xplanck/tests/generate_frozen_reference.py --overwrite
-
-It deletes `frozen/`, rebuilds it from the current project, prints the
-six new reference $`\chi^2`$ values, and rewrites the manifest. The
-deletion removes the baryonic-feedback drift vectors too, so the drift
-tests have no inputs until the next step. It keeps the stored vectors of the
-[N-random-models check](#nmodels_check) (`frozen/nmodels_example2.npz`);
-regenerate those with `--nmodels` when that check asks for it.
-
-**Step 3:** add the baryonic-feedback drift vectors back
-
-    python ./projects/desy1xplanck/tests/generate_frozen_reference.py --baryons
-
-It stores one default-settings vector per feedback method and re-pins
-the manifest. Review the printed $`\chi^2`$ values against the old
-references before committing: they define what every later test run
-compares against.
-
-## Appendix · Running the tests on a cluster <a name="hpc_mpi_accuracy"></a>
-
-The [SLURM script](run_uofa.sbatch) runs the same end-to-end checks on a
-University of Arizona node. Submit it from the activated `Cocoa/` directory.
-
-```bash
-sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch --with-fisher
-```
