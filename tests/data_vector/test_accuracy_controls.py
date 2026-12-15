@@ -13,7 +13,7 @@ nodes per panel, and reaches the same 8192-node cap at level 126.
 init_accuracy_boost (cosmolike_core, generic_interface.cpp) therefore
 accepts [-126, 126] and exits the process outside it.
 
-Both checks take seconds. They catch a settings error before the slow
+These checks take seconds. They catch a settings error before the slow
 accuracy checks of test_accuracy.py spend minutes on it.
 """
 from pathlib import Path
@@ -22,6 +22,14 @@ import sys
 
 import cocoa_test_utils as settings
 from shared_test_units.worker_process import run_worker
+
+
+def test_joint_shear_references():
+    """Use the same extended shear checks for both IA models at fixed dark energy."""
+    from accuracy_run import CASES
+
+    extended = {name for name, case in CASES.items() if case.extend_shear_quadrature}
+    assert extended == {"3x2pt", "3x2pt_tatt", "6x2pt", "6x2pt_tatt"}
 
 
 def test_high_accuracy_uses_supported_ladder():

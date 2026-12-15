@@ -24,11 +24,13 @@ CASES = {
         reference="6x2pt",
     ),
     "3x2pt": Case(
+        extend_shear_quadrature=True,
         example=2,
         probe="combo_3x2pt",
         reference="6x2pt",
     ),
     "6x2pt": Case(
+        extend_shear_quadrature=True,
         example=2,
         probe="combo_6x2pt",
         reference="6x2pt",
