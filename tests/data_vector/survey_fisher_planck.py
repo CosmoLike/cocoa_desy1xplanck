@@ -1,6 +1,7 @@
 """Compute a run-local LCDM Fisher reference for a DES Y3 x Planck probe."""
 
 import argparse
+from functools import partial
 import os
 from pathlib import Path
 import sys
@@ -43,10 +44,23 @@ def main():
         parser.error("Use --mpi with several ranks")
     os.chdir(ROOT)
     shear = args.probe == "shear"
+    get_model = None
+    if "6x2pt" == args.probe:
+        from fisher_replay import make_replay_model
+
+        rank = comm.Get_rank() if comm is not None else 0
+        # Bind the run folder and rank once. Fisher calls get_model(info)
+        # with each stage's own numerical settings.
+        get_model = partial(
+            make_replay_model,
+            output=output,
+            rank=rank,
+        )
     failed = run_matter_emulator_prior_check(
         project=PROJECT,
         configuration=configuration,
         get_precision=ci.get_inv_cov_masked,
+        get_model=get_model,
         fisher=True,
         save_fisher_contours=True,
         output_dir=output,
