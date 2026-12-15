@@ -18,10 +18,10 @@ accuracy checks of test_accuracy.py spend minutes on it.
 """
 from pathlib import Path
 import os
-import subprocess
 import sys
 
 import cocoa_test_utils as settings
+from shared_test_units.worker_process import run_worker
 
 
 def test_high_accuracy_uses_supported_ladder():
@@ -68,13 +68,16 @@ def test_native_accuracy_guard():
         127,
     ):
         command = (
-            "import sys; sys.path.insert(0, " + repr(str(project / "interface")) + "); "
+            "import sys; sys.path.insert(0, "
+            + repr(str(project.parents[1] / "external_modules/code/cosmolike_core"))
+            + "); from shared_test_units.worker_process import RANK_CPUS; "
+            "sys.path.insert(0, " + repr(str(project / "interface")) + "); "
             "import cosmolike_desy1xplanck_interface as ci; "
             "ci.initial_setup(); "
             "ci.init_accuracy_boost(accuracy_boost=1., integration_accuracy="
             + str(level) + ")"
         )
-        result = subprocess.run(
+        result = run_worker(
             [
                 sys.executable,
                 "-c",

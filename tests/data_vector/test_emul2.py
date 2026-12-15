@@ -186,7 +186,7 @@ class TestHybridEmulator(unittest.TestCase):
         """
         from datetime import datetime, timezone
         from pathlib import Path
-        import subprocess
+        from shared_test_units.worker_process import run_worker
 
         project = Path(__file__).resolve().parents[2]
         root = project.parents[1]
@@ -247,7 +247,7 @@ class TestHybridEmulator(unittest.TestCase):
                 count,
                 str(path),
             )
-        result = subprocess.run(
+        result = run_worker(
             [
                 sys.executable,
                 str(project / "tests/compare_emulator_camb.py"),

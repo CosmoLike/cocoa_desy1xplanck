@@ -72,6 +72,7 @@ interface = Path(os.environ.get("COCOA_TEST_INTERFACE_DIR", project / "interface
 sys.path.insert(0, str(core))
 sys.path.insert(0, str(interface))
 sys.path.insert(0, str(root / "cobaya"))
+from shared_test_units.worker_process import RANK_CPUS
 
 import cosmolike_desy1xplanck_interface as ci
 from shared_test_units import (

@@ -272,7 +272,7 @@ set_launcher () {
       CLIK_PLUGIN \
       COBAYA_NOMPI OMP_THREAD_LIMIT OPENBLAS_DEFAULT_NUM_THREADS \
       VECLIB_MAXIMUM_THREADS NUMEXPR_NUM_THREADS COCOA_TEST_YAMLS \
-      COCOA_TEST_RUN; do
+      COCOA_TEST_OMP_THREADS COCOA_TEST_RUN; do
     MPIRUN="${MPIRUN} -x ${VAR}"
   done
 
@@ -301,6 +301,7 @@ set_launcher () {
 step_environment () {
   export OMP_NUM_THREADS="${STEP_THREADS:?}"
   export OMP_THREAD_LIMIT="${STEP_THREADS:?}"
+  export COCOA_TEST_OMP_THREADS="${STEP_THREADS:?}"
 
   # the scripts read the yamls from COCOA_TEST_YAMLS and the published
   # records from COCOA_TEST_RUN (the run folder)
@@ -380,7 +381,7 @@ run_step () {
   local STATUS
 
   # 1. leave the step out when it finished in an earlier attempt
-  if step_done "${NAME}"; then
+  if [ "${NAME}" != worker_preflight ] && step_done "${NAME}"; then
     STAGE_REUSED=$((STAGE_REUSED + 1))
     return 0
   fi
@@ -389,6 +390,9 @@ run_step () {
   # script (or -m pytest) and its options
   set_launcher "${2:?}"
   shift 2
+
+  # Capture the rank's CPUs before a script or pytest plug-in loads OpenMP.
+  set -- "${CORE_DIR:?}/shared_test_units/rank_entry.py" "$@"
 
   # 2. %q quotes each argument, including a nested MPI launcher.
   {
@@ -709,6 +713,12 @@ if begin_stage 0 "checks"; then
 
   STEP_THREADS="${THREADS:?}"
 
+  # A resumed job may have a new allocation. Check it on every start.
+  run_step worker_preflight "${RANKS:?}" \
+    "${CORE_DIR:?}/shared_test_units/worker_preflight.py" "${PROJECT_DIR:?}" \
+    --ranks "${RANKS:?}" --threads "${STEP_THREADS:?}" --directory "${RUN_DIR:?}" \
+    || { error "STEP FAILED: worker_preflight"; return 1; }
+
   run_step baseline_yamls 1 "${DATA_VECTOR_DIR:?}/accuracy_run.py" \
     baseline || { error "STEP FAILED: baseline_yamls"; return 1; }
 
@@ -722,6 +732,7 @@ if begin_stage 0 "checks"; then
     -o addopts= \
     -q \
     -p no:cacheprovider \
+    "${CORE_DIR:?}/shared_test_units/tests/test_worker_launches.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_matter_emulator_draws.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_points.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_accuracy.py" \

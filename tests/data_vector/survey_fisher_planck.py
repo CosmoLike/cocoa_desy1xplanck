@@ -19,6 +19,7 @@ sys.path.insert(0, str(INTERFACE))
 sys.path.insert(0, str(PROJECT / "tests"))
 sys.path.insert(0, str(ROOT / "cobaya"))
 
+import shared_test_units.worker_process
 import cosmolike_desy1xplanck_interface as ci
 from compare_emulator_camb import AMPLITUDE_BIAS_CUTS, SIGMA8_WINDOW
 from shared_test_units import run_matter_emulator_prior_check

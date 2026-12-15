@@ -9,8 +9,24 @@ cache round trips and compiled-reader cell integrals. It reports model
 separations without imposing a frozen vector or an expected Delta chi2.
 """
 from pathlib import Path
-import subprocess
 import sys
+
+if "__main__" == __name__:
+    import os
+
+    for key in (
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+    ):
+        os.environ[key] = "1"
+    os.environ.setdefault("OMP_NUM_THREADS", "8")
+
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.worker_process import run_worker
 
 
 def test_nz_reconstruction_study(tmp_path):
@@ -35,21 +51,11 @@ def test_nz_reconstruction_study(tmp_path):
         "--output",
         str(output),
     ]
-    subprocess.run(args=command, check=True)
+    run_worker(args=command, check=True)
     print(f"Saved n(z) study measurements and figure: {output}", flush=True)
 
 
 if "__main__" == __name__:
-    import os
-
-    # OpenMP and BLAS read their limits before the worker loads numerical libraries.
-    for key in (
-        "OPENBLAS_NUM_THREADS",
-        "MKL_NUM_THREADS",
-        "VECLIB_MAXIMUM_THREADS",
-    ):
-        os.environ[key] = "1"
-    os.environ.setdefault("OMP_NUM_THREADS", "8")
     root = Path(os.environ["ROOTDIR"])
     sys.path.insert(0, str(root / "cobaya"))
     sys.path.insert(0, str(root / "external_modules/code/cosmolike_core"))

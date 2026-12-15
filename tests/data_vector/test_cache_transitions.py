@@ -20,7 +20,6 @@ reads the exit code and the printed diagnostic.
 from ctypes import CDLL, POINTER, Structure, c_double, c_int, c_void_p, cast
 import os
 from pathlib import Path
-import subprocess
 import sys
 
 import pytest
@@ -142,6 +141,9 @@ def _run_sequence(check):
     Arguments:
         check = the geometry, data, PCA or FAST-PT transition to run.
     """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import cocoa_test_utils as u
+
     threads = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
     # Cap OpenMP-linked BLAS during import. The survey uses its normal
     # OpenMP team once the library has finished loading.
@@ -152,8 +154,6 @@ def _run_sequence(check):
 
     os.environ["OMP_NUM_THREADS"] = threads
     ci.set_omp_threads(n=int(threads))
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    import cocoa_test_utils as u
 
     u.verify_frozen()
     info = u.load_frozen_info("example2", tatt=False)
@@ -297,7 +297,9 @@ def test_native_cache_transition(
         check = sequence passed to the worker.
         expected = diagnostic after a native refusal, or empty for normal exit.
     """
-    worker = subprocess.run(
+    from shared_test_units.worker_process import run_worker
+
+    worker = run_worker(
         [
             sys.executable,
             str(Path(__file__).resolve()),

@@ -25,8 +25,8 @@ _CORE_DIR = str(_HERE.parents[4] / "external_modules" / "code"
 if _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 
-import cosmolike_desy1xplanck_interface as ci
 from shared_test_units.redshift_cache import build_nz_cache_tests
+import cosmolike_desy1xplanck_interface as ci
 
 # pytest collects these module-level names; each callable carries its
 # parametrization from the shared builder.

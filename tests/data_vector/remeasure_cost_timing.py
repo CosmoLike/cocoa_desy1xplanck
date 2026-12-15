@@ -13,11 +13,15 @@ import json
 import os
 from pathlib import Path
 import platform
-import subprocess
 import sys
 
 os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.worker_process import run_worker
 
 import numpy as np
 
@@ -26,17 +30,17 @@ from shared_test_units.accuracy_diagnostic import _measure
 
 
 def _power_state():
-    result = subprocess.run(["pmset", "-g", "batt"], capture_output=True,
+    result = run_worker(["pmset", "-g", "batt"], capture_output=True,
                             text=True, check=False)
     return result.stdout.strip() if result.returncode == 0 else result.stderr.strip()
 
 
 def _hardware_model():
-    result = subprocess.run(["sysctl", "-n", "hw.model"], capture_output=True,
+    result = run_worker(["sysctl", "-n", "hw.model"], capture_output=True,
                             text=True, check=False)
     if result.returncode == 0:
         return result.stdout.strip()
-    result = subprocess.run(["system_profiler", "SPHardwareDataType"],
+    result = run_worker(["system_profiler", "SPHardwareDataType"],
                             capture_output=True, text=True, check=False)
     if result.returncode == 0:
         details = [line.strip() for line in result.stdout.splitlines()
