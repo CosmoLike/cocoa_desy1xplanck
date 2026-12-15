@@ -35,7 +35,20 @@
 
   # sbatch passes ROOTDIR but not the shell functions of start_cocoa.sh
   # (ptop, pfail, ...) that the scripts use
-  source start_cocoa.sh || exit 1
+  if [ -z "${ROOTDIR:-}" ]; then
+    sleep "$((5 + ${SLURM_ARRAY_TASK_ID:-0} * 25))" || exit 1
+    if [ -z "${CONDA_PREFIX:-}" ]; then
+      source ~/.bashrc || exit 1
+      if [ -z "${ROOTDIR:-}" ]; then
+        conda activate cocoa || exit 1
+      fi
+    fi
+  fi
+  if [ -n "${ROOTDIR:-}" ]; then
+    source "${ROOTDIR:?}/installation_scripts/flags_derived.sh" --functions-only || exit 1
+  else
+    source start_cocoa.sh || exit 1
+  fi
 
   # Step two of "Running the tests" in tests/data_vector/README.md (Linux):
   # OpenMP settings and one thread per BLAS library. The steps that scale
