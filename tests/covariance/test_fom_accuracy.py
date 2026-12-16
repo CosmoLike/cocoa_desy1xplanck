@@ -17,6 +17,17 @@ from shared_test_units.covariance_checks import (
 )
 
 
+def test_camb_source_matches_covariance_yaml():
+    """Load CAMB as the covariance fixtures do, before Cobaya sets the path."""
+    import camb
+    from cobaya.yaml import yaml_load_file
+
+    project = Path(__file__).resolve().parents[2]
+    info = yaml_load_file(str(project / "EXAMPLE_EVALUATE_COVARIANCE.yaml"))
+    source = project.parents[1] / info["theory"]["camb"]["path"]
+    assert Path(camb.__file__).resolve().parent == (source / "camb").resolve()
+
+
 def test_survey_profiles_match_the_covariance_run(tmp_path):
     """Resolve all five optical profiles with production settings, without CAMB."""
     from accuracy_profiles import profiles

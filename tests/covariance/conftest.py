@@ -17,6 +17,11 @@ import sys
 project = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(project/"interface"))
 
+# Match the CAMB source path requested by the project's Cobaya likelihood.
+# Otherwise a covariance test importing the installed package first makes
+# a later data-vector test reject its location, even with identical physics.
+sys.path.insert(0, str(project.parents[1]/"external_modules/code/CAMB"))
+
 import pytest
 import cosmolike_desy1xplanck_interface as ci
 
