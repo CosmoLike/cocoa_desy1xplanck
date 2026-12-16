@@ -10,7 +10,7 @@ SETTINGS = {
         "joint": False,
         "matched_derivatives": False,
         "cluster_precision": False,
-        "highest": None,
+        "highest": (3, 2, 32, 3, 75),
     },
     "derivative_case": (4, "combo_3x2pt"),
     "bounded_proposal": True,

@@ -9,7 +9,8 @@ sys.path[:0] = [str(PROJECT / name) for name in ("tests", "covariance", "interfa
 sys.path.insert(0, str(CORE))
 
 from shared_test_units.covariance_fom import main
+from accuracy_profiles import profiles
 
 
 if "__main__" == __name__:
-    raise SystemExit(main(project=PROJECT))
+    raise SystemExit(main(project=PROJECT, profiles=profiles()))

@@ -12,6 +12,7 @@ fi
 
 (
   COVARIANCE_PROJECT="projects/desy1xplanck"
+  COVARIANCE_PROFILES=5
   CORE="external_modules/code/cosmolike_core/shared_test_units"
   source "${CORE:?}/covariance_run.sh" "$@"
 )
