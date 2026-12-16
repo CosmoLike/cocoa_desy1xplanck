@@ -15,7 +15,8 @@
 #SBATCH --export=ALL
 
 # The desy1xplanck end-to-end test run on one 96-core node of the University of
-# Arizona cluster: 18 MPI ranks x 5 OpenMP threads where a step scales.
+# Arizona cluster. The 90 cores run 18 ranks x 5 threads for ordinary
+# work and 10 ranks x 9 threads for the memory-intensive survey comparisons.
 # Submit from the activated Cocoa/ folder (source start_cocoa.sh first):
 #
 #   sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch

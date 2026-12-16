@@ -248,6 +248,19 @@ of failed checks.
 `LAST_STAGE`; the header of [run_end_to_end.sh](run_end_to_end.sh)
 explains them and the options.
 
+The standard one-node Puma allocation provides 45 cores per socket.
+Most steps use 18 MPI ranks with five OpenMP threads each. The finest
+non-Limber tables occupy memory in every MPI process. The survey thread
+checks, block checks, paired timings, accuracy scores, 75-model evaluation,
+native postprocessing and cost comparisons use ten ranks with nine threads
+each. The runner checks both layouts at every start.
+
+When resuming before the ordinary choices have been applied, a change of
+survey thread count repeats the ordinary checks, timings and scores together.
+It keeps the Fisher calculations, saved points and projection scans.
+After the choices have been applied, keep the same survey thread count
+or start a new run.
+
 **Resuming a run.** The runner prints the run folder under
 `projects/desy1xplanck/chains/data_vector_tests/`; `--resume RUN_FOLDER` runs its
 unfinished steps in order. The worker preflight check runs at every start, since a
@@ -2305,8 +2318,10 @@ Linux, use the `mpirun` options of Step 2.
 ## :interrobang: FAQ: How do I run the tests on a cluster? <a name="hpc_mpi_accuracy"></a>
 
 [run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
-University of Arizona (UofA) cluster: one 96-core node, 18 MPI ranks ×
-5 OpenMP threads where a step scales, 9 ranks per socket. Its `#SBATCH` lines pin the maintainers' partition, qos and
+University of Arizona (UofA) cluster. One 96-core node supplies 90 cores.
+The two layouts are 18 ranks × 5 threads and 10 ranks × 9 threads for
+the memory-intensive comparisons described in [How the run works](#how-the-run-works).
+Its `#SBATCH` lines pin the maintainers' partition, qos and
 account; pass other values as `sbatch` options when the cluster
 needs them.
 

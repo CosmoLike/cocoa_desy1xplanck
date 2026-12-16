@@ -112,7 +112,7 @@ fi
 # unset_env_vars: forget the variables this script defines
 unset_env_vars () {
   unset -v RESUME WITH_FISHER RECOMPUTE_OPTION
-  unset -v PYTHON RANKS THREADS
+  unset -v PYTHON RANKS THREADS SURVEY_RANKS SURVEY_THREADS
   unset -v STOP_STAGE RUN_NAME TESTS_DIR DATA_VECTOR_DIR CORE_DIR
   unset -v OUTPUT_ROOT RUN_DIR YAMLS
   unset -v PROJECT_COMMIT CORE_COMMIT
@@ -284,6 +284,13 @@ set_launcher () {
     return 0
   fi
 
+  # The large survey comparisons on Puma use all 45 cores of each socket.
+  if [ "${1}" = 10 ] && [ "${STEP_THREADS}" = 9 ] && [ "${RANKS}" = 18 ]; then
+    MPIRUN="${MPIRUN} --bind-to core --report-bindings --rank-by slot"
+    MPIRUN="${MPIRUN} --map-by ppr:5:package:pe=9"
+    return 0
+  fi
+
   # Every other rank gets STEP_THREADS cores of one NUMA domain, one per
   # OpenMP thread (the Cocoa README line). Choose ranks and threads that
   # fit each socket: on Puma, 18 x 5, 9 per socket.
@@ -376,19 +383,30 @@ run_step () {
   local NAME="${1:?}"
   local LOG="${RUN_DIR:?}/logs/${NAME}.log"
   local PROCESSES="${2:?}"
+  local STEP_THREADS="${STEP_THREADS:?}"
   local -a RESULTS
   local START
   local STATUS
 
   # 1. leave the step out when it finished in an earlier attempt
-  if [ "${NAME}" != worker_preflight ] && step_done "${NAME}"; then
+  if [ "${NAME}" != worker_preflight ] && [ "${NAME}" != survey_preflight ] &&
+     step_done "${NAME}"; then
     STAGE_REUSED=$((STAGE_REUSED + 1))
     return 0
   fi
 
   # MPIRUN for RANKS processes; then drop NAME and RANKS: "$@" is now the
   # script (or -m pytest) and its options
-  set_launcher "${2:?}"
+  # The accuracy fingerprint includes the OpenMP count. Use the same team
+  # for the reference calculations, their checks, timings and consumers.
+  case "${NAME}" in
+    survey_preflight|thread_checks_*|block_checks_*|paired_times_*|accuracy_*|\
+    nmodels|w0wa_native_post|paired_summary*|survey_costs*)
+      PROCESSES="${SURVEY_RANKS:?}"
+      STEP_THREADS="${SURVEY_THREADS:?}"
+      ;;
+  esac
+  set_launcher "${PROCESSES:?}"
   shift 2
 
   # Capture the rank's CPUs before a script or pytest plug-in loads OpenMP.
@@ -539,6 +557,16 @@ esac
 # memory). THREADS is the user's OMP_NUM_THREADS; each step sets its own
 # count inside its subshell, so the user's value is never changed.
 THREADS="${OMP_NUM_THREADS:?}"
+
+# The finest non-Limber tables are replicated per process. On the standard
+# two-socket Puma allocation, ten processes share the same 90 cores.
+SURVEY_RANKS="${RANKS}"
+SURVEY_THREADS="${THREADS}"
+if [ "${SLURM_NTASKS:-}" = 18 ] && [ "${SLURM_CPUS_PER_TASK:-}" = 5 ] &&
+   [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] && [ "${RANKS}" = 18 ] && [ "${THREADS}" = 5 ]; then
+  SURVEY_RANKS=10
+  SURVEY_THREADS=9
+fi
 
 # Use the allocation ID in an interactive Slurm session too.
 RUN_NAME="${COCOA_RUN_NAME:-${SLURM_JOB_ID:-$(date +%m%d-%H%M)}}"
@@ -718,6 +746,14 @@ if begin_stage 0 "checks"; then
     "${CORE_DIR:?}/shared_test_units/worker_preflight.py" "${PROJECT_DIR:?}" \
     --ranks "${RANKS:?}" --threads "${STEP_THREADS:?}" --directory "${RUN_DIR:?}" \
     || { error "STEP FAILED: worker_preflight"; return 1; }
+
+  if [ "${SURVEY_THREADS}" != "${THREADS}" ]; then
+    echo "Survey accuracy: ${SURVEY_RANKS} MPI ranks x ${SURVEY_THREADS} OpenMP threads"
+    run_step survey_preflight "${SURVEY_RANKS}" \
+      "${CORE_DIR:?}/shared_test_units/worker_preflight.py" "${PROJECT_DIR:?}" \
+      --ranks "${SURVEY_RANKS}" --threads "${SURVEY_THREADS}" --directory "${RUN_DIR:?}" \
+      || { error "STEP FAILED: survey_preflight"; return 1; }
+  fi
 
   run_step baseline_yamls 1 "${DATA_VECTOR_DIR:?}/accuracy_run.py" \
     baseline || { error "STEP FAILED: baseline_yamls"; return 1; }

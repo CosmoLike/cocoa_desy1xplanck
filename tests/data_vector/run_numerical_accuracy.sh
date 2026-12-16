@@ -33,6 +33,43 @@ if begin_stage 2 "integration and projection accuracy"; then
       --mpi || { error "STEP FAILED: projections_${PROBE}"; return 1; }
   done
 
+  # All ordinary probes share a thread check and a timing step. The score
+  # and reference fingerprints include the thread count. On a layout change,
+  # repeat the whole group, preserving the draws, Fisher and projection steps.
+  if step_done thread_checks_ordinary; then
+    if ! "${PYTHON:?}" -c '
+import json
+from pathlib import Path
+import sys
+
+folder = Path(sys.argv[1])
+threads = int(sys.argv[2])
+for label in sys.argv[3:]:
+    receipt = folder / label / "thread_checks.json"
+    contents = receipt.read_text()
+    records = json.loads(contents)
+    if not records:
+        sys.exit(1)
+    for row in records:
+        if row["threads"] != threads:
+            sys.exit(1)
+' "${RUN_DATA_VECTOR_DIR:?}/survey_accuracy" "${SURVEY_THREADS:?}" ${CASES:?}; then
+      if step_done apply_ordinary; then
+        error "SURVEY THREADS CHANGED AFTER APPLY. USE THE ORIGINAL LAYOUT OR A NEW RUN"
+        return 1
+      fi
+      echo "Repeating survey checks, paired times and scores at ${SURVEY_THREADS} threads."
+      for PROBE in ${CASES:?}; do
+        if step_done "accuracy_${PROBE}"; then
+          echo "accuracy_${PROBE} 0" >> "${PROGRESS:?}" || return 1
+        fi
+      done
+      # Write the thread marker last so an interrupted reset is safe to repeat.
+      printf '%s 0\n' block_checks_ordinary paired_times_ordinary thread_checks_ordinary \
+        >> "${PROGRESS:?}" || return 1
+    fi
+  fi
+
   run_step "thread_checks_${GROUP:?}" "${RANKS:?}" "${SURVEY:?}" \
     preflight \
     --group "${GROUP:?}" \
