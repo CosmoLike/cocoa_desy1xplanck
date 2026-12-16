@@ -11,12 +11,12 @@ import pytest
 from shared_test_units.worker_process import run_worker
 
 
-@pytest.mark.parametrize("saved_threads", [5, 9])
+@pytest.mark.parametrize("saved_threads", [5, 9, 22])
 def test_survey_layout_on_resume(
     tmp_path,  # isolated Cocoa tree whose launcher commands are recorded
-    saved_threads,  # previous survey thread count, five or nine
+    saved_threads,  # thread count in an interrupted survey run
 ):
-    """A resumed run refreshes survey work with four ranks of 22 threads.
+    """A resumed run refreshes survey work with six ranks of 15 threads.
 
     A local command recorder replaces MPI, so this checks the Slurm request,
     per-step rank and thread layout, thread-dependent restart, and a second
@@ -47,6 +47,8 @@ def test_survey_layout_on_resume(
     batch = (scripts / "run_uofa.sbatch").read_text().splitlines()
     assert "#SBATCH --ntasks=18" in batch
     assert "#SBATCH --cpus-per-task=5" in batch
+    assert "#SBATCH --exclusive" in batch
+    assert "#SBATCH --mem=0" in batch
     assert "#SBATCH --time=24:00:00" in batch
 
     flags = root / "installation_scripts"
@@ -151,13 +153,13 @@ def test_survey_layout_on_resume(
         "survey_costs",
     ):
         text = (logs / f"{name}.log").read_text()
-        assert "-n 4 " in text and "ppr:2:package:pe=22" in text, name
+        assert "-n 6 " in text and "ppr:3:package:pe=15" in text, name
         assert "--bind-to core " in text, name
-        assert "22 22 22" in text, name
-    assert "--ranks 4 --threads 22 " in (logs / "survey_preflight.log").read_text()
+        assert "15 15 15" in text, name
+    assert "--ranks 6 --threads 15 " in (logs / "survey_preflight.log").read_text()
 
     for receipt in records.glob("*/thread_checks.json"):
-        receipt.write_text(json.dumps([{"threads": 22}]))
+        receipt.write_text(json.dumps([{"threads": 15}]))
     run_worker(
         command,
         env=environment,

@@ -8,6 +8,7 @@
 #SBATCH --ntasks-per-socket=9
 #SBATCH --cpus-per-task=5
 #SBATCH --exclusive
+#SBATCH --mem=0
 #SBATCH --time=24:00:00
 #SBATCH --partition=high_priority
 #SBATCH --qos=user_qos_timeifler
@@ -16,7 +17,7 @@
 
 # The desy1xplanck end-to-end test run on one 96-core node of the University of
 # Arizona cluster. Ordinary work uses 18 ranks x 5 threads. The large survey
-# comparisons use 4 ranks x 22 threads, two ranks per socket.
+# comparisons use 6 ranks x 15 threads, three ranks per socket.
 # Submit from the activated Cocoa/ folder (source start_cocoa.sh first):
 #
 #   sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch

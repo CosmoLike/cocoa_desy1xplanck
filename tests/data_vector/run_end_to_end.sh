@@ -560,13 +560,13 @@ esac
 THREADS="${OMP_NUM_THREADS:?}"
 
 # Each process allocates its own non-Limber tables and Limber scratch space.
-# Two ranks per socket share 44 of the 45 allocated cores on that socket.
+# Three ranks per socket use all 45 allocated cores on that socket.
 SURVEY_RANKS="${RANKS}"
 SURVEY_THREADS="${THREADS}"
 if [ "${SLURM_NTASKS:-}" = 18 ] && [ "${SLURM_CPUS_PER_TASK:-}" = 5 ] &&
    [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] && [ "${RANKS}" = 18 ] && [ "${THREADS}" = 5 ]; then
-  SURVEY_RANKS=4
-  SURVEY_THREADS=22
+  SURVEY_RANKS=6
+  SURVEY_THREADS=15
 fi
 
 # Use the allocation ID in an interactive Slurm session too.
