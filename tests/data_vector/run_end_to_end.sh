@@ -284,10 +284,11 @@ set_launcher () {
     return 0
   fi
 
-  # The large survey comparisons on Puma use all 45 cores of each socket.
-  if [ "${1}" = 10 ] && [ "${STEP_THREADS}" = 9 ] && [ "${RANKS}" = 18 ]; then
+  # Keep each survey rank on one socket, with equal numbers on both.
+  if [ "${SURVEY_RANKS}" != "${RANKS}" ] && [ "${1}" = "${SURVEY_RANKS}" ] &&
+     [ "${STEP_THREADS}" = "${SURVEY_THREADS}" ]; then
     MPIRUN="${MPIRUN} --bind-to core --report-bindings --rank-by slot"
-    MPIRUN="${MPIRUN} --map-by ppr:5:package:pe=9"
+    MPIRUN="${MPIRUN} --map-by ppr:$((SURVEY_RANKS / 2)):package:pe=${STEP_THREADS:?}"
     return 0
   fi
 
@@ -558,14 +559,14 @@ esac
 # count inside its subshell, so the user's value is never changed.
 THREADS="${OMP_NUM_THREADS:?}"
 
-# The finest non-Limber tables are replicated per process. On the standard
-# two-socket Puma allocation, ten processes share the same 90 cores.
+# Each process allocates its own non-Limber tables and Limber scratch space.
+# Two ranks per socket share 44 of the 45 allocated cores on that socket.
 SURVEY_RANKS="${RANKS}"
 SURVEY_THREADS="${THREADS}"
 if [ "${SLURM_NTASKS:-}" = 18 ] && [ "${SLURM_CPUS_PER_TASK:-}" = 5 ] &&
    [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] && [ "${RANKS}" = 18 ] && [ "${THREADS}" = 5 ]; then
-  SURVEY_RANKS=10
-  SURVEY_THREADS=9
+  SURVEY_RANKS=4
+  SURVEY_THREADS=22
 fi
 
 # Use the allocation ID in an interactive Slurm session too.

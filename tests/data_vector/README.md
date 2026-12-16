@@ -252,8 +252,9 @@ The standard one-node Puma allocation provides 45 cores per socket.
 Most steps use 18 MPI ranks with five OpenMP threads each. The finest
 non-Limber tables occupy memory in every MPI process. The survey thread
 checks, block checks, paired timings, accuracy scores, 75-model evaluation,
-native postprocessing and cost comparisons use ten ranks with nine threads
-each. The runner checks both layouts at every start.
+native postprocessing and cost comparisons use four ranks with 22 threads
+each. Two ranks use 44 cores on each socket. The runner checks both
+layouts at every start.
 
 When resuming before the ordinary choices have been applied, a change of
 survey thread count repeats the ordinary checks, timings and scores together.
@@ -2319,8 +2320,9 @@ Linux, use the `mpirun` options of Step 2.
 
 [run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
 University of Arizona (UofA) cluster. One 96-core node supplies 90 cores.
-The two layouts are 18 ranks × 5 threads and 10 ranks × 9 threads for
-the memory-intensive comparisons described in [How the run works](#how-the-run-works).
+The job requests 24 hours. It uses 18 ranks × 5 threads for most steps and
+4 ranks × 22 threads for the memory-intensive comparisons described in
+[How the run works](#how-the-run-works).
 Its `#SBATCH` lines pin the maintainers' partition, qos and
 account; pass other values as `sbatch` options when the cluster
 needs them.
@@ -2353,7 +2355,7 @@ sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch --with-fisher
 
 ```bash
 salloc --nodes=1 --ntasks=18 --ntasks-per-node=18 --ntasks-per-socket=9 \
-  --cpus-per-task=5 --exclusive --time=05:00:00
+  --cpus-per-task=5 --exclusive --time=24:00:00
 ```
 
 **Step :two:**: Set the ranks and threads. Keep the BLAS exports from

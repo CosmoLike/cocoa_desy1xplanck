@@ -6,11 +6,29 @@ from pathlib import Path
 import shutil
 import sys
 
+import pytest
+
 from shared_test_units.worker_process import run_worker
 
 
-def test_survey_layout_on_resume(tmp_path):
-    """Replay a five-thread interruption and verify both launch layouts."""
+@pytest.mark.parametrize("saved_threads", [5, 9])
+def test_survey_layout_on_resume(
+    tmp_path,  # isolated Cocoa tree whose launcher commands are recorded
+    saved_threads,  # previous survey thread count, five or nine
+):
+    """A resumed run refreshes survey work with four ranks of 22 threads.
+
+    A local command recorder replaces MPI, so this checks the Slurm request,
+    per-step rank and thread layout, thread-dependent restart, and a second
+    resume without loading the scientific model.
+
+    Arguments:
+      tmp_path      = isolated temporary Cocoa tree supplied by pytest.
+      saved_threads = thread count in the interrupted run's receipts.
+
+    Returns:
+      None. Assertions check the generated logs and progress.
+    """
     root = tmp_path
     scripts = root / "projects/desy1xplanck/tests/data_vector"
     scripts.mkdir(parents=True)
@@ -18,6 +36,19 @@ def test_survey_layout_on_resume(tmp_path):
     for path in source.glob("run_*.sh"):
         shutil.copyfile(path, scripts / path.name)
     shutil.copyfile(source / "run_uofa.sbatch", scripts / "run_uofa.sbatch")
+    shared_path = Path("external_modules/code/cosmolike_core/shared_test_units")
+    helper = source.parents[3] / shared_path / "run_joint_refinement.sh"
+    shared = root / shared_path
+    shared.mkdir(parents=True)
+    shutil.copyfile(helper, shared / helper.name)
+    (shared / "rank_entry.py").write_text(
+        'import sys\nassert "--check-record" in sys.argv\n'
+    )
+    batch = (scripts / "run_uofa.sbatch").read_text().splitlines()
+    assert "#SBATCH --ntasks=18" in batch
+    assert "#SBATCH --cpus-per-task=5" in batch
+    assert "#SBATCH --time=24:00:00" in batch
+
     flags = root / "installation_scripts"
     flags.mkdir()
     (flags / "flags_check.sh").touch()
@@ -53,7 +84,7 @@ def test_survey_layout_on_resume(tmp_path):
             folder = records / (probe + suffix)
             folder.mkdir(parents=True)
             receipt = folder / "thread_checks.json"
-            receipt.write_text(json.dumps([{"threads": 5}]))
+            receipt.write_text(json.dumps([{"threads": saved_threads}]))
     completed = (
         "fisher_summary_lcdm_6x2pt",
         "survey_draws",
@@ -99,6 +130,7 @@ def test_survey_layout_on_resume(tmp_path):
     for name in (
         "worker_preflight",
         "projections_3x2pt",
+        "nonlimber_joint",
         "fiducial_pytest",
         "fom_shear",
     ):
@@ -119,10 +151,13 @@ def test_survey_layout_on_resume(tmp_path):
         "survey_costs",
     ):
         text = (logs / f"{name}.log").read_text()
-        assert "-n 10 " in text and "ppr:5:package:pe=9" in text, name
-        assert "9 9 9" in text, name
+        assert "-n 4 " in text and "ppr:2:package:pe=22" in text, name
+        assert "--bind-to core " in text, name
+        assert "22 22 22" in text, name
+    assert "--ranks 4 --threads 22 " in (logs / "survey_preflight.log").read_text()
+
     for receipt in records.glob("*/thread_checks.json"):
-        receipt.write_text(json.dumps([{"threads": 9}]))
+        receipt.write_text(json.dumps([{"threads": 22}]))
     run_worker(
         command,
         env=environment,
@@ -134,7 +169,9 @@ def test_survey_layout_on_resume(tmp_path):
         "worker_preflight",
         "survey_preflight",
         "accuracy_shear",
+        "accuracy_3x2pt",
+        "nonlimber_joint",
     ):
         text = (logs / f"{name}.log").read_text()
-        expected = 1 if name == "accuracy_shear" else 2
+        expected = 2 if name in ("worker_preflight", "survey_preflight") else 1
         assert text.count("Command:") == expected
