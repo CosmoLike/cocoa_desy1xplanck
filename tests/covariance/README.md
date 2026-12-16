@@ -311,8 +311,23 @@ The [UofA example](run_uofa.sbatch) uses one node for at most five hours. The 10
 use nine threads for derivatives. A second preflight checks the matrix
 layout of one rank per socket with 45 threads each. Rank 0 builds
 `halo_256`. Rank 1 builds `halo_128`, Postprocessing, Midpoint and MCMC.
-Submit from the activated `Cocoa/` directory.
+Submit the job in two steps, starting with the quick checks of
+[Running the tests](#running). They need the covariance build and
+compute no covariance, so a long job never stops on a mistake that
+they catch.
+
+**Step :one:**: Start a short interactive job on a compute node. Use the
+partition and account lines of the [UofA example](run_uofa.sbatch).
 
 ```bash
+salloc --nodes=1 --ntasks=1 --cpus-per-task=4 --time=00:30:00
+```
+
+**Step :two:**: In that job, from the activated `Cocoa/` directory, run
+the quick checks and submit. `&&` submits the job only when every check
+passes.
+
+```bash
+source projects/desy1xplanck/tests/covariance/check_end_to_end.sh &&
 sbatch projects/desy1xplanck/tests/covariance/run_uofa.sbatch
 ```
