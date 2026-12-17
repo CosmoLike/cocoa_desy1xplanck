@@ -116,6 +116,13 @@ sys.path.insert(0, TESTS_DIR)
 import cocoa_test_utils as u
 
 import numpy as np
+from shared_test_units import nonlimber_scan_common as scan_helpers
+from shared_test_units.nonlimber_scan_common import (
+    apply_setting,
+    compared_keys,
+    format_number,
+    sha256_of_file,
+)
 from shared_test_units.suites import (
     nmodels_current_info,
     nmodels_file,
@@ -197,25 +204,6 @@ RECORDED_LIKELIHOOD_KEYS = (
 RECORD_DIR = os.path.join(TESTS_DIR, "data_vector", "figures")
 
 
-def sha256_of_file(path):
-    """Return the SHA-256 digest of a file, so the record names its points.
-
-    Arguments:
-      path = the file to fingerprint.
-
-    Returns:
-      the hexadecimal digest string.
-    """
-    digest = hashlib.sha256()
-    with open(path, "rb") as f:
-        # read in 1 MB pieces; an empty piece means the end of the file
-        piece = f.read(1 << 20)
-        while 0 < len(piece):
-            digest.update(piece)
-            piece = f.read(1 << 20)
-    return digest.hexdigest()
-
-
 def project_relative(path):
     """Return a path relative to the project folder, for the record.
 
@@ -238,51 +226,25 @@ def project_relative(path):
 
 
 def prepare_environment():
-    """Check the Cocoa environment and move to ROOTDIR.
-
-    The yaml paths (the data sets, CAMB's folder) are relative to ROOTDIR,
-    the Cocoa/ folder start_cocoa.sh exports.
-
-    Returns:
-      nothing; the working directory becomes ROOTDIR.
-
-    Raises:
-      RuntimeError when ROOTDIR is not exported.
-    """
-    u.require_cocoa_environment()
-
+    return scan_helpers.prepare_environment(
+        u=u,
+    )
 
 def build_model(info):
-    """Build the Cobaya model of the N-models example.
-
-    Arguments:
-      info = the Cobaya input dictionary of load_scan_inputs.
-
-    Returns:
-      the Cobaya model, usable in a with-statement that closes it.
-    """
-    return u.make_model(info)
-
+    return scan_helpers.build_model(
+        info=info,
+        u=u,
+    )
 
 def evaluate_point(
     model,  # the Cobaya model
     point,  # {sampled name: value}
 ):
-    """Run the full evaluation (CAMB, then the likelihood) at one point.
-
-    Arguments:
-      model = the Cobaya model.
-      point = {sampled name: value}.
-
-    Returns:
-      the chi2; cosmolike now holds the point's cosmology and nuisance
-      parameters.
-
-    Raises:
-      AssertionError when the chi2 is not finite.
-    """
-    return u.evaluate_chi2(model, point)
-
+    return scan_helpers.evaluate_point(
+        model=model,
+        point=point,
+        u=u,
+    )
 
 def vector_reader(model):
     """Return what the scan needs to read and score the data vector.
@@ -446,141 +408,30 @@ def check_camb_physics(
     info,  # the Cobaya input dictionary the model is built from
     configuration,  # its file name, for the error message
 ):
-    """Refuse a configuration off the current physics standard.
-
-    Golden rule 13: every configuration a long run reads is checked before
-    the run starts. The CAMB block must state HMCode2020 and N_eff = 3.046
-    explicitly; a missing key is an error, never replaced by CAMB's default.
-
-    Arguments:
-      info          = the Cobaya input dictionary the model is built from.
-      configuration = its file name, for the error message.
-
-    Returns:
-      dict {key: value} of the checked CAMB settings, for the record.
-
-    Raises:
-      ValueError naming the key, its value and the required value.
-    """
-    extra_args = info["theory"]["camb"]["extra_args"]
-    checked = {}
-    for key in REQUIRED_CAMB_PHYSICS:
-        required = REQUIRED_CAMB_PHYSICS[key]
-        if key not in extra_args:
-            raise ValueError(
-                f"{configuration}: the CAMB extra_args do not state {key}; "
-                f"the run requires {key}: {required} written explicitly",
-            )
-        if extra_args[key] != required:
-            raise ValueError(
-                f"{configuration}: CAMB {key} = {extra_args[key]!r}, the run "
-                f"requires {required!r}; move the configuration to the "
-                "current physics before scanning",
-            )
-        checked[key] = extra_args[key]
-    # the CAMB accuracy of the example, recorded as the run uses it
-    for key in (
-        "AccuracyBoost",
-        "k_per_logint",
-        "kmax",
-    ):
-        checked[key] = extra_args.get(key, "not set")
-    return checked
-
+    return scan_helpers.check_camb_physics_joint(
+        info=info,
+        configuration=configuration,
+        REQUIRED_CAMB_PHYSICS=REQUIRED_CAMB_PHYSICS,
+        u=u,
+    )
 
 def read_shipped_values(likelihood_name):
-    """Read the cap and the tolerances the likelihood class yaml ships.
-
-    Arguments:
-      likelihood_name = the Cobaya likelihood name, e.g. "lsst_y1.combo_3x2pt";
-                        its class yaml is likelihood/combo_3x2pt.yaml.
-
-    Returns:
-      (values, path): {key: value} for SHIPPED_KEYS, and the yaml path
-      relative to the project.
-
-    Raises:
-      KeyError naming a key the class yaml does not declare.
-    """
-    from cobaya.yaml import yaml_load_file
-
-    # "lsst_y1.combo_3x2pt" -> "combo_3x2pt": the text after the last dot
-    module_name = likelihood_name.split(".")[-1]
-    path = os.path.join(
-        os.path.dirname(TESTS_DIR),
-        "likelihood",
-        module_name + ".yaml",
+    return scan_helpers.read_shipped_values_joint(
+        likelihood_name=likelihood_name,
+        TESTS_DIR=TESTS_DIR,
+        SHIPPED_KEYS=SHIPPED_KEYS,
+        u=u,
+        project_relative=project_relative,
     )
-    declared = yaml_load_file(path)
-    values = {}
-    for key in SHIPPED_KEYS:
-        if key not in declared:
-            raise KeyError(
-                f"{path} does not declare {key}; every class yaml states "
-                "every CosmoLike option its likelihood reads",
-            )
-        values[key] = declared[key]
-    return values, project_relative(path)
-
 
 def build_settings(space):
-    """List the scanned settings, the reference included.
-
-    Arguments:
-      space = "real" or "fourier", the space of the scored data vector.
-              Fourier-space vectors never take the early exit, so there the only
-              tolerance pair is the reference pair.
-
-    Returns:
-      (settings, reference_index): a list of dictionaries {"cap", "gs_tol",
-      "gg_tol"} in construction-cost order (cap ascending, then the
-      TOLERANCE_PAIRS order), and the position of the reference.
-    """
-    if "fourier" == space:
-        pairs = (REFERENCE_PAIR,)
-    else:
-        pairs = TOLERANCE_PAIRS
-    settings = []
-    reference_index = None
-    for cap in LMAX_NONLIMBER_CAPS:
-        for pair in pairs:
-            if REFERENCE_CAP == cap and REFERENCE_PAIR == pair:
-                reference_index = len(settings)
-            settings.append(
-                {
-                    "cap": cap,
-                    "gs_tol": pair[0],
-                    "gg_tol": pair[1],
-                },
-            )
-    return settings, reference_index
-
-
-def apply_setting(
-    ci,  # the project's compiled interface
-    setting,  # {"cap", "gs_tol", "gg_tol"}
-):
-    """Send one cap and one tolerance pair to cosmolike.
-
-    The cap goes last on purpose: init_lmax_nonlimber draws a new table
-    nonce (Ntable.random), so every cosmolike table rebuilds at the next
-    data-vector request, whatever changed. That makes each timed call a
-    full rebuild, as at a new MCMC step, and makes the timings of different
-    settings comparable.
-
-    Arguments:
-      ci      = the project's compiled interface.
-      setting = {"cap": lmax_nonlimber, "gs_tol": gamma_t tolerance, "gg_tol":
-                w(theta) tolerance}.
-
-    Returns:
-      nothing; cosmolike's global settings change.
-    """
-    ci.init_nonlimber_tolerance(
-        gg_tol=setting["gg_tol"],
-        gs_tol=setting["gs_tol"],
+    return scan_helpers.build_settings_joint(
+        space=space,
+        REFERENCE_PAIR=REFERENCE_PAIR,
+        TOLERANCE_PAIRS=TOLERANCE_PAIRS,
+        LMAX_NONLIMBER_CAPS=LMAX_NONLIMBER_CAPS,
+        REFERENCE_CAP=REFERENCE_CAP,
     )
-    ci.init_lmax_nonlimber(lmax=setting["cap"])
 
 
 def scan_point(
@@ -596,101 +447,13 @@ def scan_point(
     threads,  # OpenMP threads of the timed calls
     warm_up,  # True runs one untimed pass over the settings first
 ):
-    """Evaluate one point once with Cobaya, then every setting without CAMB.
-
-    Arguments:
-      model           = the Cobaya model of the example.
-      ci              = the project's compiled interface.
-      read_vector     = zero-argument function returning the masked theory
-                        vector of the cosmology loaded in cosmolike.
-      precision       = (n, n) masked inverse covariance.
-      point           = {sampled name: value}.
-
-      settings        = the list of build_settings.
-      reference_index = position of the reference in settings.
-      production      = the likelihood's own setting.
-
-      rotation        = position of the first timed setting; rotating it from
-                        point to point spreads any order effect over all
-                        settings.
-      threads         = OpenMP threads of the timed calls.
-      warm_up         = True runs one untimed pass over the settings first.
-
-    Returns:
-      (deltas, seconds): float arrays (n_settings,) of delta chi2 against
-      the reference and of the time of one data-vector computation [s].
-
-    Raises:
-      AssertionError when a vector is not finite or has the wrong length,
-      or when the likelihood's settings, restored after the scan, do not
-      give back the Cobaya vector bit for bit.
-    """
-    n_settings = len(settings)
-    # the full evaluation (CAMB, then the likelihood) at the likelihood's
-    # own settings; it also loads the cosmology the scan reuses
-    apply_setting(
-        ci=ci,
-        setting=production,
+    """Run the shared scan without a stored reference and return scores and times."""
+    deltas, seconds, _ = scan_helpers.scan_point(
+        model=model, ci=ci, read_vector=read_vector, precision=precision,
+        point=point, settings=settings, reference_index=reference_index,
+        production=production, rotation=rotation, threads=threads,
+        warm_up=warm_up, apply_setting=apply_setting, evaluate_point=evaluate_point,
     )
-    evaluate_point(
-        model=model,
-        point=point,
-    )
-    cobaya_vector = np.array(read_vector(), dtype="float64")
-    if cobaya_vector.shape != (len(precision),):
-        raise AssertionError(
-            f"the masked vector has {cobaya_vector.shape} entries, the "
-            f"masked inverse covariance {len(precision)} rows",
-        )
-    if warm_up:
-        for index in range(n_settings):
-            apply_setting(
-                ci=ci,
-                setting=settings[index],
-            )
-            read_vector()
-    vectors = [None] * n_settings
-    seconds = np.zeros(n_settings)
-    for step in range(n_settings):
-        index = (rotation + step) % n_settings
-        apply_setting(
-            ci=ci,
-            setting=settings[index],
-        )
-        # some libraries reset the process-wide OpenMP team; every timed
-        # call starts from the same thread count
-        ci.set_omp_threads(n=threads)
-        start = time.perf_counter()
-        vector = read_vector()
-        seconds[index] = time.perf_counter() - start
-        vector = np.array(vector, dtype="float64")
-        if not np.isfinite(vector).all():
-            raise AssertionError(
-                f"setting {settings[index]}: the data vector has non-finite "
-                f"entries at {point}",
-            )
-        vectors[index] = vector
-    # back to the likelihood's settings: the vector must be the one of the
-    # Cobaya evaluation, bit for bit, or the setter path does not reproduce
-    # the likelihood (and the next point would start from a wrong state)
-    apply_setting(
-        ci=ci,
-        setting=production,
-    )
-    returned = np.array(read_vector(), dtype="float64")
-    if not np.array_equal(returned, cobaya_vector):
-        largest = float(np.max(np.abs(returned - cobaya_vector)))
-        raise AssertionError(
-            "after the scan, the likelihood's own settings "
-            f"{production} gave another vector than the Cobaya evaluation "
-            f"(largest difference {largest:.3e}) at {point}: the compiled "
-            "setters do not reproduce the likelihood, so the scan is not valid",
-        )
-    reference = vectors[reference_index]
-    deltas = np.zeros(n_settings)
-    for index in range(n_settings):
-        difference = vectors[index] - reference
-        deltas[index] = float(difference @ precision @ difference)
     return deltas, seconds
 
 
@@ -698,23 +461,11 @@ def group_statistics(
     deltas,  # (n_points,) delta chi2 of one setting
     selected,  # (n_points,) boolean, the points of the group
 ):
-    """Return the largest, the median and the count above the limit.
-
-    Arguments:
-      deltas   = (n_points,) delta chi2 of one setting.
-      selected = (n_points,) boolean, the points of the group.
-
-    Returns:
-      (largest, median, above, count); largest and median are None for an
-      empty group.
-    """
-    values = deltas[selected]
-    count = len(values)
-    if 0 == count:
-        return None, None, 0, 0
-    above = int(np.sum(values > DELTA_CHI2_LIMIT))
-    return float(np.max(values)), float(np.median(values)), above, count
-
+    return scan_helpers.group_statistics_joint(
+        deltas=deltas,
+        selected=selected,
+        DELTA_CHI2_LIMIT=DELTA_CHI2_LIMIT,
+    )
 
 def choose_setting(
     settings,  # the list of build_settings
@@ -759,58 +510,6 @@ def choose_setting(
     # A stricter tied setting has no measured runtime penalty.
     chosen = max(tied)
     return chosen, passing, tied, fastest
-
-
-def compared_keys(
-    space,  # "real" or "fourier"
-    likelihood_values,  # the recorded likelihood settings
-):
-    """Return the shipped keys whose value reaches the data vector.
-
-    Arguments:
-      space             = "real" or "fourier".
-      likelihood_values = the recorded likelihood settings; their
-                          adopt_limber_gg and adopt_limber_gs say which
-                          tolerance is in use.
-
-    Returns:
-      (keys, notes): the SHIPPED_KEYS the check compares, and one sentence
-      per key it does not compare, saying why.
-    """
-    keys = ["lmax_nonlimber"]
-    notes = []
-    if "fourier" == space:
-        notes.append(
-            "the tolerances are not compared: the Fourier-space data vector "
-            "never takes the early exit")
-        return keys, notes
-    if 0 == int(likelihood_values["adopt_limber_gs"]):
-        keys.append("nonlimber_tolerance_gs")
-    else:
-        notes.append(
-            "nonlimber_tolerance_gs is not compared: gamma_t is Limber "
-            "(adopt_limber_gs 1), so it does not reach the data vector")
-    if 0 == int(likelihood_values["adopt_limber_gg"]):
-        keys.append("nonlimber_tolerance_gg")
-    else:
-        notes.append(
-            "nonlimber_tolerance_gg is not compared: w(theta) is Limber "
-            "(adopt_limber_gg 1), so it does not reach the data vector")
-    return keys, notes
-
-
-def format_number(value):
-    """Format a statistic for the table; None prints as "-".
-
-    Arguments:
-      value = a float or None.
-
-    Returns:
-      the formatted text.
-    """
-    if value is None:
-        return "-"
-    return f"{value:.3g}"
 
 
 def write_record(
@@ -941,87 +640,22 @@ def scan_local_points(
     size,  # number of MPI processes (1 without MPI)
     camb_physics,  # dict of checked CAMB settings, completed here
 ):
-    """Scan this process's share of the points: rank, rank + size, ...
-
-    After the first point it checks what the run itself applied: the
-    OpenMP team of the compiled library and the N_eff CAMB computed with.
-
-    Arguments:
-      model           = the Cobaya model of the example.
-      ci              = the project's compiled interface.
-      read_vector     = zero-argument function returning the masked theory
-                        vector.
-      precision       = (n, n) masked inverse covariance.
-
-      points          = all stored points; this process takes every size-th
-                        one starting at rank.
-      settings        = the list of build_settings.
-      reference_index = position of the reference in settings.
-      production      = the likelihood's own setting.
-
-      threads         = OpenMP threads of the timed calls.
-      rank            = this process's MPI rank (0 without MPI).
-      size            = the number of MPI processes (1 without MPI).
-
-      camb_physics    = dict of checked CAMB settings; the applied N_eff is
-                        added to it.
-
-    Returns:
-      {point index: (deltas, seconds)} for this process's points.
-
-    Raises:
-      AssertionError when the OpenMP team or CAMB's N_eff differs from the
-      requested one, or when scan_point refuses a point.
-    """
-    local = {}
-    first = True
-    for index in range(rank, len(points), size):
-        start = time.perf_counter()
-        (
-            deltas,
-            seconds,
-        ) = scan_point(
-            model=model,
-            ci=ci,
-            read_vector=read_vector,
-            precision=precision,
-            point=points[index],
-            settings=settings,
-            reference_index=reference_index,
-            production=production,
-            rotation=index % len(settings),
-            threads=threads,
-            warm_up=first,
-        )
-        if first:
-            # CDLL opens the compiled library already loaded in this
-            # process, so omp_get_max_threads reports the team in use
-            native_threads = CDLL(ci.__file__).omp_get_max_threads()
-            if native_threads != threads:
-                raise AssertionError(
-                    f"cosmolike runs {native_threads} OpenMP threads, "
-                    f"OMP_NUM_THREADS asks for {threads}",
-                )
-            # the first return value (CAMB's results object) is not needed
-            unused_results, transfer = (
-                model.theory["camb.transfers"].get_CAMB_transfers()
-            )
-            neff = float(transfer.Params.N_eff)
-            if 1e-6 < abs(neff - REQUIRED_CAMB_PHYSICS["nnu"]):
-                raise AssertionError(
-                    f"CAMB ran with N_eff = {neff}, the run requires "
-                    f"{REQUIRED_CAMB_PHYSICS['nnu']}",
-                )
-            camb_physics["N_eff applied"] = round(neff, 6)
-            first = False
-        local[index] = (deltas, seconds)
-        print(
-            f"  rank {rank}: point {index + 1}/{len(points)} "
-            f"({time.perf_counter() - start:.1f} s)",
-            flush=True,
-        )
-    return local
-
+    return scan_helpers.scan_local_points_joint(
+        model=model,
+        ci=ci,
+        read_vector=read_vector,
+        precision=precision,
+        points=points,
+        settings=settings,
+        reference_index=reference_index,
+        production=production,
+        threads=threads,
+        rank=rank,
+        size=size,
+        camb_physics=camb_physics,
+        scan_point=scan_point,
+        REQUIRED_CAMB_PHYSICS=REQUIRED_CAMB_PHYSICS,
+    )
 
 def summarize_scan(
     record_file,  # output path for this bank

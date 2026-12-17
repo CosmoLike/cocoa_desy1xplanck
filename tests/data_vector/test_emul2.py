@@ -253,91 +253,22 @@ class TestHybridEmulator(unittest.TestCase):
         """
         from datetime import datetime, timezone
         from pathlib import Path
-        from shared_test_units.worker_process import run_worker
+        from shared_test_units.emul2_comparison import run_hybrid_comparison
 
         project = Path(__file__).resolve().parents[2]
-        root = project.parents[1]
-        code = Path(
-            os.environ.get(
-                "EMULATOR_CODE_DIR",
-                root / "external_modules/code/emulators/emultrf",
-            ),
-        )
-        data = Path(
-            os.environ.get(
-                "EMULATOR_DATA_DIR",
-                root / "external_modules/data/emultrf",
-            ),
-        )
-        # The CLI uses the installed linear network and the selected hybrid
-        # nonlinear network. Missing installations are a skip, while an
-        # installed but broken numerical pipeline is a failed test.
-        linear = root / "external_modules/data/emultrf/emulmps/npce_emul"
-        nonlinear = data / "emulmps/w0wa_mead2020"
-        required = [
-            code / "emulmps/emulmps.py",
-            code / "emulmps/emulmps_emul/emulmps_w0wa.py",
-            linear / "emulator_npce.keras",
-            linear / "metadata.joblib",
-            nonlinear / "emulator_mead2020.keras",
-            nonlinear / "metadata.joblib",
-        ]
-        # the required files that do not exist, as text (a comprehension
-        # with a condition: one entry per path that fails is_file)
-        missing = [str(path) for path in required if not path.is_file()]
-        if missing:
-            self.skipTest(
-                "Hybrid emulator inputs are not installed: " + ", ".join(missing),
-            )
-
-        # Each invocation gets its own output folder. Earlier scientific
-        # results are retained, including failed draws and their provenance.
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        output = project / "chains/hybrid_emulator_tests" / f"{probe}_{stamp}_{os.getpid()}"
-        environment = os.environ.copy()
-        environment["OPENBLAS_NUM_THREADS"] = "1"
-        environment["MKL_NUM_THREADS"] = "1"
-        environment["VECLIB_MAXIMUM_THREADS"] = "1"
-        print(f"E5 {probe} hybrid emulator vector accuracy: {output}", flush=True)
-        frozen = project / "tests/fisher_reference"
-        if "shear" != probe:
-            frozen = frozen / probe
-        prior = frozen / "prior_25_joint.txt"
-        focused = frozen / "focused_25_joint.txt"
-        # A missing row changes the denominator even when CAMB itself succeeds.
-        for path, count in ((prior, 25), (focused, 25)):
-            rows = [
-                s
-                for s in path.read_text().splitlines()
-                if s.strip() and not s.startswith("#")
-            ]
-            self.assertEqual(
-                len(rows),
-                count,
-                str(path),
-            )
-        result = run_worker(
-            [
-                sys.executable,
-                str(project / "tests/compare_emulator_camb.py"),
-                "--probe",
-                probe,
-                "--points",
-                str(prior),
-                "--local-points",
-                str(focused),
-                "--advisory",
-                "--output",
-                str(output),
-            ],
-            cwd=root,
-            env=environment,
-            check=False,
-        )
-        self.assertEqual(
-            result.returncode,
-            0,
-            "Emulator vector comparison failed; inspect " + str(output),
+        output = project / "chains/hybrid_emulator_tests" / (
+            f"{probe}_{stamp}_{os.getpid()}")
+        benchmark = project / "tests/fisher_reference"
+        if probe != "shear":
+            benchmark = benchmark / probe
+        prior = benchmark / "prior_25_joint.txt"
+        focused = benchmark / "focused_25_joint.txt"
+        run_hybrid_comparison(
+            self, project, output, ((prior, 25), (focused, 25)),
+            ("--probe", probe, "--points", str(prior),
+             "--local-points", str(focused)),
+            f"E5 {probe} hybrid emulator vector accuracy:",
         )
 
 
