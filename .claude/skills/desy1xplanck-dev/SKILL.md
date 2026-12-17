@@ -32,7 +32,7 @@ wrappers and covariances.
   `EXAMPLE_EMUL2_MCMC1-2` and the `EXAMPLE_EMUL2_NAUTILUS1-2` drivers; in
   min/, `EXAMPLE_EMUL2_MINIMIZE1-2`; in prof/, `EXAMPLE_EMUL2_PROFILE1-2`;
   in poly/, `EXAMPLE_EMUL2_POLY1.yaml`.
-- interface/: `interface.cpp` with `interface.hpp`, the compiled stub
+- interface/: `interface.cpp`, the compiled stub
   `cosmolike_desy1xplanck_interface.py` and one wrappers module
   `cosmolike_desy1xplanck_notebook_wrappers.py` — never a third wrapper file.
 - [tests/README.md](../../../tests/README.md) routes the sectors: data_vector/
