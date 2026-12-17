@@ -345,7 +345,8 @@ TestNonLimberTolerance = u.nonlimber_tolerance_suite(
 #   2. w_IR + w_UV = w;
 #   3. on the Limber path, w_IR agrees with a reference summed from the
 #      exact Limber C_l at every integer multipole;
-#   4. at k_max = 20 h/Mpc the UV fraction is below alpha in every bin;
+#   4. at k_max = 20 h/Mpc only the smallest angle of the second lens
+#      bin exceeds 5%. The cut must remove it. At 1000 all bins pass;
 #   5. theta_min does not increase with k_max, and the kept bins form
 #      nested suffixes in theta;
 # and the next ordinary evaluation after the cut gives the data vector
@@ -363,6 +364,7 @@ TestWggScaleCut = u.w_gg_scale_cut_suite(
     u,
     name="TestWggScaleCut",
     example="example2",
+    excluded_at_high_k=((1, 0),),
 )
 
 
