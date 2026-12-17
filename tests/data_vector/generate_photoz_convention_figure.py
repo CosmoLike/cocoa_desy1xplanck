@@ -41,31 +41,12 @@ import cocoa_test_utils as u
 # never pull in; the figure scripts import it directly instead (the
 # shim import above already put the core folder on the module path)
 from shared_test_units import figures as figs
-import matplotlib
-
-# Figure style of the whole notebook: the shared plotting functions never change
-# rcParams, so these lines set every font, tick and grid default.
-matplotlib.rcParams['mathtext.fontset'] = 'stix'
-matplotlib.rcParams['font.family'] = 'STIXGeneral'
-matplotlib.rcParams['mathtext.rm'] = 'Bitstream Vera Sans'
-matplotlib.rcParams['mathtext.it'] = 'Bitstream Vera Sans:italic'
-matplotlib.rcParams['mathtext.bf'] = 'Bitstream Vera Sans:bold'
-matplotlib.rcParams['xtick.bottom'] = True
-matplotlib.rcParams['xtick.top'] = False
-matplotlib.rcParams['ytick.right'] = False
-matplotlib.rcParams['axes.edgecolor'] = 'black'
-matplotlib.rcParams['axes.linewidth'] = '1.0'
-matplotlib.rcParams['axes.labelsize'] = 'medium'
-matplotlib.rcParams['axes.grid'] = True
-matplotlib.rcParams['grid.linewidth'] = '0.0'
-matplotlib.rcParams['grid.alpha'] = '0.18'
-matplotlib.rcParams['grid.color'] = 'lightgray'
-matplotlib.rcParams['legend.labelspacing'] = 0.77
-matplotlib.rcParams['savefig.bbox'] = 'tight'
-matplotlib.rcParams['savefig.format'] = 'pdf'
 
 if "__main__" == __name__:
     import argparse
+    from shared_test_units.plot_style import set_figure_style
+
+    set_figure_style()
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

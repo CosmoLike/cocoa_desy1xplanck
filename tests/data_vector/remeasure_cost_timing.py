@@ -26,7 +26,7 @@ Run from the Cocoa/ folder with start_cocoa.sh sourced, on an otherwise
 idle machine, with four OpenMP threads and one BLAS thread:
 
     python projects/desy1xplanck/tests/data_vector/remeasure_cost_timing.py \\
-        --output /tmp/desy1xplanck_cost_retime
+        --output projects/desy1xplanck/chains/accuracy_diagnostic/archived_retime
 """
 
 import argparse

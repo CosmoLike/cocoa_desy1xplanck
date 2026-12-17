@@ -430,6 +430,24 @@ class TestJointDarkEnergySamplers(unittest.TestCase):
                 self.assertEqual(set(blocks), sampled)
 
 
+def _native_bank_folder(project, folder, prefix):
+    """Find a standalone draw without changing the certified Fisher source.
+
+    Arguments:
+      project = the survey directory.
+      folder = the shear or 6x2pt Fisher reference directory.
+      prefix = the model prefix on the bank and its provenance.
+    """
+    if os.environ.get("COCOA_TEST_RUN"):
+        return folder
+    relative = folder.relative_to(project / "tests/fisher_reference")
+    local = project / "chains/prepare_native_integration_points" / relative
+    if ((local / f"{prefix}native_focused_25.npz").exists()
+            or (local / f"{prefix}native_focused_provenance.json").exists()):
+        return local
+    return folder
+
+
 class TestFocusedNativeAccuracy(unittest.TestCase):
     """Catch quadrature drift away from the fiducial on 25 Fisher points.
 
@@ -473,8 +491,9 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
             folder = project / "tests/fisher_reference"
             if probe == "6x2pt":
                 folder /= "6x2pt"
-            record = json.loads((folder / f"{prefix}native_focused_provenance.json").read_text())
-            bank = folder / f"{prefix}native_focused_25.npz"
+            location = _native_bank_folder(project, folder, prefix)
+            record = json.loads((location / f"{prefix}native_focused_provenance.json").read_text())
+            bank = location / f"{prefix}native_focused_25.npz"
             if u.sha256_of(bank) != record["bank_sha256"]:
                 raise ValueError(f"Focused native bank changed: {bank}")
             with np.load(bank, allow_pickle=False) as saved:
@@ -617,8 +636,9 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             folder = project / "tests/fisher_reference"
             if config["example"] != "example1":
                 folder = folder / "6x2pt"
-            bank = folder / f"{prefix}native_focused_25.npz"
-            provenance = json.loads((folder / f"{prefix}native_focused_provenance.json").read_text())
+            location = _native_bank_folder(project, folder, prefix)
+            bank = location / f"{prefix}native_focused_25.npz"
+            provenance = json.loads((location / f"{prefix}native_focused_provenance.json").read_text())
             if digest(bank) != provenance["bank_sha256"]:
                 raise ValueError("The focused bank differs from its saved provenance.")
             with np.load(bank, allow_pickle=False) as saved:

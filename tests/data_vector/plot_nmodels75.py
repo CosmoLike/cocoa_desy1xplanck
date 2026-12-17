@@ -12,30 +12,14 @@ import json
 from pathlib import Path
 import sys
 
-import matplotlib
 import numpy as np
 from scipy.stats import chi2
 
-# Figure style of the whole notebook: the shared plotting functions never change
-# rcParams, so these lines set every font, tick and grid default.
-matplotlib.rcParams['mathtext.fontset'] = 'stix'
-matplotlib.rcParams['font.family'] = 'STIXGeneral'
-matplotlib.rcParams['mathtext.rm'] = 'Bitstream Vera Sans'
-matplotlib.rcParams['mathtext.it'] = 'Bitstream Vera Sans:italic'
-matplotlib.rcParams['mathtext.bf'] = 'Bitstream Vera Sans:bold'
-matplotlib.rcParams['xtick.bottom'] = True
-matplotlib.rcParams['xtick.top'] = False
-matplotlib.rcParams['ytick.right'] = False
-matplotlib.rcParams['axes.edgecolor'] = 'black'
-matplotlib.rcParams['axes.linewidth'] = '1.0'
-matplotlib.rcParams['axes.labelsize'] = 'medium'
-matplotlib.rcParams['axes.grid'] = True
-matplotlib.rcParams['grid.linewidth'] = '0.0'
-matplotlib.rcParams['grid.alpha'] = '0.18'
-matplotlib.rcParams['grid.color'] = 'lightgray'
-matplotlib.rcParams['legend.labelspacing'] = 0.77
-matplotlib.rcParams['savefig.bbox'] = 'tight'
-matplotlib.rcParams['savefig.format'] = 'pdf'
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]
+                       / "external_modules/code/cosmolike_core"))
+from shared_test_units.plot_style import set_figure_style
+
+set_figure_style()
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cocoa_test_utils as u

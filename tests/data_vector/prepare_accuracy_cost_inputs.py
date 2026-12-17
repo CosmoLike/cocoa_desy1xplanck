@@ -1,4 +1,4 @@
-"""Save one 6x2pt broad point and ten joint w0wa timing points.
+"""Save one 6x2pt broad point and the diagnostic's joint w0wa timing points.
 
 The complete-model cost diagnostic reads these files with --config,
 --point and --timing-points. It does not construct a likelihood here.
@@ -14,13 +14,14 @@ import sys
 os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import cocoa_test_utils as u
+from shared_test_units.accuracy_diagnostic import TIMING_COUNT, _validate_points
+
 import numpy as np
 from cobaya.parameterization import Parameterization
 from cobaya.yaml import yaml_dump
 
-import cocoa_test_utils as u
-from test_accuracy import NATIVE_FAMILIES, _native_inputs, _native_points
-from shared_test_units.accuracy_diagnostic import _validate_points
+from test_accuracy import NATIVE_FAMILIES, _native_bank_folder, _native_inputs, _native_points
 
 
 def prepare(output: Path) -> None:
@@ -33,7 +34,8 @@ def prepare(output: Path) -> None:
     if missing != {"w", "w0pwa"}:
         raise ValueError(f"Unexpected coordinates absent from the broad bank: {missing}")
     target = {name: float(broad[name]) if name in broad else -1.0 for name in sampled}
-    bank = project / "tests/fisher_reference/6x2pt/w0wa_native_focused_25.npz"
+    reference = project / "tests/fisher_reference/6x2pt"
+    bank = _native_bank_folder(project, reference, "w0wa_") / "w0wa_native_focused_25.npz"
     provenance = json.loads((bank.parent / "w0wa_native_focused_provenance.json").read_text())
     if sha256(bank.read_bytes()).hexdigest() != provenance["bank_sha256"]:
         raise ValueError("The focused Fisher bank changed after its provenance was saved.")
@@ -42,7 +44,7 @@ def prepare(output: Path) -> None:
         ("source_covariance_sha256", "bounded_covariance.txt"),
         ("source_benchmark_sha256", "benchmark.yaml"),
     ):
-        actual = sha256((bank.parent / filename).read_bytes()).hexdigest()
+        actual = sha256((reference / filename).read_bytes()).hexdigest()
         if actual != provenance[key]:
             raise ValueError(f"The focused Fisher bank has a stale {filename}.")
     with np.load(bank, allow_pickle=False) as saved:
@@ -51,7 +53,7 @@ def prepare(output: Path) -> None:
     if values.shape != (25, len(bank_names)):
         raise ValueError("The focused bank must contain 25 complete rows.")
     columns = [bank_names.index(name) for name in sampled]
-    table = values[:10, columns]
+    table = values[:TIMING_COUNT, columns]
     timing = [dict(zip(sampled, map(float, row), strict=True)) for row in table]
     like = next(iter(info["likelihood"]))
     _validate_points(info=info, like=like, target=target, timing=timing)
@@ -68,11 +70,14 @@ def prepare(output: Path) -> None:
         "focused_bank_sha256": sha256(bank.read_bytes()).hexdigest(),
         "broad_seed": seed,
         "point_label": f"DES Y3 × Planck PR4, 6×2pt broad seed {seed}",
-        "timing_focused_rows": list(range(10)),
+        "timing_focused_rows": list(range(TIMING_COUNT)),
         "sampled_fields": list(sampled),
     }
     (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
-    print(f"Saved broad seed {seed} and ten full-coordinate timing points in {output}")
+    print(
+        f"Saved broad seed {seed} and {TIMING_COUNT} full-coordinate "
+        f"timing point(s) in {output}"
+    )
 
 
 if __name__ == "__main__":

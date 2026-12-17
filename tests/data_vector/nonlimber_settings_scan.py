@@ -201,7 +201,9 @@ RECORDED_LIKELIHOOD_KEYS = (
 )
 
 # Distinct focused and broad output files prevent one run overwriting the other.
-RECORD_DIR = os.path.join(TESTS_DIR, "data_vector", "figures")
+RECORD_DIR = os.path.join(
+    os.path.dirname(TESTS_DIR), "chains", "nonlimber_settings_scan",
+)
 
 
 def project_relative(path):

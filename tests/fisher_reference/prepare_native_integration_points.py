@@ -49,7 +49,7 @@ def reference_draw(rng: np.random.Generator, specification: dict) -> float:
     raise ValueError(f"No supported reference law for {specification}")
 
 
-def build(probe: str, model: str = "lcdm") -> None:
+def build(probe: str, model: str = "lcdm", output_root: Path | None = None) -> None:
     if model not in ("lcdm", "w0wa"):
         raise ValueError(f"Unknown focused model: {model}")
     directory = REFERENCE / ("6x2pt" if probe == "6x2pt" else "")
@@ -141,7 +141,11 @@ def build(probe: str, model: str = "lcdm") -> None:
     if len(accepted) != 25:
         raise RuntimeError(f"Only {len(accepted)} supported points in 100000 proposals")
     prefix = "w0wa_" if model == "w0wa" else ""
-    output = directory / f"{prefix}native_focused_25.npz"
+    if output_root is None:
+        output_root = PROJECT / "chains" / "prepare_native_integration_points"
+    destination = output_root / ("6x2pt" if probe == "6x2pt" else "")
+    destination.mkdir(parents=True, exist_ok=True)
+    output = destination / f"{prefix}native_focused_25.npz"
     hashes = {
         "source_reference_sha256": digest(reference),
         "source_covariance_sha256": digest(covariance_file),
@@ -158,7 +162,9 @@ def build(probe: str, model: str = "lcdm") -> None:
         "physics": "HMCode2020; N_eff=3.046; live Evaluate priors",
         "bank_sha256": digest(output), **hashes,
     }
-    (directory / f"{prefix}native_focused_provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+    (destination / f"{prefix}native_focused_provenance.json").write_text(
+        json.dumps(provenance, indent=2) + "\n"
+    )
     print(f"{probe}, {model}: 25 supported draws in {proposal_indices[-1]} proposals")
 
 
@@ -166,7 +172,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--probe", choices=("shear", "6x2pt", "all"), default="all")
     parser.add_argument("--model", choices=("lcdm", "w0wa"), default="lcdm")
+    parser.add_argument("--output-dir", type=Path,
+                        help="folder for the generated banks and provenance")
+    parser.add_argument("--install", action="store_true",
+                        help="write the banks into tests/fisher_reference")
     args = parser.parse_args()
+    if args.install and args.output_dir is not None:
+        parser.error("--install and --output-dir select different destinations")
+    output_root = REFERENCE if args.install else args.output_dir
     probe = args.probe
     for selected in (("shear", "6x2pt") if probe == "all" else (probe,)):
-        build(selected, model=args.model)
+        build(selected, model=args.model, output_root=output_root)

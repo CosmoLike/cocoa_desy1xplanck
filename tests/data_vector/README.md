@@ -863,7 +863,9 @@ python projects/desy1xplanck/tests/fisher_reference/prepare_native_integration_p
 python projects/desy1xplanck/tests/fisher_reference/prepare_native_integration_points.py --model w0wa
 ```
 
-For each of the six likelihood families, the focused check
+The standalone checks read the generated banks from
+`chains/prepare_native_integration_points/` and verify their source files
+against the Fisher references. For each of the six likelihood families, the focused check
 compares the effective MCMC setting with both the level-10 local-×2
 reference and the independent local-×4 reference at all 25 rows.
 The two references must also agree. Every measured
@@ -1211,10 +1213,10 @@ diagnostic instead compares 6×2pt predictions, each with every CAMB and
 CosmoLike setting of its configuration, with one fully refined
 prediction at a broad-prior stress point. It varies
 CosmoLike and CAMB controls individually, including all six radial
-integration multipliers. Each configuration is timed after a warm-up
-on ten changing joint $`w_0`$–$`w_a`$ focused points, with one BLAS thread.
+integration multipliers. Current runs time each configuration after a warm-up
+on one changing joint $`w_0`$–$`w_a`$ focused point, with one BLAS thread.
 The [saved inputs](figures/accuracy_diagnostic_inputs/provenance.json)
-use broad seed 153 and the first ten supported joint Fisher rows.
+and linked archived timings use broad seed 153 and ten joint Fisher rows.
 
 <img src="figures/accuracy_diagnostic/accuracy_cost.png" alt="DES Y3 × Planck PR4 6×2pt all-settings accuracy and cost at broad-prior seed 153" width="900">
 
@@ -1271,19 +1273,13 @@ bank and writes a new directory.
 **Step :one:**: Generate candidate inputs.
 
 ```bash
-python projects/desy1xplanck/tests/data_vector/prepare_accuracy_cost_inputs.py --output /tmp/desy1xplanck_cost_inputs
+python projects/desy1xplanck/tests/data_vector/prepare_accuracy_cost_inputs.py --output projects/desy1xplanck/chains/accuracy_diagnostic/inputs
 ```
 
 **Step :two:**: Inspect the source hashes and selected rows.
 
 ```bash
-cat /tmp/desy1xplanck_cost_inputs/provenance.json
-```
-
-**Step :three:**: Replace the published inputs after reviewing them.
-
-```bash
-cp /tmp/desy1xplanck_cost_inputs/point.yaml /tmp/desy1xplanck_cost_inputs/timing_points.txt /tmp/desy1xplanck_cost_inputs/provenance.json projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/
+cat projects/desy1xplanck/chains/accuracy_diagnostic/inputs/provenance.json
 ```
 
 **Measure the candidates.**
@@ -1292,7 +1288,7 @@ cp /tmp/desy1xplanck_cost_inputs/point.yaml /tmp/desy1xplanck_cost_inputs/timing
 timing comparison. The measured runs (Steps :three: and :eight:) refuse
 another count; on a machine with fewer than five cores, set the counts
 to the number of cores. `OMP_THREAD_LIMIT` keeps every OpenMP team at
-that count. The published record was timed with four threads.
+that count.
 
 - Linux
 
@@ -1306,17 +1302,17 @@ that count. The published record was timed with four threads.
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step :two:**: Check the saved point, timing rows and all 36 candidate
+**Step :two:**: Check the saved point, timing row and candidate
 settings without building a model.
 
 ```bash
-python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --dry-run
+python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/chains/accuracy_diagnostic/inputs/point.yaml --timing-points projects/desy1xplanck/chains/accuracy_diagnostic/inputs/timing_points.txt --native-selection projects/desy1xplanck/tests/data_vector/figures/native_integration_selection.txt --dry-run
 ```
 
-**Step :three:**: Measure the candidate vectors and their ten-point costs.
+**Step :three:**: Measure the candidate vectors and their one-point costs.
 
 ```bash
-python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --output /tmp/desy1xplanck_cost_base
+python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/chains/accuracy_diagnostic/inputs/point.yaml --timing-points projects/desy1xplanck/chains/accuracy_diagnostic/inputs/timing_points.txt --native-selection projects/desy1xplanck/tests/data_vector/figures/native_integration_selection.txt --output projects/desy1xplanck/chains/accuracy_diagnostic/base
 ```
 
 **Step :four:**: Set two OpenMP threads for the accuracy-only references.
@@ -1330,13 +1326,13 @@ target point. This accuracy-only run limits the large 6×2pt working
 arrays; it does not contribute to the timing comparison.
 
 ```bash
-python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --reference-only-local 4 --output /tmp/desy1xplanck_cost_local4
+python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/chains/accuracy_diagnostic/inputs/point.yaml --timing-points projects/desy1xplanck/chains/accuracy_diagnostic/inputs/timing_points.txt --reference-only-local 4 --output projects/desy1xplanck/chains/accuracy_diagnostic/local4
 ```
 
 **Step :six:**: Measure an independent high-controls local-×5 vector.
 
 ```bash
-python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --reference-only-local 5 --output /tmp/desy1xplanck_cost_local5
+python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/chains/accuracy_diagnostic/inputs/point.yaml --timing-points projects/desy1xplanck/chains/accuracy_diagnostic/inputs/timing_points.txt --reference-only-local 5 --output projects/desy1xplanck/chains/accuracy_diagnostic/local5
 ```
 
 **Step :seven:**: Restore five OpenMP threads for the timing comparison.
@@ -1352,37 +1348,27 @@ controls raised.
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose \
   --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml \
-  --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml \
-  --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt \
-  --refine-from /tmp/desy1xplanck_cost_base \
+  --point projects/desy1xplanck/chains/accuracy_diagnostic/inputs/point.yaml \
+  --timing-points projects/desy1xplanck/chains/accuracy_diagnostic/inputs/timing_points.txt \
+  --refine-from projects/desy1xplanck/chains/accuracy_diagnostic/base \
   --native-selection projects/desy1xplanck/tests/data_vector/figures/native_integration_selection.txt \
-  --accuracy-only-anchor /tmp/desy1xplanck_cost_local4 \
-  --accuracy-only-finer /tmp/desy1xplanck_cost_local5 \
-  --output /tmp/desy1xplanck_cost_refined
+  --accuracy-only-anchor projects/desy1xplanck/chains/accuracy_diagnostic/local4 \
+  --accuracy-only-finer projects/desy1xplanck/chains/accuracy_diagnostic/local5 \
+  --output projects/desy1xplanck/chains/accuracy_diagnostic/refined
 ```
 
 **Step :nine:**: Redraw the panels from the saved record without evaluating
-a model. The published directory above is also a valid `--replot`
-input.
+a model.
 
 ```bash
-python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --replot /tmp/desy1xplanck_cost_refined
+python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --replot projects/desy1xplanck/chains/accuracy_diagnostic/refined
 ```
 
-**Publish the result.**
+**Replay the archived timings.**
 
-**Step :one:**: After reviewing the refined result, publish its record,
-vectors and plot together.
-
-```bash
-cp /tmp/desy1xplanck_cost_refined/diagnostic.json /tmp/desy1xplanck_cost_refined/vectors.npz /tmp/desy1xplanck_cost_refined/accuracy_cost.png projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic/
-```
-
-**Repeat the timings.**
-
-**Step :one:**: Set four OpenMP threads and one BLAS thread. The repeat
-timing script compares with the published record, timed with four
-threads, and refuses another count.
+**Step :one:**: Set four OpenMP threads and one BLAS thread. This script
+replays the linked archived record with its original ten timing points and
+six candidate cases, separately from the current one-point diagnostic.
 
 - Linux
 
@@ -1401,13 +1387,7 @@ idle machine. The record includes the machine, power state, per-point
 times and repeated target-vector hashes.
 
 ```bash
-python projects/desy1xplanck/tests/data_vector/remeasure_cost_timing.py --output /tmp/desy1xplanck_cost_retime
-```
-
-**Step :three:**: After reviewing the repeat timings, publish their record.
-
-```bash
-cp /tmp/desy1xplanck_cost_retime/timing.json projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic/timing_recheck.json
+python projects/desy1xplanck/tests/data_vector/remeasure_cost_timing.py --output projects/desy1xplanck/chains/accuracy_diagnostic/archived_retime
 ```
 
 ### The N-random-models check <a name="nmodels_check"></a>
