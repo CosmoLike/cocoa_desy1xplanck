@@ -1,11 +1,5 @@
 # Data-vector and likelihood tests
 
-> [!Warning]
-> Some tests may not fit a laptop's memory, even with one MPI process:
-> their finest accuracy settings hold tables of tens of GB in every
-> process. Check the memory a layout needs before running it, as
-> [Before you submit: check the memory](#memory_estimate) explains.
-
 [View all saved plots](FIGURES.md).
 
 The tests compare against a saved snapshot of the project, the folder
@@ -42,8 +36,10 @@ threads.
 
 The broad-prior accuracy diagnostics and the E5 hybrid-emulator
 comparison are advisory: they report distances without requiring every
-point to pass. The focused native and complete-model accuracy checks
-require every one of their 25 points to stay below the stated limit.
+point to pass. The focused native check and the all-settings check
+(every CAMB and CosmoLike setting at its MCMC value against every
+setting refined) require every one of their 25 points to stay below the
+stated limit.
 E1–E4 pin frozen emulator scores and repeatability. The other checks
 assert their stated conditions.
 
@@ -51,10 +47,12 @@ The CosmoLike core describes how each shared check works, in
 its README, section "The shared data-vector checks".
 This guide records what DES Y3 × Planck PR4 runs and what it measured.
 
-The frozen-reference, race and accuracy checks build their models in
-worker processes. The photo-z, non-Limber and cache checks build models
-inside pytest. The isolation keeps successive compiled-library states
-from affecting unrelated checks.
+The frozen-reference, race-condition and accuracy checks build their
+models in worker processes. The photo-z, non-Limber and cache checks
+build models inside pytest. The isolation keeps successive
+compiled-library states from affecting unrelated checks.
+
+The appendix section [FAQ: What do the terms of this guide mean?](#terms) defines the terms this guide uses.
 
 # Table of contents
 
@@ -68,7 +66,7 @@ from affecting unrelated checks.
         1. [Accuracy of the FAST-PT grids](#fastpt_minimum)
     3. [HMCode2020 and EuclidEmulator2](#halofit_ee2)
     4. [The EE2 modification tests](#ee2_tests)
-    5. [The EE2 race test](#ee2_race)
+    5. [The EE2 race-condition test](#ee2_race)
     6. [Frozen emulator checks](#advisory_checks)
     7. [Scale-cut diagnostics](#scale_cut_diagnostics)
         1. [Clustering windows](#clustering_windows)
@@ -77,8 +75,8 @@ from affecting unrelated checks.
         2. [Broad-prior stress points](#native_integration_broad)
         3. [Running the native integration check](#native_integration_running)
     9. [Accuracy checks](#accuracy_checks)
-        1. [Complete MCMC setting at focused points](#focused_full_accuracy)
-        2. [Complete-model cost diagnostic](#accuracy_cost)
+        1. [All MCMC settings at focused points](#focused_full_accuracy)
+        2. [All-settings cost diagnostic](#accuracy_cost)
     10. [The N-random-models check](#nmodels_check)
         1. [Running the N-random-models check](#nmodels_running)
         2. [How the points are drawn](#nmodels_draw)
@@ -105,12 +103,19 @@ from affecting unrelated checks.
     4. [Quick screen](#fom_quick_screen)
     5. [Running the FoM checks](#fom_running)
 5. [Appendix](#appendix)
-    1. [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy)
-    2. [FAQ: What does this project's snapshot hold?](#frozen_copy)
-    3. [FAQ: How can maintainers refresh the snapshot?](#refreeze)
-    4. [FAQ: Why does the non-Limber galaxy clustering use separable growth?](#gg_growth_fix)
+    1. [FAQ: What do the terms of this guide mean?](#terms)
+    2. [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy)
+    3. [FAQ: What does this project's snapshot hold?](#frozen_copy)
+    4. [FAQ: How can maintainers refresh the snapshot?](#refreeze)
+    5. [FAQ: Why does the non-Limber galaxy clustering use separable growth?](#gg_growth_fix)
 
 ## Running the tests <a name="run_tests"></a>
+
+Every output of the tests goes below the project's `chains/` folder,
+`projects/desy1xplanck/chains/`, which the repository does not track. This
+guide writes output paths from `chains/` on, for example
+`chains/data_vector_tests/`; commands keep the full path, because they
+run from `Cocoa/`.
 
 Use Bash in the main `cocoa/Cocoa/` directory with the Cocoa Conda
 environment activated.
@@ -151,7 +156,7 @@ Some checks run in a child process. The parent test checks the exit
 status and the assertions. An error message from the C library alone
 proves nothing.
 
-**Step 4 (optional):** Run only the unittest classes. The pytest command
+**Step :four:** (optional): Run only the unittest classes. The pytest command
 above also runs the standalone and parameterized tests.
 
 ```bash
@@ -161,24 +166,48 @@ python -m unittest discover -s projects/desy1xplanck/tests/data_vector -v
 ### Run the end-to-end tests <a name="end_to_end"></a>
 
 Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
-(`source start_cocoa.sh`). Set the threads as in Step :two: of
-[Running the tests](#run_tests).
-Set `COCOA_RANKS` to the number of MPI processes. The [input check](check_end_to_end.sh)
-checks the scripts and the survey inputs without running the accuracy scans.
+(`source start_cocoa.sh`).
+
+**Step :one:**: Set four OpenMP threads per MPI rank, two MPI ranks and
+one BLAS thread. `COCOA_RANKS` is the number of MPI processes of the
+steps that scale; without it, the run uses `SLURM_NTASKS` in a Slurm
+allocation or two ranks outside Slurm.
+
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 COCOA_RANKS=2 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 COCOA_RANKS=2 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Check the scripts and the survey inputs without running
+the accuracy scans ([check_end_to_end.sh](check_end_to_end.sh)).
 
 ```bash
 source projects/desy1xplanck/tests/data_vector/check_end_to_end.sh
 ```
 
-The [end-to-end script](run_end_to_end.sh) runs the numerical checks,
-the frozen regression and the hybrid-emulator comparison. This command also
-recomputes the Fisher summaries and runs the FoM convergence checks.
+**Step :three:**: Run the numerical checks, the frozen regression and the
+hybrid-emulator comparison with the [end-to-end script](run_end_to_end.sh).
+Run one of these alternatives.
+
+With the saved Fisher inputs, without the FoM screens:
+
+```bash
+source projects/desy1xplanck/tests/data_vector/run_end_to_end.sh
+```
+
+With the Fisher summaries recomputed and the FoM convergence checks
+(`--with-fisher`):
 
 ```bash
 source projects/desy1xplanck/tests/data_vector/run_end_to_end.sh --with-fisher
 ```
-
-Omit `--with-fisher` to use saved Fisher inputs and skip the FoM screens.
 The [covariance tests](../covariance/README.md) have a separate runner.
 They hold the data-vector derivatives fixed and vary the covariance.
 
@@ -187,10 +216,10 @@ They hold the data-vector derivatives fixed and vary the covariance.
 The four checks use **cosmic shear, 2×2pt, 3×2pt and 6×2pt**.
 The 6×2pt check changes galaxy × CMB lensing (`integration_accuracy_gk`),
 shear × CMB lensing (`integration_accuracy_ks`) and CMB lensing auto
-(`integration_accuracy_kk`) separately. The current projection of those
-three spectra uses Limber. Changing the integration grid tests the integral
-within that approximation. A non-Limber calculation of galaxy × CMB
-lensing remains to be implemented.
+(`integration_accuracy_kk`) separately. The projection of those three
+spectra uses Limber. Changing the integration grid tests the integral
+within that approximation. CosmoLike has no non-Limber calculation of
+galaxy × CMB lensing.
 
 The additional TATT tests use the project's specified alignment amplitudes
 for coordinates fixed by the example. A fixed TATT coefficient tests the
@@ -213,6 +242,8 @@ and the inverse covariance $`P`$ on the retained rows, the test computes
 $`\Delta\chi^2=\delta d^\mathsf{T}P\delta d`$. A focused point passes
 when the result is strictly below 0.2. The [numerical runner](run_numerical_accuracy.sh)
 keeps the same points across trials and gathers them in their original order.
+
+**Table 1.** What each comparison of the numerical selections changes, and the record that holds its result.
 
 | Question | What changes | Where to read the result |
 | --- | --- | --- |
@@ -269,7 +300,7 @@ After the choices have been applied, keep the same survey thread count
 or start a new run.
 
 **Resuming a run.** The runner prints the run folder under
-`projects/desy1xplanck/chains/data_vector_tests/`; `--resume RUN_FOLDER` runs its
+`chains/data_vector_tests/`; `--resume RUN_FOLDER` runs its
 unfinished steps in order. The worker preflight check runs at every start, since a
 resume can sit on a new allocation. To rerun a finished step:
 
@@ -289,6 +320,8 @@ numerical records sit under its `tests/data_vector/survey_accuracy/<probe>/`;
 the paired timing files belong to the run and are never read from
 another run.
 
+**Table 2.** The bookkeeping files of a run folder.
+
 | File | What it holds |
 | --- | --- |
 | `summary.txt` | the commits of each start, then one line per step: stage, name, status, seconds |
@@ -306,14 +339,18 @@ the same time. The SLURM log file name contains the job ID.
 ## The tests <a name="the_tests"></a>
 
 The standard configurations get four tests each: the frozen-reference
-drift check and the race check, in NLA and in TATT
+drift check and the race-condition check, in NLA and in TATT
 (mechanism and pass limits: the CosmoLike core README, section "Frozen references and the race check").
-The TATT variants set
+The TATT variants set the values of Table 3.
 
-    IA_model: 1
-    DES_A2_1: 0.05
-    DES_BTA_1: 0.05
-    DES_A2_2: -1.51541
+**Table 3.** The settings of the TATT variants.
+
+| Setting | Value |
+| --- | ---: |
+| `IA_model` | 1 |
+| `DES_A2_1` | 0.05 |
+| `DES_BTA_1` | 0.05 |
+| `DES_A2_2` | -1.51541 |
 
 The frozen data and reference values are the inputs of the regression
 and numerical checks:
@@ -325,8 +362,10 @@ flowchart TD
   B --> D["Numerical: accuracy, power-model and emulator comparisons"]
 ```
 
-The test modules group related calculations. This project's
-configurations and test numbers:
+The test modules group related calculations. Table 4 lists this
+project's configurations and test numbers.
+
+**Table 4.** The pytest numbers of the regression, FAST-PT and EE2 tests, per configuration.
 
 | File | Configuration and check | Test |
 |---|---|---|
@@ -351,16 +390,18 @@ Tests 9 and 10 are not used: the numbering follows the shared
 convention, where they are the frozen FAST-PT reference checks
 this project does not ship.
 
-The table below says what each file does. The non-Limber and cache
+Table 5 says what each file does. The non-Limber and cache
 checks are explained where their measured results appear later in this
 guide.
+
+**Table 5.** What each test file does.
 
 | File | What it does |
 | --- | --- |
 | [test_examples.py](test_examples.py) | Compare the frozen cosmic-shear, 2×2pt and 6×2pt fit $`\chi^2`$ values; repeat the fiducial after other points. |
 | [test_native_likelihood.py](test_native_likelihood.py) | Rebuild the retained covariance and likelihood score independently from the dataset files. |
 | [test_accuracy_controls.py](test_accuracy_controls.py) | Accept valid native integration levels and reject invalid ones before computing cosmology. |
-| [test_accuracy.py](test_accuracy.py) | Compare complete MCMC and refined predictions at 25 focused points. |
+| [test_accuracy.py](test_accuracy.py) | Compare predictions with every setting at its MCMC value and with every setting refined, at 25 focused points. |
 | [test_accuracy.py](test_accuracy.py) | Verify the joint dark-energy MCMC examples use the tested priors and numerical controls. |
 | [test_accuracy.py](test_accuracy.py) | Measure six optical and CMB-lensing integration multipliers at focused and broad-prior points. |
 | [test_matter_power.py](test_matter_power.py) | Compare the C and Python FAST-PT calculations. |
@@ -436,6 +477,8 @@ The refined likelihood requests matter power up to
 `accuracyboost × kmax_boltzmann` = 3 × 40 = 120 Mpc⁻¹, and this product
 sets the effective CAMB transfer cutoff.
 
+**Table 6.** The CAMB settings of the examples (the MCMC settings).
+
 | Setting | MCMC setting |
 | --- | ---: |
 | `halofit_version` | `mead2020` |
@@ -473,9 +516,13 @@ unmasked covariance, as explained below.
 
 The saved comparison holds the projection settings fixed and varies
 TATT parameters over 30 points shared by CFASTPT and FAST-PT. The
-refined grid doubles both FAST-PT grid boosts. Each entry is the
-largest prediction distance from CFASTPT over the 30 points with the
-frozen mask.
+refined grid doubles the two grid boosts of the Python FAST-PT
+calculation from 1 to 2: `accuracyboost`, the density of its output
+table, and `internal_accuracyboost`, the density of its convolution
+grid. Each entry of Table 7 is the largest prediction distance from
+CFASTPT over the 30 points with the frozen mask.
+
+**Table 7.** Largest distance from CFASTPT over the 30 TATT points, at the MCMC and at the raised CAMB and CosmoLike settings, with the default and the refined FAST-PT grids.
 
 | Probe | MCMC settings, default grid max Δχ² | MCMC settings, refined grid max Δχ² | Raised settings, default grid max Δχ² | Raised settings, refined grid max Δχ² |
 | --- | ---: | ---: | ---: | ---: |
@@ -494,12 +541,12 @@ $`5\times10^{-7}`$ in the figure. CFASTPT (`IA_code: 0`) supplies the
 comparison vector at each point.
 
 > [!Warning]
-> The 6x2pt sweep cannot run under `--mask=ones`: with
-> every point unmasked the measured 6x2pt covariance is not positive
-> definite (67 non-positive eigenvalues on the full 1,809-point
-> matrix; under the frozen 738-point mask it is positive definite)
-> and cosmolike aborts the model build (`IP::set_inv_cov`). Test 16
-> therefore fails under this mask; tests 15 and 17 run.
+> The 6x2pt sweep cannot run under `--mask=ones`. With every point
+> unmasked, the measured 6x2pt covariance is not positive definite: the
+> full 1,809-point matrix has 67 non-positive eigenvalues, while under
+> the frozen 738-point mask it is positive definite. CosmoLike then
+> stops the model build (`IP::set_inv_cov`). Test 16 therefore fails
+> under this mask; tests 15 and 17 run.
 
 > [!NOTE]
 > The FAST-PT default grid meets the threshold; the raised grid checks
@@ -533,20 +580,26 @@ python external_modules/code/cosmolike_core/shared_test_units/plot_fastpt_sweep.
 
 ### HMCode2020 and EuclidEmulator2 <a name="halofit_ee2"></a>
 
-Mechanism (the CosmoLike core README, section "Nonlinear matter power from HMCode2020 and EuclidEmulator2"):
-NL1 evaluates the cosmic-shear data vector and NL2 the 6x2pt one
-(`desy1xplanck.combo_6x2pt`), each with both nonlinear-power sources
-at the ten shared cosmologies. `non_linear_emul: 2` selects CAMB's
-nonlinear model, HMCode2020 (`halofit_version: mead2020`), the frozen
-contracts' setting; `non_linear_emul: 1` selects EuclidEmulator2. At
-each cosmology the run prints
+Mechanism: the CosmoLike core README, section "Nonlinear matter power
+from HMCode2020 and EuclidEmulator2". NL1 evaluates the cosmic-shear
+data vector and NL2 the 6x2pt one (`desy1xplanck.combo_6x2pt`), each
+with both nonlinear-power sources at the ten shared cosmologies:
+
+- `non_linear_emul: 2` selects CAMB's nonlinear model, HMCode2020
+  (`halofit_version: mead2020`), the setting of the frozen
+  configurations;
+- `non_linear_emul: 1` selects EuclidEmulator2.
+
+At each cosmology the run prints
 $`\Delta\chi^2 = \delta^{\mathsf{T}} C^{-1} \delta`$, where $`\delta`$ is the
 difference between the two data vectors after the mask and $`C`$ the
-covariance. The `--mask` option applies, with the masks of the
-CFASTPT section; NL2 cannot run under `ones`: the fully unmasked
-6x2pt covariance is not positive definite and cosmolike aborts the
-model build (`IP::set_inv_cov: masked cov not positive definite`), as
-the warning in the CFASTPT section describes for test 16.
+covariance.
+
+The `--mask` option applies, with the masks of the CFASTPT section. NL2
+cannot run under `ones`: the fully unmasked 6x2pt covariance is not
+positive definite, and CosmoLike stops the model build
+(`IP::set_inv_cov: masked cov not positive definite`), as the warning
+in the CFASTPT section describes for test 16.
 
 With the frozen scale cuts, the largest distances over ten cosmologies
 are 6.77 (shear) and 29.41 (6×2pt) for gravity-only HMCode2020, and
@@ -584,15 +637,20 @@ that mask before it can make a physical comparison.
 
 ### The EE2 modification tests <a name="ee2_tests"></a>
 
-Cocoa runs a modified EuclidEmulator2 build: the original code rebuilt
-the emulator at every call, ran its interpolation loops serially, could
-not hold the 111 redshifts the likelihood requests in its fixed
-101-redshift buffer, and leaked memory. The Cocoa build constructs the
-emulator once, caches its data, evaluates in parallel and interpolates
-bilinearly instead of bicubically, which is why the test compares the
-final shear prediction; the fork's README section
-[Cocoa modifications to EuclidEmulator2](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/README.md#cocoa_mods)
-has the details.
+Cocoa runs a modified EuclidEmulator2 build. The original code:
+
+- rebuilt the emulator at every call;
+- ran its interpolation loops serially;
+- could not hold the 111 redshifts the likelihood requests in its fixed
+  101-redshift buffer;
+- leaked memory.
+
+The Cocoa build constructs the emulator once, caches its data,
+evaluates in parallel and interpolates bilinearly instead of
+bicubically. The change of interpolation is why the test compares the
+final shear prediction of that build with the original code. The
+README of the modified build, `external_modules/code/euclidemu2/README.md`,
+section "Cocoa modifications to EuclidEmulator2", has the details.
 
 The matched comparison evaluates ten shear cosmologies with Cocoa's
 parallel EE2 implementation and the original serial implementation.
@@ -620,7 +678,7 @@ python projects/desy1xplanck/tests/data_vector/test_matter_power.py --redraw-ee2
 [Measured grids and revisions](figures/ee2_modifications/ee2_timing.json) ·
 [Shear vectors and precision](figures/ee2_modifications/ee2_predictions.npz)
 
-### The EE2 race test <a name="ee2_race"></a>
+### The EE2 race-condition test <a name="ee2_race"></a>
 
 Mechanism and the pinned EE2 modifications (the CosmoLike core README, section "The EE2 modification tests"):
 test 18 repeats the fiducial after nine other cosmologies with the
@@ -752,6 +810,8 @@ setting in each class YAML. The comparison reference uses global
 level 10 and local ×2; an independent level-10 local ×4 calculation
 checks that reference.
 
+**Table 8.** The integration keys of the native check, with their MCMC and reference values.
+
 | Observable | Integration control | MCMC setting | Reference |
 | --- | --- | ---: | ---: |
 | All terms | `integration_accuracy` | 0 | 10 |
@@ -784,23 +844,26 @@ The optional w0wa bank tests the separate
 examples keep the ΛCDM numerical controls while sampling both dark-energy
 coordinates. Their [shear](../fisher_reference/w0wa_native_focused_provenance.json)
 and [joint](../fisher_reference/6x2pt/w0wa_native_focused_provenance.json)
-banks and scores are preserved separately. `TestJointDarkEnergySamplers`
-checks the corresponding MCMC examples and proposal blocks.
+banks and scores are preserved separately. A check of
+`test_accuracy.py` (Table 5) confirms that the corresponding MCMC
+examples and proposal blocks use the tested priors and numerical
+controls.
 
-**Bank step 1:** Regenerate the ΛCDM banks after rebuilding the Fisher
-references.
+**Regenerate the point banks** after rebuilding the Fisher references.
+
+**Step :one:**: Regenerate the ΛCDM banks.
 
 ```bash
 python projects/desy1xplanck/tests/fisher_reference/prepare_native_integration_points.py --model lcdm
 ```
 
-**Bank step 2:** Regenerate the separate w0wa banks.
+**Step :two:**: Regenerate the separate w0wa banks.
 
 ```bash
 python projects/desy1xplanck/tests/fisher_reference/prepare_native_integration_points.py --model w0wa
 ```
 
-For each of the six likelihood families, `TestFocusedNativeAccuracy`
+For each of the six likelihood families, the focused check
 compares the effective MCMC setting with both the level-10 local-×2
 reference and the independent local-×4 reference at all 25 rows.
 The two references must also agree. Every measured
@@ -808,16 +871,36 @@ $`\Delta\chi^2`$ must be below 0.2. The test fails on an incomplete bank,
 changed inputs, a nonfinite prediction, or a failed distance; it does
 not omit an unsupported point.
 
-**Step :one:**: Run the focused check after the standard four-thread setup above.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`).
+
+**Step :one:**: Set four OpenMP threads and one BLAS thread. The focused
+check measures no times.
+
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Run the focused check.
 
 ```bash
 python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedNativeAccuracy
 ```
 
 All six ΛCDM families pass at every focused point. The largest
-reference-to-finer distance is $`1.09\times10^{-8}`$. The table gives
+reference-to-finer distance is $`1.09\times10^{-8}`$. Table 9 gives
 the largest $`\Delta\chi^2`$ over each 25-point bank; the MCMC
 setting is global level 0 with all six local multipliers at 1.
+
+**Table 9.** The focused native check: the largest Δχ² of the MCMC setting over each 25-point bank, against the reference (level 10, local ×2) and the finer reference (local ×4).
 
 | Probe and IA model | MCMC versus reference, max $`\Delta\chi^2`$ | MCMC versus finer, max $`\Delta\chi^2`$ | Saved rows |
 | --- | ---: | ---: | --- |
@@ -833,7 +916,7 @@ largest native distance is 0.04531 in the
 [6×2pt NLA record](figures/w0wa_focused_6x2pt_nla.txt). The other five
 saved records use the same `w0wa_` prefix.
 
-**Step :two:**: Repeat the focused check on the w0wa examples.
+**Step :three:**: Repeat the focused check on the w0wa examples.
 
 ```bash
 COCOA_FOCUSED_MODEL=w0wa python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedNativeAccuracy
@@ -842,13 +925,18 @@ COCOA_FOCUSED_MODEL=w0wa python -m pytest -s -v projects/desy1xplanck/tests/data
 #### Broad-prior stress points <a name="native_integration_broad"></a>
 
 The broad scan selects 25 reproducible points from the 50 saved
-6×2pt prior draws: five with the largest galaxy-amplitude ratio,
-three with the largest remaining NLA redshift exponent, and two with
-the largest remaining primordial amplitude. The other 15 retain the
-seeded bank order. It adds the two
-shear-only baryon-PC coordinates from the correspondingly numbered
-shear draws. Each model gets every coordinate it samples, and
-the CMB-lensing channels are tested in the same joint 6×2pt vectors.
+6×2pt prior draws:
+
+- five with the largest galaxy-amplitude ratio;
+- three with the largest remaining NLA redshift exponent;
+- two with the largest remaining primordial amplitude;
+- 15 more in the seeded bank order.
+
+It adds the two shear-only baryon-PC coordinates from the
+correspondingly numbered shear draws. Each model gets every coordinate
+it samples, and the CMB-lensing channels are tested in the same joint
+6×2pt vectors.
+
 Each candidate is compared against both references in $`\Delta\chi^2`$;
 if one passes, the gray band of the saved figure marks the least costly
 candidate passing all included broad points. A broad-prior recommendation
@@ -856,20 +944,29 @@ guides postprocessing. Focused-point checks decide the MCMC setting.
 
 > [!Warning]
 > The reference and finer-reference integration settings need far more
-> memory than the MCMC settings. At integration level 7 each radial panel
-> holds 8,192 Gauss–Legendre nodes, times the observable's multiplier,
-> and a lens bin can use two panels. Each MPI rank then holds a
-> galaxy–galaxy lensing table of 10 × (lens bins) × (multipoles) ×
-> (nodes) double-precision numbers (`C_gs_tomo_limber_work` in
-> `cosmolike/cosmo2D.c`). With multiplier 4 that is 5.2 MB per lens bin
-> and multipole: five lens bins and a thousand multipoles need 26 GB per
-> rank for this table alone. On a cluster node, run the steps that
-> compute these references with fewer MPI ranks and more OpenMP threads
-> per rank, and request the node's whole memory. A job that Slurm stops
-> with `OUT_OF_MEMORY` needs fewer ranks per node and a longer time
-> limit. On a laptop, run these steps with one or two ranks.
+> memory than the MCMC settings:
+>
+> - On a cluster node, run the steps that compute these references with
+>   fewer MPI ranks and more OpenMP threads per rank, and request the
+>   node's whole memory. A job that Slurm stops with `OUT_OF_MEMORY`
+>   needs fewer ranks per node and a longer time limit.
+> - On a laptop, run these steps with one or two ranks.
+>
+> The largest table is the galaxy–galaxy lensing table
+> (`C_gs_tomo_limber_work` in `cosmolike/cosmo2D.c`). Each MPI rank holds
+> 10 × (lens bins) × (multipoles) × (nodes) double-precision numbers in
+> it. From integration level 7 up, each radial panel holds 8,192
+> Gauss–Legendre nodes, times the observable's multiplier, and a lens
+> bin can use two panels.
+>
+> With multiplier 4 that is 5.2 MB per lens bin and multipole. The
+> appendix section [Before you submit: check the memory](#memory_estimate)
+> prints the estimate for this project's six lens bins and multipoles.
 
 #### Running the native integration check <a name="native_integration_running"></a>
+
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`).
 
 **Step :one:**: Set eight OpenMP threads and one BLAS thread for the timing
 comparison.
@@ -912,14 +1009,18 @@ all six local multipliers at 1. Its largest distance across all
 families and broad points is $`\Delta\chi^2=0.04542`$ against the first
 reference and $`0.03597`$ against the finer reference. The sum of the
 six per-family mean native times is 5.331 seconds, 47.9% below the first
-reference. Levels 7 and 8 with unit multipliers also pass. Level 10
-costs 0.5% more than level 7 on these paired ten-point timings and
-1.3% more than the fastest passing level 8. It is the stricter
-comparable setting inside the 5% timing tie and has a lower largest
-measured error. The [focused check](#native_integration_focused) still
-supports level 0 for MCMC; the broad points set this postprocessing
-choice. The [complete-model broad check](#nmodels_results) also passes
-all 50 points at level 10 against two refined predictions.
+reference.
+
+Levels 7 and 8 with unit multipliers also pass. Level 10 costs 0.5%
+more than level 7 on these paired ten-point timings and 1.3% more than
+level 8, the passing level with the lowest measured time. It is the
+stricter comparable setting inside the 5% timing tie and has a lower
+largest measured error.
+
+The [focused check](#native_integration_focused) still supports level 0
+for MCMC; the broad points set this postprocessing choice. The
+[all-settings broad check](#nmodels_results) also passes all 50 points
+at level 10 against two refined predictions.
 
 <img src="figures/native_integration_candidates.png" width="900" alt="DES Y3 × Planck PR4: six-family native integration distances and times for 22 settings; the gray band marks global level 10 with unit local multipliers">
 
@@ -931,13 +1032,16 @@ The other four per-family point tables are saved beside them.
 
 ### Accuracy checks (`test_accuracy.py`) <a name="accuracy_checks"></a>
 
-Mechanism, setting meanings and cost order (the CosmoLike core README, section "Accuracy checks"):
-the checks first change one accuracy setting at a time on the 6x2pt
-NLA configuration, keeping an `accuracyboost: 5` entry as a stress
-value (it would expose a cosmolike table whose size does not follow
-the boost); checks A1-A6 then re-evaluate cosmic shear, 6x2pt, and
-2x2pt, with NLA and TATT, with every setting refined at once. This
-project's refined values:
+Mechanism, setting meanings and cost order: the CosmoLike core README,
+section "Accuracy checks". The checks first change one accuracy setting
+at a time on the 6x2pt NLA configuration. They keep an
+`accuracyboost: 5` entry as a stress value: it would expose a CosmoLike
+table whose size does not follow the boost. Checks A1-A6, the
+all-settings checks, then evaluate cosmic shear, 6x2pt and 2x2pt again,
+with NLA and TATT, with every setting refined at once. Table 10 lists
+this project's refined values.
+
+**Table 10.** The refined values of the all-settings checks.
 
 | setting | raised to |
 |---------|-----------|
@@ -954,8 +1058,10 @@ The 6×2pt one-setting diagnostic also raises each radial-integration
 multiplier independently to 2 and 4. `ss`, `gs`, and `gg` cover the
 optical shear, galaxy–shear, and clustering terms; `gk`, `ks`, and `kk`
 cover galaxy–CMB-lensing, shear–CMB-lensing, and CMB-lensing auto terms.
-At the frozen example2 NLA point, the measured covariance-weighted
-prediction distances from the unmodified vector are:
+At the frozen 6×2pt NLA point, Table 11 gives the measured
+covariance-weighted prediction distances from the unmodified vector.
+
+**Table 11.** Distance of the 6×2pt prediction from the unmodified vector when one integration multiplier is raised to 2 or to 4, at the frozen 6×2pt NLA point.
 
 | Integration multiplier | At ×2: $`\Delta\chi^2`$ | At ×4: $`\Delta\chi^2`$ |
 | --- | ---: | ---: |
@@ -980,14 +1086,16 @@ python projects/desy1xplanck/tests/data_vector/measure_integration_probe_knobs.p
 ```
 
 The nested redshift-grid construction that `accuracyboost` refines is
-commented in `likelihood/_cosmolike_prototype_base.py`. The default
-`internal_accuracyboost: 1.0` runs the C-FAST-PT convolutions on the
-output grid itself. The grid comparison above measures the effect of
+commented in `likelihood/_cosmolike_prototype_base.py`.
+`internal_accuracyboost` sets the grid of the CFASTPT convolutions as a
+multiple of the output grid, so a higher value is finer. The default
+`internal_accuracyboost: 1.0` runs the convolutions on the output grid
+itself. The grid comparison above measures the effect of
 changing those choices in this project.
 
 **Why these accuracy defaults?** <a name="accuracy_defaults"></a>
 
-The complete-model check below tests the MCMC defaults at 25 focused
+The all-settings check below tests the MCMC defaults at 25 focused
 draws in each of the six probe and alignment families. The broad-prior
 native scan above determines the separate postprocessing integration
 setting. The `accuracyboost` comments in the project YAMLs describe a
@@ -996,31 +1104,45 @@ does not establish accuracy across the sampled region. Values above 3
 remain supported because the CosmoLike core scales FFTLog zero-padding
 with the radial grid (`external_modules/code/cosmolike/cosmo2D.c`).
 
-Use the activated `Cocoa/` directory and setup in
-[Running the tests](#run_tests).
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`).
 
-**Step :one:**: Choose which tests to run.
+**Step :one:**: Set four OpenMP threads and one BLAS thread.
 
-**Accuracy checks only**
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Run the tests. Run one of these alternatives.
+
+The accuracy checks only:
 
 ```bash
 python -m pytest -s projects/desy1xplanck/tests/data_vector/test_accuracy.py
 ```
 
-**Step 1b:** Run the other data-vector tests.
+The other data-vector tests:
 
 ```bash
 python -m pytest -s projects/desy1xplanck/tests/data_vector \
   --ignore projects/desy1xplanck/tests/data_vector/test_accuracy.py
 ```
 
-#### Complete MCMC setting at focused points <a name="focused_full_accuracy"></a>
+#### All MCMC settings at focused points <a name="focused_full_accuracy"></a>
 
-`TestFocusedFullAccuracy` defaults to the 25 ΛCDM Fisher draws
-matching each tested example. Each point receives the
-complete MCMC setting and two independent refined predictions with
-local factors ×2 and ×4. The refined models
-also use the high CAMB and CosmoLike controls in the table above.
+The all-settings focused check uses the 25 ΛCDM Fisher draws matching
+each tested example. At each point it computes the prediction with
+every CAMB and CosmoLike setting at its MCMC value, and two independent
+refined predictions with local factors ×2 and ×4. The refined models
+also use the raised CAMB and CosmoLike values of Table 10.
 
 The test scores each MCMC vector against both refined vectors with the
 same masked precision. Both distances must stay below 0.2; the two
@@ -1044,10 +1166,12 @@ published tables.
 cp projects/desy1xplanck/chains/focused_full_accuracy/focused_full_*.txt projects/desy1xplanck/tests/data_vector/figures/
 ```
 
-All six families passed at every one of their 25 focused points. The
-table gives the largest distance among those points. Times are means
+All six families passed at every one of their 25 focused points.
+Table 12 gives the largest distance among those points. Times are means
 per evaluation after one warm-up, with four OpenMP threads and one
 BLAS thread; the saved tables also report the local-×2 times.
+
+**Table 12.** The all-settings focused check: the largest Δχ² over the 25 focused points of each family, and the mean time of one evaluation.
 
 | Probe and alignment | MCMC versus refined ×2, max $`\Delta\chi^2`$ | MCMC versus refined ×4, max $`\Delta\chi^2`$ | Refined ×2 versus ×4, max $`\Delta\chi^2`$ | MCMC / refined ×4 time (s) |
 | --- | ---: | ---: | ---: | ---: |
@@ -1066,38 +1190,43 @@ These ΛCDM focused results support the MCMC
 settings near the Fisher region; the [broad-prior native scan](#native_integration_broad)
 sets the separate postprocessing integration choice.
 
-The separate w0wa examples also pass all six complete-model checks at
-25 points each. Their largest MCMC-to-refined distance is 0.056607;
+The separate w0wa examples also pass the all-settings check in all six
+families, at 25 points each. Their largest MCMC-to-refined distance is 0.056607;
 the largest refined-grid distance is $`4.68\times10^{-10}`$.
 The [6×2pt NLA](figures/w0wa_focused_full_6x2pt_nla.txt) and
 [6×2pt TATT](figures/w0wa_focused_full_6x2pt_tatt.txt) records contain
-the largest complete-model scores. The matching shear and 2×2pt
+the largest distances of the all-settings check. The matching shear and 2×2pt
 records retain the same `w0wa_` prefix.
 
-**Step :three:**: Repeat the complete-model check for the w0wa examples.
+**Step :three:**: Repeat the all-settings check for the w0wa examples.
 
 ```bash
 COCOA_FOCUSED_MODEL=w0wa python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_accuracy.py::TestFocusedFullAccuracy
 ```
 
-#### Complete-model cost diagnostic <a name="accuracy_cost"></a>
+#### All-settings cost diagnostic <a name="accuracy_cost"></a>
 
 The one-setting scan above compares changes with the MCMC vector. This
-diagnostic instead scores each complete 6×2pt prediction against one
-fully refined prediction at a broad-prior stress point. It varies
+diagnostic instead compares 6×2pt predictions, each with every CAMB and
+CosmoLike setting of its configuration, with one fully refined
+prediction at a broad-prior stress point. It varies
 CosmoLike and CAMB controls individually, including all six radial
 integration multipliers. Each configuration is timed after a warm-up
 on ten changing joint $`w_0`$–$`w_a`$ focused points, with one BLAS thread.
 The [saved inputs](figures/accuracy_diagnostic_inputs/provenance.json)
 use broad seed 153 and the first ten supported joint Fisher rows.
 
-<img src="figures/accuracy_diagnostic/accuracy_cost.png" alt="DES Y3 × Planck PR4 6×2pt complete-model accuracy and cost at broad-prior seed 153" width="900">
+<img src="figures/accuracy_diagnostic/accuracy_cost.png" alt="DES Y3 × Planck PR4 6×2pt all-settings accuracy and cost at broad-prior seed 153" width="900">
 
 In the left panel, blue circles meet the 0.2 distance bound against
 both refined grids, orange crosses exceed it, and the dashed line is
 the bound. The other panels show each mean time as a percentage change
-from the full refined reference (vertical zero). Their blue circles
-are end-to-end times and orange triangles are CosmoLike times.
+from the fully refined reference (vertical zero). The two times have
+different denominators: the blue circles are end-to-end times relative
+to the end-to-end time of the reference, and the orange triangles are
+CosmoLike times relative to the CosmoLike time of the reference. The
+two percentages therefore cannot be subtracted from each other.
+
 "High controls, local ×1" and "native L10(1,1,1,1,1,1) + raised
 other controls" specify identical numerical controls; both rows are
 shown because they arose through separate candidate paths in the scan.
@@ -1108,17 +1237,21 @@ baseline differs from the refined prediction at this broad point by
 $`\Delta\chi^2=54.67`$. Global integration level 6 passes against
 both reference grids ($`\Delta\chi^2=0.1361`$ and 0.1279), as does
 native boost 3 at level 6 (0.0659 and 0.0580). Their measured wall
-times are 2.69 and 4.63 seconds per point. Level 10 also passes at
-this point (0.0967 and 0.0980) and takes 3.57 seconds per point,
-1.99 times the 1.80-second MCMC baseline. Its CosmoLike component
-takes 1.84 seconds versus 0.067 seconds for the baseline. Level 6
-fails elsewhere in the [25-point broad native scan](#native_integration_broad)
-with a maximum distance of 0.2144 against the finer native reference;
-that scan selects level 10 with all six local multipliers at 1.
-Raising the other controls with level 10 reduces the two distances
-at seed 153 to 0.0266 and 0.0279. The two reference grids differ
-by $`\Delta\chi^2=0.00142`$ in native integration. The
-[repeat timing record](figures/accuracy_diagnostic/timing_recheck.json)
+times are 2.69 and 4.63 seconds per point.
+
+Level 10 also passes at this point (0.0967 and 0.0980) and takes 3.57
+seconds per point, 1.99 times the 1.80-second MCMC baseline. Its
+CosmoLike component takes 1.84 seconds versus 0.067 seconds for the
+baseline. Level 6 fails elsewhere in the
+[25-point broad native scan](#native_integration_broad) with a maximum
+distance of 0.2144 against the finer native reference; that scan
+selects level 10 with all six local multipliers at 1.
+
+Raising the other controls with level 10 reduces the two distances at
+seed 153 to 0.0266 and 0.0279. The two reference grids differ by
+$`\Delta\chi^2=0.00142`$ in native integration.
+
+The [repeat timing record](figures/accuracy_diagnostic/timing_recheck.json)
 uses an Apple M2 Pro MacBook Pro with 12 cores, AC power, four OpenMP
 threads and one BLAS thread. The two MCMC passes take 1.801 and 1.797
 seconds per point; the two level-10 passes take 3.569 and 3.577 seconds.
@@ -1128,35 +1261,50 @@ therefore costs about twice the MCMC setting on this measured sequence.
 The [six-family focused comparison](#focused_full_accuracy) checks
 the MCMC settings near the Fisher region.
 
-Use the activated Cocoa directory. Choose fresh output directories.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Choose fresh output directories.
 
-After an intentional Fisher-reference change, refresh those inputs
+**Refresh the inputs** after an intentional Fisher-reference change,
 before running the cost diagnostic. The generator checks the 25-point
 bank and writes a new directory.
 
-**Refresh step 1:** Generate candidate inputs.
+**Step :one:**: Generate candidate inputs.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/prepare_accuracy_cost_inputs.py --output /tmp/desy1xplanck_cost_inputs
 ```
 
-**Refresh step 2:** Inspect the source hashes and selected rows.
+**Step :two:**: Inspect the source hashes and selected rows.
 
 ```bash
 cat /tmp/desy1xplanck_cost_inputs/provenance.json
 ```
 
-**Refresh step 3:** Replace the published inputs after reviewing them.
+**Step :three:**: Replace the published inputs after reviewing them.
 
 ```bash
 cp /tmp/desy1xplanck_cost_inputs/point.yaml /tmp/desy1xplanck_cost_inputs/timing_points.txt /tmp/desy1xplanck_cost_inputs/provenance.json projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/
 ```
 
-**Step :one:**: Set four OpenMP threads and one BLAS thread.
+**Measure the candidates.**
 
-```bash
-export COCOA_TEST_OMP_THREADS=4 OMP_NUM_THREADS=4 OMP_THREAD_LIMIT=4 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-```
+**Step :one:**: Set five OpenMP threads and one BLAS thread for the
+timing comparison. The measured runs (Steps :three: and :eight:) refuse
+another count; on a machine with fewer than five cores, set the counts
+to the number of cores. `OMP_THREAD_LIMIT` keeps every OpenMP team at
+that count. The published record was timed with four threads.
+
+- Linux
+
+      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_THREAD_LIMIT=5 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_THREAD_LIMIT=5 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 **Step :two:**: Check the saved point, timing rows and all 36 candidate
 settings without building a model.
@@ -1179,7 +1327,7 @@ export COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 OMP_THREAD_LIMIT=2
 
 **Step :five:**: Measure the high-controls local-×4 reference at the same
 target point. This accuracy-only run limits the large 6×2pt working
-arrays; it does not contribute to the four-thread timing comparison.
+arrays; it does not contribute to the timing comparison.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --reference-only-local 4 --output /tmp/desy1xplanck_cost_local4
@@ -1191,10 +1339,10 @@ python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --confi
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --config projects/desy1xplanck/EXAMPLE_EVALUATE4.yaml --point projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/point.yaml --timing-points projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic_inputs/timing_points.txt --reference-only-local 5 --output /tmp/desy1xplanck_cost_local5
 ```
 
-**Step :seven:**: Restore four OpenMP threads for the timing comparison.
+**Step :seven:**: Restore five OpenMP threads for the timing comparison.
 
 ```bash
-export COCOA_TEST_OMP_THREADS=4 OMP_NUM_THREADS=4 OMP_THREAD_LIMIT=4
+export COCOA_TEST_OMP_THREADS=5 OMP_NUM_THREADS=5 OMP_THREAD_LIMIT=5
 ```
 
 **Step :eight:**: Rescore every saved candidate against both references and
@@ -1221,14 +1369,34 @@ input.
 python projects/desy1xplanck/tests/data_vector/test_accuracy.py diagnose --replot /tmp/desy1xplanck_cost_refined
 ```
 
-**Step 10:** After reviewing the refined result, publish its record,
+**Publish the result.**
+
+**Step :one:**: After reviewing the refined result, publish its record,
 vectors and plot together.
 
 ```bash
 cp /tmp/desy1xplanck_cost_refined/diagnostic.json /tmp/desy1xplanck_cost_refined/vectors.npz /tmp/desy1xplanck_cost_refined/accuracy_cost.png projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic/
 ```
 
-**Step 11:** Repeat the MCMC and selected native timings on an otherwise
+**Repeat the timings.**
+
+**Step :one:**: Set four OpenMP threads and one BLAS thread. The repeat
+timing script compares with the published record, timed with four
+threads, and refuses another count.
+
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_THREAD_LIMIT=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_THREAD_LIMIT=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Repeat the MCMC and selected native timings on an otherwise
 idle machine. The record includes the machine, power state, per-point
 times and repeated target-vector hashes.
 
@@ -1236,7 +1404,7 @@ times and repeated target-vector hashes.
 python projects/desy1xplanck/tests/data_vector/remeasure_cost_timing.py --output /tmp/desy1xplanck_cost_retime
 ```
 
-**Step 12:** After reviewing the repeat timings, publish their record.
+**Step :three:**: After reviewing the repeat timings, publish their record.
 
 ```bash
 cp /tmp/desy1xplanck_cost_retime/timing.json projects/desy1xplanck/tests/data_vector/figures/accuracy_diagnostic/timing_recheck.json
@@ -1263,6 +1431,8 @@ accuracy target is Δχ² < 0.2.
 
 The ordinary prediction keeps the CAMB settings of the evaluation YAML,
 as its samplers run them:
+
+**Table 13.** The CAMB settings of the ordinary prediction of the N-random-models check.
 
 | Ordinary CAMB control | Value |
 | --- | ---: |
@@ -1292,12 +1462,24 @@ both with HMCode2020 and $`N_\mathrm{eff}=3.046`$.
 #### Running the N-random-models check <a name="nmodels_running"></a>
 
 Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
-(`source start_cocoa.sh`). Set the threads as in Step :two: of
-[Running the tests](#run_tests).
+(`source start_cocoa.sh`).
 
-**Compare with the saved vectors**
+**Step :one:**: Set four OpenMP threads and one BLAS thread. The check
+measures no times.
 
-**Step :one:**: Compare the ordinary predictions with the saved vectors.
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Compare the ordinary predictions with the saved vectors.
 
 ```bash
 python -m pytest -s projects/desy1xplanck/tests/data_vector/test_accuracy.py -k nmodels
@@ -1306,9 +1488,8 @@ python -m pytest -s projects/desy1xplanck/tests/data_vector/test_accuracy.py -k 
 The run prints where it wrote the figure and its plotted values.
 `COCOA_ACCURACY_NMODELS_FIGURES` can set that directory.
 
-To refresh the refined reference, use the same environment.
-
-**Refresh the saved vectors**
+**Refresh the saved vectors** (on purpose only). These steps use the
+threads set at the start of this section.
 
 **Step :one:**: Recompute and save the 50 refined predictions.
 
@@ -1322,18 +1503,20 @@ The 50 rows use numbered streams with seeds 137–186. A row that fails
 the resolved prior or the joint amplitude cut is replaced within its
 own stream. Every sampled coordinate varies; the broad bank has no
 held-coordinate group. The independent
-[focused complete-model check](#focused_full_accuracy) tests 25
+[focused all-settings check](#focused_full_accuracy) tests 25
 conditional ΛCDM Fisher draws for all six probe and alignment families.
 
 #### The N-random-models figure <a name="nmodels_figure"></a>
 
-Circles mark the 50 broad-prior draws from ΛCDM Example 2;
+Circles mark the 50 broad-prior draws from the ΛCDM 6×2pt example;
 triangles mark the 25 conditional ΛCDM Fisher draws used by its
 focused accuracy check. Cosmology and nuisance coordinates vary
 together within each bank while $`w=-1`$ and $`w_0+w_a=-1`$ stay fixed.
 The amplitude axis shows the
-largest $`A_s b_i^2/(A_s b_i^2)_{\rm fid}`$ among the six lens bins.
+largest $`A_s b_i^2/(A_s b_i^2)_{\rm fid}`$ among the six lens bins,
+with $`b_i`$ the linear galaxy bias of lens bin $`i`$.
 The dashed line marks $`\Delta\chi^2=0.2`$, and the color scale stops at 1.
+
 The upper-middle panel overlays the 68% and 95% marginalized
 $`(\Omega_m,10^9 A_s)`$ [conditional ΛCDM Fisher contours](figures/lcdm_accuracy_contours.json),
 centered on the fiducial; the upper-right panel shows them on tighter
@@ -1354,21 +1537,23 @@ outside the 95% ellipse is allowed.
 
 The separate w0wa stress figure uses the same broad circles, 25 w0wa
 focused triangles, and [w0wa Fisher contours](figures/w0wa_accuracy_contours.json).
-It does not define the ΛCDM Example 2 MCMC bank. All 25 w0wa points
-pass the complete-model target.
+It does not define the MCMC bank of the ΛCDM 6×2pt example. All 25
+w0wa points pass the $`\Delta\chi^2 < 0.2`$ target.
 
 <img src="figures/w0wa_accuracy_nmodels75_example2_seed137.png" width="900" alt="DES Y3 × Planck PR4 6×2pt w0wa stress check: broad ΛCDM circles, w0wa focused triangles, and matching w0wa contours">
 
 [All 75 w0wa stress values](figures/w0wa_accuracy_nmodels75_example2_seed137.txt)
 
-**Plot step 1:** Redraw from the saved 50-point bank and six-family
-focused record into a fresh directory, without evaluating a model.
+**Redraw the figures** without evaluating a model.
+
+**Step :one:**: Redraw from the saved 50-point bank and six-family
+focused record into a fresh directory.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/plot_nmodels75.py --output /tmp/desy1xplanck_nmodels75
 ```
 
-**Plot step 2:** Redraw the separate w0wa stress figure.
+**Step :two:**: Redraw the separate w0wa stress figure.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/plot_nmodels75.py --model w0wa --output /tmp/desy1xplanck_nmodels75_w0wa
@@ -1380,25 +1565,43 @@ The ordinary and refined 6×2pt predictions differ by a median
 $`\Delta\chi^2=0.225`$ across the 50 broad draws. **27/50 exceed 0.2**;
 the maximum is $`249.1`$ at seed 146. These broad-prior differences
 are a majority of the broad sample. All 25 conditional ΛCDM focused draws
-pass. The [focused complete-model check](#focused_full_accuracy) decides
+pass. The [focused all-settings check](#focused_full_accuracy) decides
 the MCMC setting near the Fisher region. The broad failures require
 greater precision when those points are used for postprocessing.
 [All 50 MCMC distances](figures/accuracy_nmodels_example2_seed137.txt)
 
 For postprocessing, raising only global native `integration_accuracy`
-to 10 passes **all 50** broad points against both the saved complete
-refined reference and an independent reference with all six local
+to 10 passes **all 50** broad points against both the saved refined
+reference, with every setting raised, and an independent reference with all six local
 integration multipliers at 4. The maximum distance is
 $`\Delta\chi^2=0.14413`$ in both comparisons, at seed 174; the median
 against the saved reference is 0.02606. The two refined references
 themselves differ by at most $`\Delta\chi^2=0.03524`$ across this bank.
-Level 10 is a measured complete-model postprocessing choice on
-these 50 points, beyond the [native-only scan](#native_integration_broad).
+Level 10 is a postprocessing choice measured against these
+all-settings references on the 50 points, beyond the
+[native-only scan](#native_integration_broad).
 [All 50 paired distances](figures/postprocess_broad/level10_vs_refined.tsv) ·
 [Settings and counts](figures/postprocess_broad/summary.json)
 
-**Postprocessing step 1:** Remeasure both reference comparisons in a
-fresh directory using the standard four-thread setup.
+**Remeasure the postprocessing comparison.** Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`).
+
+**Step :one:**: Set four OpenMP threads and one BLAS thread.
+
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Remeasure both reference comparisons in a fresh
+directory.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/measure_broad_postprocess.py --finer-local 4 --output /tmp/desy1xplanck_postprocess_broad
@@ -1408,13 +1611,13 @@ python projects/desy1xplanck/tests/data_vector/measure_broad_postprocess.py --fi
 
 **Accuracy checks (`test_matter_power.py`).** <a name="baryon_accuracy_checks"></a>
 
-Mechanism (the CosmoLike core README, section "Baryonic feedback: accuracy and drift"):
-one advisory check per feedback method (the three SP(k) fb relations,
-BCEmu, Flamingo, BACCOemu, and BCemu2025) repeats the
-default-versus-high accuracy comparison with the `bfmt` theory block
-switched on; the check BF0 additionally runs the
-one-setting-at-a-time scan with the Akino SP(k) feedback on, so a
-large delta names the setting causing it.
+Mechanism: the CosmoLike core README, section "Baryonic feedback:
+accuracy and drift". One advisory check per feedback method (the three
+SP(k) fb relations, BCEmu, Flamingo, BACCOemu, and BCemu2025) repeats
+the default-versus-high accuracy comparison with the `bfmt` theory
+block switched on. The check BF0 also runs the one-setting-at-a-time
+scan with the Akino SP(k) feedback on, so a large change names the
+setting that causes it.
 
 These checks, and the drift tests below, need the `bfmt` theory block
 and the emulators of its methods, which Cocoa's setup installs unless
@@ -1444,11 +1647,12 @@ python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
 
 **Drift tests (`test_matter_power.py`).** <a name="baryon_drift_tests"></a>
 
-Mechanism (the CosmoLike core README, section "Baryonic feedback: accuracy and drift"):
-one drift test per feedback method, against the default-settings
-vector stored at freeze time (`generate_frozen_reference.py
---baryons`); a frozen-fit $`\chi^2`$ drift above the tolerance means cosmolike or the
-`bfmt` theory block changed its prediction since the freeze.
+Mechanism: the CosmoLike core README, section "Baryonic feedback:
+accuracy and drift". Each feedback method has one drift test against
+the default-settings vector stored at freeze time
+(`generate_frozen_reference.py --baryons`). A frozen-fit $`\chi^2`$
+drift above the tolerance means CosmoLike or the `bfmt` theory block
+changed its prediction since the freeze.
 
 **Step :two:**: Run the drift tests.
 
@@ -1467,6 +1671,8 @@ using $`\Delta\chi^2`$. The cosmology and nuisance parameters stay
 fixed. Restoring the default must recover the original vector to
 nine significant digits in the same process.
 
+**Table 14.** The photo-z conventions of the check: the default and each alternative tested.
+
 | Setting | DES Y3 × Planck PR4 default | Alternative tested |
 | --- | --- | --- |
 | `photoz_interpolation_type` | `0`, cubic spline | `1`, linear |
@@ -1478,6 +1684,8 @@ edges and places the tabulated value at the bin center. The sample-point
 alternative places each value at the listed redshift, half a bin width
 lower. The check evaluates the frozen cosmic-shear fiducial under the
 default, each alternative, and the default again.
+
+**Table 15.** Distance of each photo-z convention from the default at the frozen cosmic-shear fiducial.
 
 | Convention | Measured result |
 | --- | --- |
@@ -1499,7 +1707,7 @@ python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_photoz_conve
 The figures below are regenerated by
 `generate_photoz_convention_figure.py`:
 
-**Step 2 (optional):** Regenerate both figures in a fresh directory.
+**Step :two:** (optional): Regenerate both figures in a fresh directory.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/generate_photoz_convention_figure.py \
@@ -1531,10 +1739,10 @@ original values bit for bit.
 
 **Galaxy-galaxy lensing (`test_nonlimber.py`).** <a name="nonlimber_ggl"></a>
 
-Mechanism and assertions (the CosmoLike core README, section "Non-Limber checks"):
-in this project galaxy-galaxy lensing defaults to Limber
-(`adopt_limber_gs: 1`), because its lensing kernel is broad; the test
-evaluates the frozen 6x2pt fiducial with Limber, non-Limber, and
+Mechanism and assertions: the CosmoLike core README, section
+"Non-Limber checks". In this project galaxy-galaxy lensing defaults to
+Limber (`adopt_limber_gs: 1`), because its lensing kernel is broad. The
+test evaluates the frozen 6x2pt fiducial with Limber, non-Limber, and
 Limber again, and prints the contribution of each lens-source pair.
 
 Measured values (the test pins $`\Delta\chi^2 = 0.00386566677348`$ to
@@ -1550,9 +1758,9 @@ cosmology and nuisance draws.
 
 **Galaxy clustering (`test_nonlimber.py`).** <a name="nonlimber_gg"></a>
 
-Mechanism and assertions (the CosmoLike core README, section "Non-Limber checks"):
-galaxy clustering defaults to non-Limber (`adopt_limber_gg: 0`) in
-this project; the test evaluates the frozen 6x2pt fiducial with the
+Mechanism and assertions: the CosmoLike core README, section
+"Non-Limber checks". Galaxy clustering defaults to non-Limber
+(`adopt_limber_gg: 0`) in this project; the test evaluates the frozen 6x2pt fiducial with the
 default, the other setting, and the default again, and prints the
 contribution of each lens bin.
 
@@ -1665,10 +1873,12 @@ $`1 + 2\,(\mathrm{boost} - 1)`$. Fourier data vectors
 
 This project keeps the early exit at the core defaults in its MCMC setting:
 at the fiducial it moves the vector by $`\delta^{\mathsf T} C^{-1}\delta`$ =
-1.915e-4, below the 0.2 band. Fisher derivatives and stencil-noise
-measurements run with both tolerances at 0, because the switch
-multipole puts steps into finite-difference derivatives (the $`w_0`$
-column below drops from 1.880e-3 to 1.006e-3); the derivative helpers of
+1.915e-4, below the 0.2 band.
+
+Fisher derivatives and stencil-noise measurements run with both
+tolerances at 0, because the switch multipole puts steps into
+finite-difference derivatives: the $`w_0`$ column of Table 16 drops from
+1.880e-3 to 1.006e-3. The derivative helpers of
 `cosmolike_notebook_utils/fisher.py` switch the exit off for each
 evaluation and restore the yaml values afterwards.
 
@@ -1679,8 +1889,8 @@ exit-off calculation by at most $`\Delta\chi^2=0.00755`$.
 names every control, the point-bank hash, the timing setup and the
 MCMC pass verdict. On all 50 broad-prior draws, the same MCMC cap and
 tolerances stay below $`\Delta\chi^2=0.158`$ against the cap-600,
-exit-off reference. The broad scan's measured fastest passing choice
-is the MCMC setting, so this non-Limber control does not require a
+exit-off reference. The passing choice of the broad scan with the
+lowest measured time is the MCMC setting, so this non-Limber control does not require a
 separate postprocessing change on those points.
 [Broad-prior setting record](figures/nonlimber_settings_scan_broad.txt)
 
@@ -1701,25 +1911,46 @@ python projects/desy1xplanck/tests/data_vector/nonlimber_settings_scan.py \
 `test_nonlimber.py` builds the live CPL 6×2pt NLA Fisher benchmark
 once. The frozen MCMC example is ΛCDM and has no sampled $`w_0`$ or
 $`w_a`$; the CPL benchmark supplies the derivative columns this check
-needs. It runs the shared checks of `nonlimber_tolerance_suite`
-(`cosmolike_core/shared_test_units/suites.py`): the native $`\chi^2`$, the
-documented defaults and a bit-for-bit tolerance round trip (tests 1-2);
-tolerance 0 moves only $`\gamma_t`$ and $`w(\theta)`$, and by a bounded
-$`\delta^{\mathsf T} C^{-1}\delta`$ (test 3); the stencil noise of the $`w_0`$, $`w_a`$
-and `DES_B1_4` derivative columns with and without the early exit (test
-4); the FKEM hand-off at the caps `lmax_nonlimber` = 150 and 200
-(test 5: a step at the hand-off would raise the noise at the lower cap,
-where the FKEM-Limber difference is largest); the low-rank (SVD) engine
-next to FKEM at caps 150 and 200, with the galaxy-shear cap matched
-between the engines in each pair (test 6); that a negative or nonfinite
-tolerance is refused (test 7); the accuracy-boost scaling of the
-tolerances in use (test 8); and that the MCMC state returns bit
-for bit (test 9). The noise is $`\sigma`$ of `get_stencil_noise`
-(`cosmolike_notebook_utils/fisher.py`): the whitened fourth difference
-of five evaluations spaced $`h = 0.025`$ apart, in $`\sqrt{\chi^2}`$ units,
-the jitter one evaluation adds to a derivative column.
+needs. It runs the shared tolerance checks of the CosmoLike core
+(`shared_test_units/suites.py`):
 
-Measured with 4 OpenMP threads, $`\sigma`$ in $`\sqrt{\chi^2}`$ units:
+1. tests 1-2: the native $`\chi^2`$, the documented defaults and a
+   bit-for-bit tolerance round trip;
+2. test 3: tolerance 0 moves only $`\gamma_t`$ and $`w(\theta)`$, by a
+   bounded $`\delta^{\mathsf T} C^{-1}\delta`$;
+3. test 4: the stencil noise of the $`w_0`$, $`w_a`$ and `DES_B1_4`
+   derivative columns, with and without the early exit;
+4. test 5: the FKEM hand-off at the caps `lmax_nonlimber` = 150 and 200;
+5. test 6: the low-rank (SVD) engine next to FKEM at caps 150 and 200,
+   with the galaxy-shear cap matched between the engines in each pair;
+6. test 7: a negative or nonfinite tolerance is refused;
+7. test 8: the accuracy-boost scaling of the tolerances in use;
+8. test 9: the MCMC state returns bit for bit.
+
+In test 5, a step at the hand-off would raise the noise at the lower
+cap, where the FKEM-Limber difference is largest.
+
+The noise $`\sigma`$ is the stencil-noise estimate of
+`cosmolike_notebook_utils/fisher.py`: the jitter one evaluation adds to
+a derivative column. It takes the fourth difference
+$`\Delta^4 d = d_{+2} - 4\,d_{+1} + 6\,d_0 - 4\,d_{-1} + d_{-2}`$ of the
+five predicted data vectors $`d_n`$ at the parameter values
+$`\theta_0 + n\,\epsilon`$, $`n = -2, \dots, 2`$. The step is
+$`\epsilon = h\,\theta_0`$ with $`h = 0.025`$ for a nonzero fiducial value
+$`\theta_0`$, and $`\epsilon = h`$ when $`\theta_0`$ is zero. With
+independent noise of the same size in each prediction, the fourth
+difference carries $`\sqrt{1+16+36+16+1} = \sqrt{70}`$ times that noise,
+so
+
+```math
+\sigma = \sqrt{\frac{(\Delta^4 d)^{\mathsf T}\,C^{-1}\,\Delta^4 d}{70}} ,
+```
+
+in $`\sqrt{\chi^2}`$ units, with $`C`$ the data covariance.
+
+Table 16 gives $`\sigma`$, measured with four OpenMP threads.
+
+**Table 16.** Stencil noise σ of three derivative columns, with the MCMC early exit and with the exit off (tolerance 0), in √χ² units.
 
 | stencil noise σ | w₀ | wₐ | `DES_B1_4` |
 |---|---|---|---|
@@ -1733,11 +1964,15 @@ blocks of the 6x2pt vector stay bitwise. Turning the exit off moves
 the fiducial vector by $`\delta^{\mathsf T} C^{-1}\delta`$ = 1.915e-4
 ($`w(\theta)`$ only; test 3 bound 0.1). The largest
 $`|C_\ell^{\mathrm{FKEM}}/C_\ell^{\mathrm{Limber}} - 1|`$ over the lens bins
-is 2.92e-3 / 1.13e-3 at $`\ell`$ = 149 / 199. Test 4 bounds every
-tolerance-0 column by 2e-3; test 5 allows cap 150 at most 1.1 times
-cap 200; test 6 allows the SVD noise at most 1.2 times FKEM with the
-galaxy-shear cap matched (the largest measured ratio is 1.033, in
-$`w_a`$ at cap 200).
+is 2.92e-3 / 1.13e-3 at $`\ell`$ = 149 / 199. The bounds:
+
+- test 4 bounds every tolerance-0 column by 2e-3;
+- test 5 allows cap 150 at most 1.1 times cap 200;
+- test 6 allows the SVD noise at most 1.2 times FKEM with the
+  galaxy-shear cap matched (the largest measured ratio is 1.033, in
+  $`w_a`$ at cap 200).
+
+**Run the tolerance checks.**
 
 **Step :one:**: Run the tolerance checks alone.
 
@@ -1758,7 +1993,9 @@ distance uses the full 6×2pt survey precision.
 
 Circles mark broad draws and diamonds mark focused draws. Color gives the
 FKEM–rank-16 $`\Delta\chi^2`$; solid and dashed curves show the 68% and
-95% marginalized Fisher contours. All 25 points in each group pass
+95% marginalized Fisher contours.
+
+All 25 points in each group pass
 $`\Delta\chi^2<0.2`$. The largest FKEM–rank-16 distance is
 $`1.93\times10^{-3}`$ on broad draws and $`1.01\times10^{-4}`$ on focused
 draws. The largest rank-5–rank-16 distance is
@@ -1773,51 +2010,67 @@ does not establish either engine's absolute accuracy.
 
 <details><summary>Reproduce the engine comparison</summary>
 
-Use the [activated Cocoa directory](#run_tests) and a fresh output directory.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Use a fresh output directory.
 
-**Step :one:**: Check the model and priors.
+**Step :one:**: Set four OpenMP threads and one BLAS thread. The study
+measures no times.
+
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Check the model and priors.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study preflight --output /tmp/desy1xplanck_bias150
 ```
 
-**Step :two:**: Check the four quadratic-bias derivatives.
+**Step :three:**: Check the four quadratic-bias derivatives.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study steps --output /tmp/desy1xplanck_bias150
 ```
 
-**Step :three:**: Build the local Fisher matrix.
+**Step :four:**: Build the local Fisher matrix.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study fisher --output /tmp/desy1xplanck_bias150
 ```
 
-**Step :four:**: Draw the broad and focused points.
+**Step :five:**: Draw the broad and focused points.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study points --output /tmp/desy1xplanck_bias150
 ```
 
-**Step :five:**: Draw the bounded marginalized Fisher contours.
+**Step :six:**: Draw the bounded marginalized Fisher contours.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study contours --output /tmp/desy1xplanck_bias150
 ```
 
-**Step :six:**: Compare the engines on the same rows.
+**Step :seven:**: Compare the engines on the same rows.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study compare --output /tmp/desy1xplanck_bias150
 ```
 
-**Step :seven:**: Check radial refinement at the two worst points.
+**Step :eight:**: Check radial refinement at the two worst points.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study radial --output /tmp/desy1xplanck_bias150
 ```
 
-**Step :eight:**: Redraw the comparison from saved scores.
+**Step :nine:**: Redraw the comparison from saved scores.
 
 ```bash
 python projects/desy1xplanck/tests/data_vector/test_nonlimber.py --bias-study redraw-comparison --output /tmp/desy1xplanck_bias150
@@ -1860,6 +2113,8 @@ Each comparison intersects the sampled priors with the analysis limits
 below and the emulator support cuts. Archived points and plots retain the
 ranges recorded when they were generated.
 
+**Table 17.** The analysis limits of the EMUL2 against CAMB comparison.
+
 | Parameter | Range |
 | --- | --- |
 | Total matter density | 0.2 < Ωm < 0.475 |
@@ -1870,12 +2125,16 @@ ranges recorded when they were generated.
 | Early-time dark-energy equation of state | w₀ + wₐ < −0.4 |
 | Physical baryon density | Ωb (H₀ / 100)² < 0.035 |
 
-Both benchmarks also carry the support caps of the EMUL2 examples, and
-the test folds them into the same box:
+Both benchmarks also carry the support caps of the EMUL2 examples
+(Table 18), and the test folds them into the same box.
 
-    emulator_ns_cap:     ns <= 1.0625
-    emulator_w_cap:      w0 >= -1.35
-    emulator_w0pwa_cap:  w0 + wa <= -0.7
+**Table 18.** The support caps of the EMUL2 examples.
+
+| Cap | Condition |
+| --- | --- |
+| `emulator_ns_cap` | $`n_s \le 1.0625`$ |
+| `emulator_w_cap` | $`w_0 \ge -1.35`$ |
+| `emulator_w0pwa_cap` | $`w_0 + w_a \le -0.7`$ |
 
 The Fisher matrix, its bounded samples, the contours and the focused
 points therefore stay inside the emulator range. Other sampled
@@ -1894,6 +2153,8 @@ one massive neutrino species with $`\sum m_\nu=0.06`$ eV. The CAMB
 reference route uses the MCMC CAMB controls 1.05/10/10; the EMUL2
 candidate has no CAMB provider. All 100 matched comparisons were finite and
 inside the support and $`\sigma_8`$ cuts. Each row contains 25 draws.
+
+**Table 19.** EMUL2 against CAMB: the distance at the 25 broad and the 25 focused draws of each probe.
 
 | Probe and draws | Median $`\Delta\chi^2`$ | Maximum $`\Delta\chi^2`$ | Draws with $`\Delta\chi^2<0.2`$ | Draws with $`\Delta\chi^2<1`$ |
 | --- | ---: | ---: | ---: | ---: |
@@ -1957,33 +2218,41 @@ python -m pytest projects/desy1xplanck/tests/data_vector/test_emul2.py -k e5
 ### Running the comparison <a name="emulator_running"></a>
 
 Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
-(`source start_cocoa.sh`). Set the threads as in Step :two: of
-[Running the tests](#run_tests).
-The installed emulator code and trained models are used by default. For
-separate candidate checkouts, use the following commands. The nonlinear
-files must exist under `emulmps/w0wa_mead2020/` in the selected data
-checkout.
+(`source start_cocoa.sh`).
+The installed emulator code and trained models are used by default.
+Steps :two: and :three: select separate candidate checkouts. The
+nonlinear files must exist under `emulmps/w0wa_mead2020/` in the
+selected data checkout.
 
-**Step :one:**: select the candidate code checkout.
+**Step :one:**: Set four OpenMP threads and one BLAS thread. The driver
+keeps BLAS at one thread and sets TensorFlow before importing the
+numerical libraries. The comparison measures no times.
+
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:** (optional): Select the candidate code checkout.
 
 ```bash
 export EMULATOR_CODE_DIR=/path/to/candidate_code
 ```
 
-**Step :two:**: select the candidate model-data checkout.
+**Step :three:** (optional): Select the candidate model-data checkout.
 
 ```bash
 export EMULATOR_DATA_DIR=/path/to/emulators_data_lcdm
 ```
 
-**Step :three:**: choose the OpenMP thread count. The driver keeps BLAS
-at one thread and sets TensorFlow before importing the numerical libraries.
-
-```bash
-export OMP_NUM_THREADS=4
-```
-
-**Step :four:**: run the comparison.
+**Step :four:**: Run the comparison.
 
 ```bash
 python projects/desy1xplanck/tests/compare_emulator_camb.py --advisory
@@ -2072,6 +2341,8 @@ python projects/desy1xplanck/tests/compare_emulator_camb.py --plot-only /path/to
 reference of one benchmark. It runs the [quick FoM screen](#fom-convergence)
 and then draws both point tables with their recorded seeds:
 
+**Table 20.** The two point tables of a saved reference and how the run draws each.
+
 | Table | How the run draws it |
 | --- | --- |
 | `prior_25_joint.txt` | 25 joint prior draws, generator seed 137 + index, inside the test box (support caps included), with $`\Omega_b h^2 < 0.035`$, inside the EMUL2 support cuts and with CAMB $`\sigma_8`$ in $`[0.6, 1.0]`$ |
@@ -2089,30 +2360,48 @@ reports 0.0823% for that pair. The other two FoM pairs are reported in
 the [ladder table](#fom_ladder_results). Both Fisher references remain
 approximate because these checks do not bound errors in unrefined columns.
 
-Use the activated `Cocoa/` directory and the thread settings of
-[FoM convergence](#fom-convergence). The commands below use the macOS
-launcher; on Linux, use the `mpirun` options of that section.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`).
 
-**Step :one:**: Compute a candidate reference for one benchmark.
+**Step :one:**: Set four OpenMP threads and one BLAS thread. The
+calibration measures no times; set the count per MPI rank.
 
-- shear
+- Linux
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+
+**Step :two:**: Compute a candidate reference for one benchmark. The
+commands show cosmic shear; for 6×2pt, write `--probe 6x2pt` and end
+the output folder with `6x2pt` instead of `shear`.
+
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 2 --oversubscribe \
+        --mca pml ob1 --mca btl vader,tcp,self \
+        --bind-to core:overload-allowed --map-by numa:pe="${OMP_NUM_THREADS}" \
+        python -m mpi4py projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
+        --probe shear --save-fisher-contours \
+        --output projects/desy1xplanck/chains/fisher_reference_candidate/shear
+
+- macOS (arm)
 
       mpirun -n 2 --bind-to none python -m mpi4py \
         projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
         --probe shear --save-fisher-contours \
         --output projects/desy1xplanck/chains/fisher_reference_candidate/shear
 
-- 6×2pt
-
-      mpirun -n 2 --bind-to none python -m mpi4py \
-        projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
-        --probe 6x2pt --save-fisher-contours \
-        --output projects/desy1xplanck/chains/fisher_reference_candidate/6x2pt
-
 The run writes the candidate to `reference/` inside the output folder;
 `tests/fisher_reference/` is not changed.
 
-**Step :two:**: Review the candidate's tables and contours, then replace
+**Step :three:**: Review the candidate's tables and contours, then replace
 the files of the benchmark's folder under `tests/fisher_reference/` with
 them.
 
@@ -2127,6 +2416,8 @@ with early exit off, as recorded in the [shear](../fisher_reference/numerical_se
 and [6×2pt](../fisher_reference/6x2pt/numerical_settings.txt) settings; they
 are separate from the forecast setting selected here.
 
+**Table 21.** The MCMC settings of the examples and the settings of the Fisher forecasts.
+
 | Control | Examples (MCMC) | Fisher |
 | --- | ---: | ---: |
 | CosmoLike `accuracyboost` | 1 | 2 |
@@ -2134,7 +2425,7 @@ are separate from the forecast setting selected here.
 | CosmoLike `nonlimber_accuracyboost` (galaxy clustering) | 1 | 16 |
 | CAMB `AccuracyBoost` | 1.05 | 2 |
 | CAMB `k_per_logint` | 10 | 50 |
-| Non-Limber early exit (`nonlimber_tolerance_gg`, `_gs`) | 0.002, 0.01 | off (0, 0) |
+| Non-Limber early exit (`nonlimber_tolerance_gg`, `nonlimber_tolerance_gs`) | 0.002, 0.01 | off (0, 0) |
 
 **How the ladder differs from the examples.** The first joint rung raises
 the CosmoLike controls and CAMB together (CAMB `AccuracyBoost` 1.05 → 2
@@ -2145,7 +2436,7 @@ puts steps into the finite-difference derivatives
 
 ### FoM changes along the ladder <a name="fom_ladder_results"></a>
 
-The `--ladder` runs fill the table below. Each run gives three FoM
+The `--ladder` runs fill Table 22. Each run gives three FoM
 targets from one Fisher matrix: $`(w_0,w_a)`$; $`(10^9 A_s,\Omega_m)`$
 with $`w_0,w_a`$ marginalized; and $`(10^9 A_s,\Omega_m)`$ in ΛCDM, with
 $`w_0=-1`$, $`w_a=0`$ fixed. Every ladder rung, Default included, runs with the early
@@ -2154,6 +2445,8 @@ measures only the accuracy controls. The ladder raises CAMB and
 CosmoLike together, so the table does not separate CAMB's own share. A
 negative entry means the coarser setting overestimates the FoM. The last
 step, between the two highest rungs, decides the pass (below 1%).
+
+**Table 22.** Estimated FoM change between consecutive rungs of each ladder; a negative entry means the coarser setting overestimates the FoM.
 
 | Probe | FoM pair | Examples (early exit off) → Fisher setting | Fisher setting → next rung | Last step |
 | --- | --- | ---: | ---: | ---: |
@@ -2168,7 +2461,7 @@ The [shear ladder](figures/fom_ladder_shear/fom_accuracy.tsv) and
 [6×2pt ladder](figures/fom_ladder_6x2pt/fom_accuracy.tsv) include all
 rungs, effective settings, selected derivative columns and verdicts.
 Shear selects rung 1; 6×2pt selects joint rung 3 after two radial-only
-rungs. Both selected rungs use the Fisher settings in the table above.
+rungs. Both selected rungs use the Fisher settings of Table 21.
 The last two higher rungs pass for all three targets in both probes.
 These are selected-column estimates; noise in unrefined columns and
 smooth derivative shifts remain unmeasured.
@@ -2178,16 +2471,21 @@ smooth derivative shifts remain unmeasured.
 The figure of merit (FoM) measures how tightly the forecast constrains
 $`w_0`$ and $`w_a`$ after the nuisance parameters are allowed to vary.
 This CAMB test uses the ordinary accuracy and physical prescription of each
-benchmark to build one full local Fisher matrix. The figure of merit is
-$`1/\sqrt{\det C_{w_0,w_a}}`$, with nuisance parameters marginalized in the
-Gaussian approximation. The sampled pair $`w_0,w_0+w_a`$ has the same ellipse
+benchmark to build one full local Fisher matrix $`F`$. The figure of merit
+is $`1/\sqrt{\det S_{w_0 w_a}}`$, where $`S = F^{-1}`$ and $`S_{w_0 w_a}`$ is
+its $`2\times2`$ block for $`w_0`$ and $`w_a`$, with nuisance parameters
+marginalized in the Gaussian approximation. The other two targets of
+Table 22 use the block of their own pair. The sampled pair $`w_0,w_0+w_a`$ has the same ellipse
 area. Gaussian prior curvature enters the Fisher matrix, and prior bounds
 limit the stencil positions.
 
 **Mechanism.** The test disables non-Limber early exit throughout the
 baseline and every refinement. It computes the full derivative matrix at
-the default accuracy. Fourth differences of the five predictions used
-for each derivative estimate numerical noise. By default, the step is 2.5%
+the default accuracy. The fourth difference of the five predictions
+used for each derivative estimates the numerical noise $`\sigma`$ of one
+prediction, as the section
+[The non-Limber early-exit tolerance checks](#nonlimber_tolerance)
+writes out. By default, the step is 2.5%
 of a nonzero fiducial magnitude or one tenth of the proposal width at
 zero. The [saved reference](../fisher_reference/reference.json) records
 absolute photo-z steps of 0.0036, 0.0030, 0.0022 and 0.0034 for source
@@ -2201,16 +2499,20 @@ predicted data vector with respect to all cosmological and nuisance
 parameters. With data covariance $`C`$ and Gaussian-prior precision $`P`$,
 the default calculation gives $`F_0=D^{\mathsf T}C^{-1}D+P`$,
 $`S=F_0^{-1}`$ and $`\mathrm{FoM}=[\det S_{ww}]^{-1/2}`$. Here $`w`$
-denotes the dark-energy pair; taking its 2×2 block from the **full
-inverse** $`S`$ includes the marginalization over the other parameters.
+labels the two parameters of the target pair (for the CPL target,
+$`w_0`$ and $`w_a`$); taking its 2×2 block from the **full inverse**
+$`S`$ includes the marginalization over the other parameters.
 
 The noise model assigns an average diagonal Fisher contribution
-$`a_j=\langle e_j^{\mathsf T}C^{-1}e_j\rangle`$ to derivative $`j`$, where
-$`e_j`$ is the derivative error. To first order the FoM then changes by
+$`a_j=\langle e_j^{\mathsf T}C^{-1}e_j\rangle`$ to derivative $`j`$. Here
+$`j`$ runs over all sampled parameters, $`e_j`$ is the numerical error of
+the derivative with respect to parameter $`j`$, and $`\langle\cdot\rangle`$
+is the average over noise realizations. To first order the FoM then changes by
 $`\delta\ln\mathrm{FoM}\simeq\frac12\sum_j R_j^2\,a_j\,\sigma_j^2`$,
 with $`\sigma_j^2=S_{jj}`$ the marginalized variance of parameter $`j`$ and
 $`R_j^2=S_{j,w}S_{ww}^{-1}S_{w,j}/\sigma_j^2`$ the fraction of that variance
-shared with the dark-energy pair. Noise therefore matters most in the
+shared with the target pair. The factor $`\frac12`$ comes from the
+square root in the FoM. Noise therefore matters most in the
 derivatives with large weights $`R_j^2\sigma_j^2`$; the test refines only
 those selected derivatives at each higher setting.
 
@@ -2222,8 +2524,9 @@ F_q \simeq F_0 + \mathrm{diag}(a_q), \qquad S_q = F_q^{-1}.
 
 Here $`F_0`$ is the full default Fisher matrix, and each entry in
 $`a_q`$ is a fourth-difference estimate of the noise for one selected
-derivative at setting $`q`$, weighted by the inverse data covariance. The FoM
-uses the dark-energy block of $`S_q`$. All refinements reevaluate the
+derivative at setting $`q`$, weighted by the inverse data covariance;
+$`\mathrm{diag}(a_q)`$ holds them on the diagonal and zero for the other
+columns. The FoM uses the target-pair block of $`S_q`$. All refinements reevaluate the
 same selected derivatives. Their noise estimates use the same selection
 at the default and higher settings. The reported estimate evaluates these
 small matrices directly, not the first-order formula above: the FoM ratio
@@ -2250,8 +2553,10 @@ All Fisher derivatives run with both non-Limber early-exit tolerances
 set to zero when the interface supports them. This keeps a small
 parameter shift from changing where a projection stops. Ordinary
 emulator and CAMB comparison vectors use the benchmark tolerances.
-The screen reports the three targets of the measured FoM table and
-passes only when every target passes.
+The screen reports the three targets of Table 22 and passes only when
+every target passes. Table 23 lists its four settings.
+
+**Table 23.** The four settings of the quick screen.
 
 | Control | Default | Higher | Highest | Highest+1 |
 | --- | ---: | ---: | ---: | ---: |
@@ -2260,8 +2565,10 @@ passes only when every target passes.
 | CAMB `AccuracyBoost` | 1.05 | 2 | 3 | 4 |
 | CAMB `k_per_logint` | 10 | 50 | 75 | 100 |
 
-The HMCode2020 screens for shear and 6×2pt pass all three FoM targets. Their
-estimated changes from Highest to Highest+1 are:
+The HMCode2020 screens for shear and 6×2pt pass all three FoM targets.
+Table 24 gives their estimated changes from Highest to Highest+1.
+
+**Table 24.** Estimated FoM change from Highest to Highest+1 in the quick screen.
 
 | FoM target | Shear change [%] | 6×2pt change [%] |
 | --- | ---: | ---: |
@@ -2280,24 +2587,22 @@ Choose `--probe shear` (default) or `--probe 6x2pt`.
 ### Running the FoM checks <a name="fom_running"></a>
 
 Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
-(`source start_cocoa.sh`). Set the threads as in Step :two: of
-[Running the tests](#run_tests).
+(`source start_cocoa.sh`).
 
-**Step :one:**: Set four OpenMP threads and one BLAS thread per rank.
+**Step :one:**: Set four OpenMP threads and one BLAS thread per rank. The
+FoM checks measure no times.
 
 - Linux
 
-      export OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE \
-        OMP_PROC_BIND=close OMP_PLACES=cores \
-        OPENBLAS_NUM_THREADS=1 \
-          OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 - macOS (arm)
 
-      export OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE \
-        OMP_PROC_BIND=disabled OMP_PLACES=cores \
-        OPENBLAS_NUM_THREADS=1 \
-          OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 **Step :two:**: Run the check with two MPI ranks.
 
@@ -2316,26 +2621,88 @@ Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
 The run directory contains `fisher/fom_accuracy.tsv`, the effective
 settings, and the measured and omitted columns.
 
-**Step :three:**: Run the ladders behind the measured FoM table, one per probe,
-with fresh `--output` folders. Each run writes its rung table to
-`fisher/fom_accuracy.tsv`. The commands below use the macOS launcher; on
-Linux, use the `mpirun` options of Step 2.
+**Step :three:**: Run the ladders behind Table 22, one per probe, with
+fresh `--output` folders. Each run writes its rung table to
+`fisher/fom_accuracy.tsv`. The commands show cosmic shear; for 6×2pt,
+write `--probe 6x2pt --ladder radial_then_joint` and end the output
+folder with `6x2pt` instead of `shear`.
 
-- shear
+- Linux
+
+      "${CONDA_PREFIX}"/bin/mpirun -n 2 --oversubscribe \
+        --mca pml ob1 --mca btl vader,tcp,self \
+        --bind-to core:overload-allowed --map-by numa:pe="${OMP_NUM_THREADS}" \
+        python -m mpi4py projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
+        --probe shear --ladder joint \
+        --output projects/desy1xplanck/chains/fom_ladder/shear
+
+- macOS (arm)
 
       mpirun -n 2 --bind-to none python -m mpi4py \
         projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
         --probe shear --ladder joint \
         --output projects/desy1xplanck/chains/fom_ladder/shear
 
-- 6×2pt
-
-      mpirun -n 2 --bind-to none python -m mpi4py \
-        projects/desy1xplanck/tests/check_fom_convergence.py --mpi \
-        --probe 6x2pt --ladder radial_then_joint \
-        --output projects/desy1xplanck/chains/fom_ladder/6x2pt
-
 ## Appendix <a name="appendix"></a>
+
+## :interrobang: FAQ: What do the terms of this guide mean? <a name="terms"></a>
+
+- **Tomographic bins**: the galaxies split into redshift bins, four
+  source bins (whose shapes are measured) and six lens bins (whose
+  positions are counted).
+- **Probes**: the blocks of the data vector. $`\xi_\pm(\theta)`$ (cosmic
+  shear) correlate the shapes of source galaxies in two source bins;
+  $`\gamma_t(\theta)`$ (galaxy–shear, or galaxy–galaxy lensing) is the
+  tangential shear of source galaxies around lens galaxies; $`w(\theta)`$
+  (galaxy clustering) correlates the positions of lens galaxies. The
+  Planck PR4 map of CMB lensing adds its cross-correlations with the
+  lens galaxy density (galaxy × CMB lensing, gk) and with the source
+  shear (shear × CMB lensing, ks), and its auto-spectrum bandpowers
+  (CMB-lensing auto, kk).
+- **Cosmic shear, 2×2pt, 3×2pt, 6×2pt**: the likelihoods. Cosmic shear
+  uses $`\xi_\pm`$; 2×2pt uses $`\gamma_t`$ and $`w(\theta)`$; 3×2pt uses all
+  three; 6×2pt adds the three CMB-lensing blocks.
+- **IA, NLA, TATT**: intrinsic alignments (IA) are the alignments of
+  galaxy shapes by the tidal field, which add to the lensing signal. NLA
+  (nonlinear alignment) models them with an amplitude (`DES_A1_1`) and a
+  redshift power-law index (`DES_A1_2`). TATT (tidal alignment and tidal
+  torquing) adds a tidal-torquing amplitude (`DES_A2_1`), its index
+  (`DES_A2_2`) and a density weighting (`DES_BTA_1`).
+- **Limber, non-Limber, FKEM**: the Limber approximation projects the
+  three-dimensional power spectrum with one wavenumber per distance; a
+  non-Limber projection keeps the integral over wavenumber, with
+  spherical Bessel functions. FKEM is the non-Limber method of Fang,
+  Krause, Eifler and MacCrann ([arXiv:1911.11947](https://arxiv.org/abs/1911.11947)).
+  The low-rank SVD engine is a second non-Limber method for galaxy
+  clustering. The section [The non-Limber checks](#nonlimber_checks)
+  compares them.
+- **Early exit**: below `lmax_nonlimber`, the non-Limber calculation of a
+  lens bin or a lens–source pair stops once it agrees with Limber within
+  a tolerance (`nonlimber_tolerance_gg`, `nonlimber_tolerance_gs`); the
+  section [The non-Limber early-exit tolerance checks](#nonlimber_tolerance)
+  explains it.
+- **HMCode2020, EE2**: HMCode2020 is CAMB's model of the nonlinear matter
+  power spectrum (`halofit_version: mead2020`); EE2, EuclidEmulator2, is
+  an emulator of the gravity-only nonlinear matter power spectrum.
+- **FAST-PT, CFASTPT**: the perturbation-theory calculation of the TATT
+  and one-loop galaxy-bias terms; FAST-PT is the Python implementation
+  and CFASTPT the C one (`IA_code: 0`).
+- **Focused and broad points**: focused points are joint draws of the
+  cosmological and nuisance parameters near the Fisher center; broad
+  points are draws across the prior (the section
+  [What the numerical selections measure](#numerical_selections)).
+- **MCMC and postprocessing settings**: the MCMC settings are the
+  numerical settings a chain (Markov chain Monte Carlo) runs with. The
+  postprocessing settings are stricter settings applied after the
+  chain, when its samples are evaluated again and reweighted (importance
+  sampling).
+- **w0waCDM, CPL**: ΛCDM with a dark-energy equation of state that
+  changes with the scale factor $`a`$, $`w(a) = w_0 + w_a(1 - a)`$, the
+  Chevallier–Polarski–Linder (CPL) form. ΛCDM is $`w_0 = -1`$, $`w_a = 0`$.
+  The w0wa examples sample $`w_0`$ and $`w_0 + w_a`$.
+- **FoM**: the figure of merit of a Fisher forecast, the inverse area of
+  the forecast ellipse of a parameter pair (the section
+  [What the FoM measures](#fom_definition)).
 
 ## :interrobang: FAQ: How do I run the tests on a cluster? <a name="hpc_mpi_accuracy"></a>
 
@@ -2351,10 +2718,12 @@ needs them.
 
 <a name="memory_estimate"></a>**Before you submit: check the memory.** The finest settings of the
 tests allocate large tables in every MPI rank (the warning in
-[Running the native integration check](#native_integration_running)).
+[Broad-prior stress points](#native_integration_broad)).
 `estimate_memory.py` (in CosmoLike's `shared_test_units/`) reads the project's test settings, without building a model or starting
 MPI, and prints the largest table estimate per rank and the total for
-each rank count you give, against the memory of the machine:
+each rank count you give, against the memory of the machine.
+
+**Step :one:**: Print the memory estimate of each rank count.
 
 ```bash
 python external_modules/code/cosmolike_core/shared_test_units/estimate_memory.py projects/desy1xplanck --ranks 1 4 10 18 --memory-gib 450
@@ -2378,14 +2747,16 @@ settings: run those steps on a cluster.
 source projects/desy1xplanck/tests/data_vector/check_end_to_end.sh
 ```
 
-**Step :two:**: Submit one job.
+**Step :two:**: Submit one job. Run one of these alternatives.
+
+With the saved Fisher inputs:
 
 ```bash
 sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch
 ```
 
-To recompute the Fisher summaries and run the FoM screens too, submit
-with `--with-fisher`:
+With the Fisher summaries recomputed and the FoM screens
+(`--with-fisher`):
 
 ```bash
 sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch --with-fisher
@@ -2400,11 +2771,13 @@ salloc --nodes=1 --ntasks=18 --ntasks-per-node=18 --ntasks-per-socket=9 \
   --cpus-per-task=5 --exclusive --mem=0 --time=24:00:00
 ```
 
-**Step :two:**: Set the ranks and threads. Keep the BLAS exports from
-Step :two: of [Running the tests](#run_tests).
+**Step :two:**: Set 18 MPI ranks, five OpenMP threads per rank and one
+BLAS thread.
 
 ```bash
-export COCOA_RANKS=18 OMP_NUM_THREADS=5
+export COCOA_RANKS=18 OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
+  OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
+  OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
 
 **Step :three:**: Start the run from `Cocoa/`.
@@ -2414,7 +2787,7 @@ source projects/desy1xplanck/tests/data_vector/run_end_to_end.sh --with-fisher
 ```
 
 **What you get.** Results go to
-`projects/desy1xplanck/chains/data_vector_tests/<job id>/`; the section
+`chains/data_vector_tests/<job id>/`; the section
 [How the run works](#how-the-run-works) explains the run folder,
 `summary.txt` and resuming.
 
@@ -2424,18 +2797,19 @@ The run folder holds every record and figure, so a laptop can read the
 results without the cluster.
 
 **Step :one:**: On the cluster, from the activated `Cocoa/` folder,
-pack the run folder and print its checksum (replace `JOB_ID` with the
-ID that `sbatch` prints).
+pack the run folder (replace `JOB_ID` with the ID that `sbatch` prints).
 
 ```bash
 tar -C projects/desy1xplanck/chains/data_vector_tests -cJf desy1xplanck_run_JOB_ID.tar.xz JOB_ID
 ```
 
+**Step :two:**: Print the checksum of the archive.
+
 ```bash
 sha256sum desy1xplanck_run_JOB_ID.tar.xz
 ```
 
-**Step :two:**: On the laptop, from the activated `Cocoa/` folder, copy
+**Step :three:**: On the laptop, from the activated `Cocoa/` folder, copy
 the archive (`HOST` is the cluster login and `PATH_TO_COCOA` its
 `Cocoa/` folder).
 
@@ -2443,14 +2817,14 @@ the archive (`HOST` is the cluster login and `PATH_TO_COCOA` its
 rsync -avP HOST:PATH_TO_COCOA/desy1xplanck_run_JOB_ID.tar.xz .
 ```
 
-**Step :three:**: Check that the checksum matches the one printed in
-Step one.
+**Step :four:**: Check that the checksum matches the one printed in
+Step :two:.
 
 ```bash
 shasum -a 256 desy1xplanck_run_JOB_ID.tar.xz
 ```
 
-**Step :four:**: Unpack it.
+**Step :five:**: Unpack it.
 
 ```bash
 mkdir -p projects/desy1xplanck/chains/data_vector_tests
@@ -2460,7 +2834,7 @@ mkdir -p projects/desy1xplanck/chains/data_vector_tests
 tar -C projects/desy1xplanck/chains/data_vector_tests -xJf desy1xplanck_run_JOB_ID.tar.xz
 ```
 
-The run is then at `projects/desy1xplanck/chains/data_vector_tests/JOB_ID/`.
+The run is then at `chains/data_vector_tests/JOB_ID/`.
 Git does not track `chains/`.
 
 
@@ -2470,9 +2844,11 @@ The snapshot-protection mechanism is described in
 the shared checks (the CosmoLike core README, section "Frozen references and the race check").
 This project's `frozen/` holds:
 
+**Table 25.** What this project's `frozen/` holds.
+
 | `frozen/` entry | holds |
 |---|---|
-| `frozen_config_example{1,2,2_2x2pt}.py` | the complete cobaya configuration as a yaml string, plus the exact evaluation point |
+| `frozen_config_example{1,2,2_2x2pt}.py` | the fully resolved Cobaya configuration as a yaml string, plus the exact evaluation point |
 | `data/` | the tests' own copy of the data vectors, covariance, n(z), and masks, plus the generated synthetic and TATT vectors (below) and the seven baryonic-feedback drift vectors |
 | `reference_chi2.json` | the six reference χ² values (three configurations, each with NLA and TATT) |
 | `nmodels_example2.npz` | the stored points and high-accuracy vectors of the [N-random-models check](#nmodels_check), written by `--nmodels` |
@@ -2524,7 +2900,8 @@ compares against.
 
 ## :interrobang: FAQ: Why does the non-Limber galaxy clustering use separable growth? <a name="gg_growth_fix"></a>
 
-Below $`\ell = 150`$ cosmolike's `C_cl_tomo` computes
+Below `lmax_nonlimber` (150 in this project), CosmoLike computes the
+non-Limber galaxy-clustering spectrum as
 
 ```math
 C_\ell = C_\ell^{\mathrm{FFTLog}}(P_{\mathrm{lin}})
