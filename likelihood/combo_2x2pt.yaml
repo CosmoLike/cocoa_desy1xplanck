@@ -32,11 +32,11 @@ nonlimber_accuracyboost: 1.0
 # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
 nonlimber_zmax: 4.0
 # pk_z_refinement: redshift sampling of P(k, z) in CosmoLike. CAMB (or the emulator)
-# gives P(k, z) at a few redshifts (140 for CAMB), joined by a cubic spline that
-# CosmoLike evaluates once per cosmology on a denser z grid, then interpolates
-# linearly. accuracyboost sets that grid's density and this integer multiplies it
-# (CAMB is unchanged). Fourier-space C_ell feel the interpolation error most:
-# roman_fourier uses 2, real-space projects 1
+# supplies a cubic spline. CAMB uses 210 redshifts with dz = 1/35 up to z = 5.
+# At accuracyboost 1 and pk_z_refinement 1 the internal grid matches CAMB's.
+# CosmoLike samples the spline on its internal grid and interpolates linearly
+# between nodes. This integer multiplies the number of internal intervals
+# without changing the redshifts requested from CAMB.
 pk_z_refinement: 1
 # pk_k_refinement: integer multiplier of the P(k, z) k nodes (1500 at accuracyboost 1)
 pk_k_refinement: 1

@@ -342,18 +342,19 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     )
     self.len_z_interp_2D = len(self.z_interp_2D)
 
-    # CAMB supplies 140 transfer redshifts with a break at z = 3.
-    # Sample its interpolator on the denser internal grid above.
+    # Request 210 CAMB redshifts with dz = 1/35 up to z = 5. This
+    # matches the internal grid at m = 1. Increasing m refines the
+    # internal grid without requesting extra redshifts from CAMB.
     self.z_interp_2D_camb = np.concatenate(
         (
             np.linspace(
                 0,
-                3.0,
-                105,
+                5.0,
+                175,
                 endpoint=False,
             ),
             np.linspace(
-                3.0,
+                5.0,
                 49.99,
                 35,
             ),
