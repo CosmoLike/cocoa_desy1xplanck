@@ -23,6 +23,11 @@ sys.path.insert(0, str(project/"interface"))
 sys.path.insert(0, str(project.parents[1]/"external_modules/code/CAMB"))
 
 import pytest
+
+# Retain pytest's assertion details in the shared test implementations.
+pytest.register_assert_rewrite("shared_test_units.covariance_suites")
+sys.path.insert(0, str(project.parents[1] / "external_modules/code/cosmolike_core"))
+from shared_test_units.worker_process import RANK_CPUS
 import cosmolike_desy1xplanck_interface as ci
 
 
