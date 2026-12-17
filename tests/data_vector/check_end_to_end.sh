@@ -85,6 +85,19 @@ check () {
 
   if ! (
       export OMP_NUM_THREADS=4
+      # Give BLAS and NumExpr one thread each, as in the batch job.
+      # The limits must be in place before Python imports NumPy.
+      export OPENBLAS_NUM_THREADS=1 OPENBLAS_DEFAULT_NUM_THREADS=1
+      export MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+
+      # Pytest can initialize MPI during collection, before any test runs.
+      # These direct Python calls have no mpirun to supply the Linux
+      # transport options used by run_end_to_end.sh.
+      if [ "$(uname -s)" = "Linux" ]; then
+        unset OMPI_MCA_btl_tcp_if_include
+        export OMPI_MCA_pml=ob1 OMPI_MCA_btl=vader,tcp,self
+      fi
+
       export COBAYA_NOMPI=1
       export COCOA_TEST_YAMLS="${YAMLS:?}"
       "$@"
