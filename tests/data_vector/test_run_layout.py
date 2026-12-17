@@ -38,11 +38,15 @@ def test_survey_layout_on_resume(
     shutil.copyfile(source / "run_uofa.sbatch", scripts / "run_uofa.sbatch")
     shared_path = Path("external_modules/code/cosmolike_core/shared_test_units")
     helper = source.parents[3] / shared_path / "run_joint_refinement.sh"
+    draw_helper = source.parents[3] / shared_path / "verify_survey_draws.sh"
     shared = root / shared_path
     shared.mkdir(parents=True)
     shutil.copyfile(helper, shared / helper.name)
+    shutil.copyfile(draw_helper, shared / draw_helper.name)
     (shared / "rank_entry.py").write_text(
-        'import sys\nassert "--check-record" in sys.argv\n'
+        'import sys\n'
+        'assert "--check-record" in sys.argv or "verify-draws" in sys.argv\n'
+        'print(" ".join(sys.argv))\n'
     )
     batch = (scripts / "run_uofa.sbatch").read_text().splitlines()
     assert "#SBATCH --ntasks=18" in batch
@@ -129,6 +133,7 @@ def test_survey_layout_on_resume(
     )
     for name in completed[:3]:
         assert not (logs / f"{name}.log").exists()
+    assert "verify-draws" in (logs / "survey_draws_verify.log").read_text()
     for name in (
         "worker_preflight",
         "projections_3x2pt",

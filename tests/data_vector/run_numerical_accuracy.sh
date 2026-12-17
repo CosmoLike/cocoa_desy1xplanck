@@ -12,11 +12,12 @@ ACCURACY="${DATA_VECTOR_DIR:?}/test_accuracy.py"
 STEP_THREADS="${THREADS:?}"
 
 if begin_stage 1 "samples"; then
+  source "${CORE_DIR:?}/shared_test_units/verify_survey_draws.sh" || return 1
   if [ "${WITH_FISHER}" = 1 ]; then
     source "${DATA_VECTOR_DIR:?}/run_fisher_summaries.sh" || return 1
   fi
 
-  run_step survey_draws 1 "${SURVEY:?}" draw \
+  run_step survey_draws "${RANKS:?}" "${SURVEY:?}" draw --mpi \
     || { error "STEP FAILED: survey_draws"; return 1; }
 fi
 
