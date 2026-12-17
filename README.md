@@ -288,6 +288,8 @@ BLAS limits before importing numerical libraries.
 
 ### Hybrid example files <a name="emul2_example_files"></a>
 
+**Table 1.** Hybrid example files of the two configurations.
+
 | Example | Configuration 1 | Configuration 2 |
 |---|---|---|
 | Fixed evaluation | [EXAMPLE_EMUL2_EVALUATE1.yaml](EXAMPLE_EMUL2_EVALUATE1.yaml) | [EXAMPLE_EMUL2_EVALUATE2.yaml](EXAMPLE_EMUL2_EVALUATE2.yaml) |
@@ -684,9 +686,11 @@ source start_cocoa.sh
 jupyter notebook --no-browser --port=8888
 ```
 
-**Step :four:**: open the printed URL and choose a notebook below.
+**Step :four:**: open the printed URL and choose a notebook of Table 2.
 
 **Step :five:**: select **Kernel → Restart Kernel and Run All Cells**.
+
+**Table 2.** Example notebooks and their contents.
 
 | Notebook | Contents |
 |---|---|
@@ -730,6 +734,8 @@ document every argument and array layout.
     nw.configure(lmax=75000)                  # the notebook's yaml values
     nw.init_cosmolike(CLprobe="xi", with_data=True)
     nw.get_chi2(omegam=0.31)
+
+**Table 3.** The functions of the notebook wrappers and what each returns.
 
 | function | returns |
 |---|---|
@@ -797,10 +803,12 @@ the test guides state what each check verifies.
 
 ## FAQ: Which prior cuts do the examples apply? <a name="accuracy_prior_cuts"></a>
 
-Every example keeps its priors inside the box below, which the unit tests
+Every example keeps its priors inside the box of Table 4, which the unit tests
 also use for their parameter points. The EMUL2 examples (the hybrid
 emulator) add tighter limits on $`w_0`$ and $`w_0+w_a`$. The neutrino mass
 is fixed at $`\Sigma m_\nu = 0.06`$ eV.
+
+**Table 4.** Prior box of the CAMB and EMUL2 examples.
 
 | Parameter | CAMB examples | EMUL2 examples |
 | --- | --- | --- |
@@ -833,10 +841,12 @@ spectrum. The examples use `non_linear_emul: 2`, CAMB's HMCode2020. Option 1
 multiplies the linear spectrum by the EuclidEmulator2 boost
 ([Euclid Collaboration: Knabenhans et al. 2021](https://arxiv.org/abs/2010.11288)).
 
-EuclidEmulator2 accepts only the parameter box of its training simulations,
-which is much narrower than the
+EuclidEmulator2 accepts only the parameter box of its training simulations
+(Table 5), which is much narrower than the
 [example priors](#accuracy_prior_cuts). Before you set
-`non_linear_emul: 1`, put every sampled prior inside this box:
+`non_linear_emul: 1`, put every sampled prior inside the box of Table 5.
+
+**Table 5.** Parameter box of EuclidEmulator2.
 
 | Parameter | EuclidEmulator2 range |
 | --- | --- |
