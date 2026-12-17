@@ -253,26 +253,22 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.theta_max_arcmin = ini.float("theta_max_arcmin")
 
     # ------------------------------------------------------------------------
-    # z_interp_1D: the redshift nodes of the comoving distance chi(z) and of
-    # the growth table handed to cosmolike (set_cosmo_related). Three
-    # uniform blocks: [0, 3) holds the galaxy n(z) (the source n(z) file
-    # ends at z = 2.99); [3, 50.1) covers the CMB-lensing line-of-sight
-    # integrals, which cosmolike starts at z = 40 (limits.a_min = 1/41 in
-    # cosmolike/structs.c); [1070, 1100] brackets z = 1090, where cosmolike
-    # places the CMB source plane (chi(a = 1/1091) in g_cmb,
-    # cosmolike/redshift_spline.c). At accuracyboost 1, tmp = 1250 and the
-    # blocks hold 1000, 500 and 125 nodes.
+    # Distance and growth need a uniform grid through the galaxy kernels.
+    # Scale the interval count with redshift to preserve the low-z spacing.
+    # The other two blocks cover the high-z tail and recombination.
     tmp=int(1000 + 250*self.accuracyboost)
+    intervals_per_three = max(100, int(0.80 * tmp))
+    dense_intervals = int(np.ceil(5.0 * intervals_per_three / 3.0))
     self.z_interp_1D = np.concatenate(
         (
             np.linspace(
                 0.0,
-                3.0,
-                max(100,int(0.80*tmp)),
+                5.0,
+                dense_intervals,
                 endpoint=False,
             ),
             np.linspace(
-                3.0,
+                5.0,
                 50.1,
                 max(100,int(0.40*tmp)),
                 endpoint=False,
