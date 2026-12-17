@@ -1,7 +1,4 @@
-Weighted bounded Fisher draws; count=25; seed=10137.
-Joint cosmology and nuisance draws from the bounded Fisher Gaussian.
-0.2 < Omega_m < 0.475; 0.89 <= ns <= 1.04; 1e9 As <= 3.5; omegabh2 < 0.035; no selection on emulator error.
-Matched EMUL2 support cuts before weighted selection: ['emulator_ns_cap', 'emulator_omegabh2_cap', 'emulator_w0pwa_cap', 'emulator_w_cap'].
-CAMB sigma8 in [0.6, 1.0]; discarded 0 weighted candidates.
-Bounded sample SHA-256: f180ef333d71122061d3c039d5bd6025a29148a181b9eca2d528d6c3de18dcc7.
-Both theories evaluate every saved coordinate at the same value.
+Gaussian Fisher draws; 13 inside the joint 68% region (r2 <= 20.230378) and 12 between 68% and 95% (r2 <= 28.869299); seed=10137.
+row = center + L g with C = L L^T the bounded Fisher covariance; chi2 dimension 18.
+Cuts in order: Fisher bounds; 0.2 < Omega_m < 0.475, 0.89 <= ns <= 1.04, 1e9 As <= 3.5; omegabh2 < 0.035; benchmark hard priors; EMUL2 support ['emulator_ns_cap', 'emulator_omegabh2_cap', 'emulator_w0pwa_cap', 'emulator_w_cap']; strict finite CAMB sigma8 in [0.6, 1.0].
+No selection on emulator error. Both theories evaluate every saved coordinate at the same value.
