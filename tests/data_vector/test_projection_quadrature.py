@@ -55,7 +55,7 @@ sys.path.insert(
     0,
     str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
 )
-from shared_test_units.probe_quadrature_suite import (
+from shared_test_units.small_suites import (
     invalid_probe_quadrature_factor,
     probe_quadrature_round_trip,
 )

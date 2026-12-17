@@ -1,7 +1,7 @@
 """Check this project's covariance adapter with the shared forecast check.
 
 The check is check_project_forecast of the shared module
-shared_test_units/covariance.py (in cosmolike_core). With this project's
+shared_test_units/covariance_fom_and_checks.py (in cosmolike_core). With this project's
 survey adapter (under covariance/) it verifies the full layout lengths
 of both measurement spaces, that a refinement of the accuracy keeps
 the measurement bins fixed, that the G, SSC, cNG and total matrices of
@@ -24,7 +24,7 @@ from pathlib import Path
 import sys
 
 # parents[2] of this file is the project folder and its parents[1] is
-# Cocoa/: the shared core (shared_test_units.covariance), the compiled
+# Cocoa/: the shared core (shared_test_units.covariance_fom_and_checks), the compiled
 # module (interface/) and the survey adapter (covariance/) go first on
 # the module search path.
 project = Path(__file__).resolve().parents[2]
@@ -32,7 +32,7 @@ sys.path.insert(0, str(project.parents[1]/"external_modules/code/cosmolike_core"
 sys.path.insert(0, str(project/"interface"))
 sys.path.insert(0, str(project/"covariance"))
 
-from shared_test_units.covariance import check_project_forecast
+from shared_test_units.covariance_fom_and_checks import check_project_forecast
 import cosmolike_desy1xplanck_interface as ci
 import desy1xplanck_covariance as survey
 

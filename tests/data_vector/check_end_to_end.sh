@@ -167,9 +167,7 @@ check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   -o addopts= \
   -p no:cacheprovider \
   -q \
-  "${CORE_DIR:?}/shared_test_units/tests/test_nonlimber_joint.py" \
-  "${CORE_DIR:?}/shared_test_units/tests/test_joint_inputs.py" \
-  "${CORE_DIR:?}/shared_test_units/tests/test_joint_sequence.py" \
+  "${CORE_DIR:?}/shared_test_units/tests/test_fisher_and_nonlimber.py" \
   "${CORE_DIR:?}"/shared_test_units/tests/test_survey_*.py
 
 check "${PYTHON:?}" -m pytest \

@@ -26,7 +26,22 @@ from shared_test_units.suites import nmodels_current_info
 import cosmolike_desy1xplanck_interface as ci
 
 
-def measure(output: Path, finer_local: int | None = None) -> None:
+def measure(
+    output: Path,  # fresh folder for the point table and summary
+    finer_local: int | None = None,  # optional local radial factor
+) -> None:
+    """Score level 10 against the saved broad reference at all 50 points.
+
+    The optional finer pass tests whether raising each local radial node
+    multiplier changes the distance to the saved refined prediction.
+
+    Arguments:
+      output      = fresh folder for the point table and summary record.
+      finer_local = optional local multiplier, either 2 or 4.
+
+    Side effects:
+      Write level10_vs_refined.tsv and summary.json in output.
+    """
     u.require_cocoa_environment()
     u.verify_frozen()
     source = Path(u.TESTS_DIR) / "frozen/nmodels_example2.npz"
@@ -53,6 +68,8 @@ def measure(output: Path, finer_local: int | None = None) -> None:
     scores = []
     seconds = []
     level10_vectors = []
+    # Reuse one Cobaya model for all 50 cosmologies. Each vector is read
+    # after logposterior has loaded that point into the native interface.
     with u.make_model(trial) as model:
         for index, row in enumerate(values):
             point = dict(zip(names, map(float, row), strict=True))
@@ -78,6 +95,8 @@ def measure(output: Path, finer_local: int | None = None) -> None:
     finer_scores = None
     reference_drift = None
     if finer_local is not None:
+        # The saved reference retains its own controls; this separate
+        # model raises all six radial multipliers to measure local drift.
         finer = deepcopy(refined)
         for key in (
             "integration_accuracy_ss", "integration_accuracy_gs",

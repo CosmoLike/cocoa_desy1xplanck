@@ -16,8 +16,8 @@ sys.path.insert(0, str(PROJECT / "interface"))
 
 # Record the rank CPU mask before loading the native OpenMP runtime.
 from shared_test_units.worker_process import RANK_CPUS
-from shared_test_units.covariance_suites import survey_inputs
-from shared_test_units.covariance_suites.survey_inputs import panel_edges
+from shared_test_units.covariance_suites import survey_and_cli as survey_inputs
+from shared_test_units.covariance_suites.survey_and_cli import panel_edges
 import cosmolike_desy1xplanck_interface as ci
 
 AREA_DEG2 = 4143.0

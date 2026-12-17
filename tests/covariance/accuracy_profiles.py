@@ -1,4 +1,12 @@
-"""Map measured DES Y3 × Planck optical inputs to five covariance trials."""
+"""Map measured DES Y3 × Planck optical inputs to five covariance trials.
+
+The ordinary and postprocessing endpoints define the covariance
+accuracy ladder; separate halo trials refine mass integration.
+The shared profile reader applies these project controls. From
+Cocoa/, inspect them through the small profile test:
+
+  python -m pytest projects/desy1xplanck/tests/covariance/test_fom_accuracy.py
+"""
 
 from hashlib import sha256
 import json

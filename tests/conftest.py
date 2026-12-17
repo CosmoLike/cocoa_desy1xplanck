@@ -72,5 +72,5 @@ def pytest_collection_modifyitems(config, items):
     """Keep each selected class and its shared fixture on one MPI rank."""
     if config.getoption("--mpi-classes"):
         from mpi4py import MPI
-        from shared_test_units.mpi_pytest import distribute_classes
+        from shared_test_units.worker_process import distribute_classes
         distribute_classes(config=config, items=items, comm=MPI.COMM_WORLD)

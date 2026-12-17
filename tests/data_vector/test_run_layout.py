@@ -1,4 +1,14 @@
-"""Exercise the DES × Planck batch layout with a local command recorder."""
+"""Exercise the DES × Planck survey run layout with a local command recorder.
+
+The run script divides the survey's probes into MPI steps and resumes from
+saved progress. This test builds an isolated Cocoa-shaped directory and uses
+small local command stand-ins to inspect the requested ranks, threads and
+restart behavior. It does not evaluate a cosmology.
+
+Run from Cocoa/ with the Cocoa environment active:
+
+    python -m pytest projects/desy1xplanck/tests/data_vector/test_run_layout.py
+"""
 
 import json
 import os
@@ -43,7 +53,7 @@ def test_survey_layout_on_resume(
     shared.mkdir(parents=True)
     shutil.copyfile(helper, shared / helper.name)
     shutil.copyfile(draw_helper, shared / draw_helper.name)
-    (shared / "rank_entry.py").write_text(
+    (shared / "worker_process.py").write_text(
         'import sys\n'
         'assert "--check-record" in sys.argv or "verify-draws" in sys.argv\n'
         'print(" ".join(sys.argv))\n'

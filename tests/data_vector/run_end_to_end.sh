@@ -449,15 +449,15 @@ run_step () {
 
   # Capture the rank's CPUs before a script or pytest plug-in loads OpenMP.
   # set -- WORDS replaces the arguments "$@" by WORDS. Here WORDS ends
-  # with the old "$@", so rank_entry.py goes in front of them; each rank
-  # starts rank_entry.py, which then runs the original script or module:
+  # with the old "$@", so worker_process.py goes in front of them; each rank
+  # starts worker_process.py, which then runs the original script or module:
   #   before: accuracy_run.py baseline
-  #   after:  rank_entry.py accuracy_run.py baseline
+  #   after:  worker_process.py accuracy_run.py baseline
   #   before: -m pytest -o addopts= ...
-  #   after:  rank_entry.py -m pytest -o addopts= ...
-  # (rank_entry.py is ${CORE_DIR}/shared_test_units/rank_entry.py, and
+  #   after:  worker_process.py -m pytest -o addopts= ...
+  # (worker_process.py is ${CORE_DIR}/shared_test_units/worker_process.py, and
   # the script names carry their folders too.)
-  set -- "${CORE_DIR:?}/shared_test_units/rank_entry.py" "$@"
+  set -- "${CORE_DIR:?}/shared_test_units/worker_process.py" "$@"
 
   # 2. %q quotes each argument, including a nested MPI launcher.
   {
@@ -815,14 +815,14 @@ if begin_stage 0 "checks"; then
 
   # A resumed job may have a new allocation. Check it on every start.
   run_step worker_preflight "${RANKS:?}" \
-    "${CORE_DIR:?}/shared_test_units/worker_preflight.py" "${PROJECT_DIR:?}" \
+    "${CORE_DIR:?}/shared_test_units/worker_process.py" --preflight "${PROJECT_DIR:?}" \
     --ranks "${RANKS:?}" --threads "${STEP_THREADS:?}" --directory "${RUN_DIR:?}" \
     || { error "STEP FAILED: worker_preflight"; return 1; }
 
   if [ "${SURVEY_THREADS}" != "${THREADS}" ]; then
     echo "Survey accuracy: ${SURVEY_RANKS} MPI ranks x ${SURVEY_THREADS} OpenMP threads"
     run_step survey_preflight "${SURVEY_RANKS}" \
-      "${CORE_DIR:?}/shared_test_units/worker_preflight.py" "${PROJECT_DIR:?}" \
+      "${CORE_DIR:?}/shared_test_units/worker_process.py" --preflight "${PROJECT_DIR:?}" \
       --ranks "${SURVEY_RANKS}" --threads "${SURVEY_THREADS}" --directory "${RUN_DIR:?}" \
       || { error "STEP FAILED: survey_preflight"; return 1; }
   fi
@@ -840,18 +840,12 @@ if begin_stage 0 "checks"; then
     -o addopts= \
     -q \
     -p no:cacheprovider \
-    "${CORE_DIR:?}/shared_test_units/tests/test_nonlimber_joint.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_joint_inputs.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_joint_sequence.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_worker_launches.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_matter_emulator_draws.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_survey_points.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_survey_joint.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_survey_joint_draws.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_survey_accuracy.py" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_shear_quadrature.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_fisher_and_nonlimber.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_workers_and_distribution.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_emulator_and_native.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_survey_pipeline.py" \
     "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_joint_shear_references" \
-    "${CORE_DIR:?}/shared_test_units/tests/test_reference_store.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_reference_and_output.py" \
     || { error "STEP FAILED: unit_tests"; return 1; }
 
   run_step survey_inputs 1 "${DATA_VECTOR_DIR:?}/accuracy_run.py" \

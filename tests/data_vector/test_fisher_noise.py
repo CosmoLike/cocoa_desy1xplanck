@@ -49,7 +49,7 @@ To run (from the Cocoa/ folder, cocoa environment active):
     python -m pytest ./projects/desy1xplanck/tests/data_vector/test_fisher_noise.py
 """
 
-from shared_test_units.fisher_noise_suite import (
+from shared_test_units.small_suites import (
     test_bounded_fisher_gaussian_keeps_coupled_amplitude_cut,
     test_bounded_fisher_gaussian_proposal_matches_truncated_normal,
     test_bounded_fisher_keeps_uniform_null_direction,

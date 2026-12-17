@@ -1,4 +1,10 @@
-"""Remeasure the six 6×2pt local integration controls at the frozen point."""
+"""Measure each 6x2pt integration control at the frozen example2 point.
+
+From Cocoa/, run:
+  python projects/desy1xplanck/tests/data_vector/measure_integration_probe_knobs.py --output new.tsv
+Use ``--help`` for the CLI. The TSV contains twelve prediction distances and
+frozen controls.
+"""
 
 import argparse
 from datetime import datetime, timezone
@@ -15,6 +21,7 @@ from test_accuracy import TestAccuracyAdvisory
 
 
 def run(output: Path):
+    """Measure all six controls at two multipliers and write a fresh TSV."""
     if output.exists():
         raise FileExistsError(output)
     TestAccuracyAdvisory.setUpClass()

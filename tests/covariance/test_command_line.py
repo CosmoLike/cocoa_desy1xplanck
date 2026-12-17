@@ -8,12 +8,16 @@ the function compute_covariance.py calls first; each test edits the
 shipped EXAMPLE_EVALUATE_COVARIANCE.yaml in memory, writes it into
 tmp_path (a fresh temporary folder pytest creates for every test that
 names it as an argument) and reads it back.
+
+Run from Cocoa/:
+
+  python -m pytest projects/desy1xplanck/tests/covariance/test_command_line.py
 """
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]/"external_modules/code/cosmolike_core"))
-from shared_test_units.covariance_suites.command_line import make_command_line_tests
+from shared_test_units.covariance_suites.survey_and_cli import make_command_line_tests
 
 
 from cobaya.yaml import yaml_dump, yaml_load_file
@@ -49,6 +53,7 @@ def check_gaussian(gaussian):
     assert gaussian["A1"] == [0.6]*4
 
 
+# Pytest discovers the returned tests at module scope.
 (
     test_fixed_cosmology_and_independent_boosts,
     test_separate_covariance_integration_levels,

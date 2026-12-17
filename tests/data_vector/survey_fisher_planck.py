@@ -1,4 +1,10 @@
-"""Compute a run-local LCDM Fisher reference for a DES Y3 x Planck probe."""
+"""Compute a run-local LCDM Fisher reference for a DES Y3 x Planck probe.
+
+From Cocoa/, run:
+  python projects/desy1xplanck/tests/data_vector/survey_fisher_planck.py --configuration benchmark.yaml --output run_dir --probe shear
+Use ``--help`` for the CLI; ``--probe`` also accepts ``3x2pt`` and ``6x2pt``.
+Use ``--mpi`` for multiple ranks. Results go to the output directory.
+"""
 
 import argparse
 from functools import partial
@@ -27,6 +33,7 @@ from shared_test_units import run_matter_emulator_prior_check
 
 
 def main():
+    """Parse the probe configuration and run its Fisher reference calculation."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--configuration", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

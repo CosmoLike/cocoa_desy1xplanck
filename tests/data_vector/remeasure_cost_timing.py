@@ -54,7 +54,7 @@ from shared_test_units.worker_process import run_worker
 import numpy as np
 
 import cocoa_test_utils as u
-from shared_test_units.accuracy_diagnostic import _measure
+from shared_test_units.accuracy_and_grid import _measure
 
 # The cases timed, in this order; each name is a key of the saved
 # diagnostic's "case_overrides". Positions 1 and 4 (level 10) and 0 and 5

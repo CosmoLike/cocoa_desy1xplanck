@@ -1,4 +1,12 @@
-"""Survey inputs for the shared MPI data-vector tests."""
+"""Survey inputs for the shared MPI data-vector tests.
+
+Each case names one likelihood and its active correlations. The driver
+checks the priors before drawing focused and broad rows, then distributes
+the comparisons across MPI ranks.
+From an activated Cocoa directory run
+
+    python projects/desy1xplanck/tests/data_vector/accuracy_run.py check
+"""
 
 from dataclasses import replace
 from pathlib import Path
@@ -8,7 +16,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 CORE = PROJECT.parents[1] / "external_modules/code/cosmolike_core"
 sys.path.insert(0, str(CORE))
 
-from shared_test_units.survey_accuracy import Case, main
+from shared_test_units.survey_driver import Case, main
 
 
 CASES = {

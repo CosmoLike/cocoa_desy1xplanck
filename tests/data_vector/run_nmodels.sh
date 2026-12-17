@@ -6,14 +6,14 @@ if [ -z "${RUN_DIR:-}" ]; then
   return 1
 fi
 
-run_step nmodels_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
+run_step nmodels_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_reporting.py" nmodels \
   prepare \
   --project "${PROJECT_DIR:?}" \
   --label 6x2pt \
   --run "${RUN_DIR:?}" \
   || { error "STEP FAILED: nmodels_prepare"; return 1; }
 
-run_step nmodels "${RANKS:?}" "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
+run_step nmodels "${RANKS:?}" "${CORE_DIR:?}/shared_test_units/survey_reporting.py" nmodels \
   measure \
   --project "${PROJECT_DIR:?}" \
   --label 6x2pt \

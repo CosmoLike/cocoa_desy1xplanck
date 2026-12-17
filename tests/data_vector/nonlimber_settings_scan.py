@@ -116,8 +116,8 @@ sys.path.insert(0, TESTS_DIR)
 import cocoa_test_utils as u
 
 import numpy as np
-from shared_test_units import nonlimber_scan_common as scan_helpers
-from shared_test_units.nonlimber_scan_common import (
+from shared_test_units import nonlimber_checks as scan_helpers
+from shared_test_units.nonlimber_checks import (
     apply_setting,
     compared_keys,
     format_number,
@@ -228,11 +228,13 @@ def project_relative(path):
 
 
 def prepare_environment():
+    """Check the Cocoa runtime and move to the root used by example YAMLs."""
     return scan_helpers.prepare_environment(
         u=u,
     )
 
 def build_model(info):
+    """Build the ordinary example model with its resolved Cobaya settings."""
     return scan_helpers.build_model(
         info=info,
         u=u,
@@ -242,6 +244,7 @@ def evaluate_point(
     model,  # the Cobaya model
     point,  # {sampled name: value}
 ):
+    """Load one stored cosmology into the model for native vector reads."""
     return scan_helpers.evaluate_point(
         model=model,
         point=point,
@@ -410,6 +413,7 @@ def check_camb_physics(
     info,  # the Cobaya input dictionary the model is built from
     configuration,  # its file name, for the error message
 ):
+    """Require the selected example's CAMB nonlinear model and neutrino count."""
     return scan_helpers.check_camb_physics_joint(
         info=info,
         configuration=configuration,
@@ -418,6 +422,7 @@ def check_camb_physics(
     )
 
 def read_shipped_values(likelihood_name):
+    """Read the cap and tolerances published in the likelihood class YAML."""
     return scan_helpers.read_shipped_values_joint(
         likelihood_name=likelihood_name,
         TESTS_DIR=TESTS_DIR,
@@ -427,6 +432,7 @@ def read_shipped_values(likelihood_name):
     )
 
 def build_settings(space):
+    """Form the cap and tolerance grid for this survey's vector space."""
     return scan_helpers.build_settings_joint(
         space=space,
         REFERENCE_PAIR=REFERENCE_PAIR,
@@ -463,6 +469,7 @@ def group_statistics(
     deltas,  # (n_points,) delta chi2 of one setting
     selected,  # (n_points,) boolean, the points of the group
 ):
+    """Summarize the selected points' distances against the reference."""
     return scan_helpers.group_statistics_joint(
         deltas=deltas,
         selected=selected,
@@ -642,6 +649,7 @@ def scan_local_points(
     size,  # number of MPI processes (1 without MPI)
     camb_physics,  # dict of checked CAMB settings, completed here
 ):
+    """Score the point indices assigned to this process and record failures."""
     return scan_helpers.scan_local_points_joint(
         model=model,
         ci=ci,
@@ -798,11 +806,22 @@ def summarize_scan(
     for note in notes:
         footer.append(note)
     if inputs["bank"] == "focused":
-        shipped_index = next((index for index, setting in enumerate(settings)
-                              if all(float(setting[name]) == float(shipped[key])
-                                     for name, key in (("cap", "lmax_nonlimber"),
-                                                       ("gs_tol", "nonlimber_tolerance_gs"),
-                                                       ("gg_tol", "nonlimber_tolerance_gg")))), None)
+        # Compare each stored control explicitly so the published MCMC
+        # setting cannot silently fall outside the grid being scored.
+        shipped_index = None
+        for index, setting in enumerate(settings):
+            same_cap = float(setting["cap"]) == float(shipped["lmax_nonlimber"])
+            same_gs = (
+                float(setting["gs_tol"])
+                == float(shipped["nonlimber_tolerance_gs"])
+            )
+            same_gg = (
+                float(setting["gg_tol"])
+                == float(shipped["nonlimber_tolerance_gg"])
+            )
+            if same_cap and same_gs and same_gg:
+                shipped_index = index
+                break
         if shipped_index is None:
             raise ValueError("The shipped MCMC setting is missing from the focused scan")
         shipped_max = float(np.max(deltas[:, shipped_index]))

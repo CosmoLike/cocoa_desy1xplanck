@@ -3,7 +3,7 @@
 When the MCMC non-Limber setting of the 6x2pt example is refined, does the
 error come from the cap (with its early exits) or from the integration
 level? The study lives in the shared module
-external_modules/code/cosmolike_core/shared_test_units/nonlimber_joint.py:
+external_modules/code/cosmolike_core/shared_test_units/nonlimber_checks.py:
 its docstring explains the settings, the rows and the records. This driver
 gives the project's inputs: the real-space 6x2pt blocks (the N-models
 example is the 6x2pt likelihood) and the projection the example runs (FKEM
@@ -46,8 +46,8 @@ sys.path.insert(0, TESTS_DIR)
 sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "interface"))
 import cocoa_test_utils as u
 
-from shared_test_units.nonlimber_joint import JointRefinement, main
-from shared_test_units.survey_blocks import CMB_BLOCKS
+from shared_test_units.nonlimber_checks import JointRefinement, main
+from shared_test_units.survey_points_and_blocks import CMB_BLOCKS
 
 
 # The N-models example is the 6x2pt likelihood; its interface's

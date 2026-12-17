@@ -15,7 +15,7 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import cocoa_test_utils as u
-from shared_test_units.accuracy_diagnostic import TIMING_COUNT, _validate_points
+from shared_test_units.accuracy_and_grid import TIMING_COUNT, _validate_points
 
 import numpy as np
 from cobaya.parameterization import Parameterization

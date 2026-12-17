@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run-local LCDM Fisher references for the observed probe combinations.
 # Sourced in stage 1 by run_numerical_accuracy.sh, with --with-fisher.
-# For each probe label, fisher_prepare_<label> (survey_fisher.py of
+# For each probe label, fisher_prepare_<label> (survey_reporting.py fisher of
 # shared_test_units/) writes the label's case of accuracy_run.py as a
 # benchmark yaml, RUN/survey_fisher/<label>_benchmark.yaml; then
 # fisher_summary_lcdm_<label> computes its Fisher matrix into
@@ -20,7 +20,7 @@ if [ "${WITH_FISHER:?}" = 1 ]; then
     #   shear_tatt -> shear     6x2pt_tatt -> 6x2pt     3x2pt -> 3x2pt
     PROBE="${LABEL%_tatt}"
     run_step "fisher_prepare_${LABEL}" 1 \
-      "${CORE_DIR:?}/shared_test_units/survey_fisher.py" \
+      "${CORE_DIR:?}/shared_test_units/survey_reporting.py" fisher \
       --project "${PROJECT_DIR:?}" \
       --case "${LABEL}" \
       --output "${CONFIG}" \

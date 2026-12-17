@@ -8,7 +8,7 @@ copies differ from tests/baseline_yamls/. The user reviews that report and
 applies it to the project yamls with --from-report.
 
 This file holds no logic of its own: main() of
-shared_test_units/survey_settings.py (in cosmolike_core) does the work.
+shared_test_units/survey_reporting.py (in cosmolike_core) does the work.
 It receives this file's path, from which it finds the project folder and
 its tests/baseline_yamls/.
 
@@ -30,7 +30,7 @@ import sys
 # [2] the project, [3] projects, [4] Cocoa
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "external_modules/code/cosmolike_core"))
-from shared_test_units.survey_settings import main
+from shared_test_units.survey_reporting import main
 
 
 if "__main__" == __name__:

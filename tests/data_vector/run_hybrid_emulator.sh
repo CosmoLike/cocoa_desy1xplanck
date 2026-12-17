@@ -28,7 +28,7 @@ if begin_stage 7 "hybrid-emulator test: EMUL2 against CAMB"; then
   # run's copies of the two benchmark yamls, RUN/tests/fisher_reference/
   # benchmark.yaml (shear) and 6x2pt/benchmark.yaml; points, masks, data
   # and prior cuts keep their bytes. The comparisons below read them.
-  run_step benchmark_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_benchmarks.py" \
+  run_step benchmark_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_reporting.py" benchmarks \
     prepare \
     --project "${PROJECT_DIR:?}" \
     --run "${RUN_ABS:?}" \

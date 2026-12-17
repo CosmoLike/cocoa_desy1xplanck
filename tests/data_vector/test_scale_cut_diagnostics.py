@@ -58,7 +58,7 @@ if "__main__" == __name__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cocoa_test_utils as u
 
-from shared_test_units.scale_cut_suite import (
+from shared_test_units.small_suites import (
     build_rf_xi_test,
     test_dlnC_ss_dlnk,
     test_dlnxi_dlnk,

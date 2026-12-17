@@ -26,7 +26,7 @@ Started as a script, the file runs one of three modes instead:
     --ee2-benchmark NEW_FOLDER [--dry-run] [--install]
         compare the installed EE2 with the original code on the survey's
         own inputs and time the boost call alone
-        (shared_test_units/ee2_benchmark.py); --dry-run checks the inputs
+        (shared_test_units/emulator_inputs_and_ee2.py); --dry-run checks the inputs
         without building EE2, --install publishes the records;
     --redraw-ee2 RESULT_FOLDER
         redraw the EE2 figures from a saved benchmark;
@@ -311,7 +311,7 @@ TestHalofitVsEE2 = u.nonlinear_suite(
 # idle under pytest
 if "__main__" == __name__:
     if "--ee2-benchmark" in sys.argv[1:] or "--redraw-ee2" in sys.argv[1:]:
-        from shared_test_units.ee2_benchmark import main
+        from shared_test_units.emulator_inputs_and_ee2 import main
 
         main(u, sys.argv[1:])
     elif "--redraw" in sys.argv[1:]:

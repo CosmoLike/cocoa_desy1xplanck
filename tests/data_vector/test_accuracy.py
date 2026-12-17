@@ -76,7 +76,7 @@ Started as a script, the first argument selects one mode:
     python projects/desy1xplanck/tests/data_vector/test_accuracy.py MODE ...
 
     diagnose ...
-        the cost diagnostic (shared_test_units/accuracy_diagnostic.py);
+        the cost diagnostic (shared_test_units/accuracy_and_grid.py);
     --native-mpi --native-output NEW_FOLDER
         the native integration scan on MPI ranks;
     --focused-mpi --focused-output NEW_FOLDER
@@ -259,24 +259,39 @@ def _native_points():
     if len(points) != 50 or len(shear) != 50 or any(held) or any(shear_held):
         raise ValueError("Both prior banks need 50 full-coordinate draws.")
     extra = set(shear[0]) - set(points[0])
-    points = [point | {key: source[key] for key in extra}
-              for point, source in zip(points, shear, strict=True)]
-    # Step 2: the order of the selection. sorted(range(50), key=...)
-    # lists the row numbers by decreasing clustering amplitude
-    # (amplitudes.__getitem__ reads amplitudes[row]); [:5] keeps five.
-    # The lambda functions sort the remaining rows by the NLA redshift
-    # exponent DES_A1_2 and by As_1e9.
+    combined_points = []
+    for point, source in zip(points, shear, strict=True):
+        combined = dict(point)
+        for key in extra:
+            combined[key] = source[key]
+        combined_points.append(combined)
+    points = combined_points
+    # Step 2: keep the five largest clustering amplitudes, then the three
+    # largest NLA redshift exponents and two largest primordial amplitudes
+    # among the rows not already selected.
     fiducial = u.load_frozen_point("example2")
     amplitudes = [
         cct.largest_amplitude_ratio(point=point, fiducial=fiducial)
         for point in points
     ]
-    rows = sorted(range(50), key=amplitudes.__getitem__, reverse=True)[:5]
+    def clustering_amplitude(index):
+        """Return the clustering amplitude of one numbered prior draw."""
+        return amplitudes[index]
+
+    def nla_exponent(index):
+        """Return the NLA redshift exponent of one numbered prior draw."""
+        return points[index]["DES_A1_2"]
+
+    def primordial_amplitude(index):
+        """Return the primordial amplitude of one numbered prior draw."""
+        return points[index]["As_1e9"]
+
+    rows = sorted(range(50), key=clustering_amplitude, reverse=True)[:5]
     remaining = [index for index in range(50) if index not in rows]
-    remaining.sort(key=lambda index: points[index]["DES_A1_2"], reverse=True)
+    remaining.sort(key=nla_exponent, reverse=True)
     rows.extend(remaining[:3])
     remaining = [index for index in range(50) if index not in rows]
-    remaining.sort(key=lambda index: points[index]["As_1e9"], reverse=True)
+    remaining.sort(key=primordial_amplitude, reverse=True)
     rows.extend(remaining[:2])
     for index in range(50):
         if len(rows) == 25:
@@ -761,12 +776,80 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             self.assertLess(maxima[2], 0.02,
                             f"{family}: the two refined references differ too much")
 
+def _run_focused_mpi(
+    mode,  # command-line flag that selected this focused check
+    output_flag,  # command-line option for its fresh record directory
+    family_variable,  # environment key read by the test method
+    test_class,  # unittest class to run on each rank's families
+    test_method,  # name of the one test method to invoke
+    result_label,  # name printed with the final record path
+):
+    """Split the six survey families across MPI ranks and combine failures.
+
+    Rank zero alone creates the output directory. Every rank then runs its
+    assigned families and takes part in the failure reduction, so an ordinary
+    test failure gives the same process status on every rank.
+
+    Arguments:
+      mode            = selected command-line mode, including its leading --.
+      output_flag     = output-directory flag for that mode.
+      family_variable = environment variable selecting one family in the test.
+      test_class      = focused unittest class.
+      test_method     = method name instantiated on each rank.
+      result_label    = check named in the success message.
+    """
+    import argparse
+    from pathlib import Path
+    from mpi4py import MPI
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(mode, action="store_true", required=True)
+    parser.add_argument(
+        output_flag,
+        dest="output",
+        required=True,
+        metavar="FRESH_DIRECTORY",
+    )
+    args = parser.parse_args()
+    output = Path(args.output)
+    comm = MPI.COMM_WORLD
+
+    # bcast gives every rank the same existence check. The barrier waits
+    # until rank zero has created the directory before any test writes there.
+    fresh = not output.exists() if 0 == comm.rank else None
+    if not comm.bcast(fresh, root=0):
+        raise SystemExit(
+            f"{result_label.capitalize()} output directory already exists: {output}"
+        )
+    if 0 == comm.rank:
+        output.mkdir(parents=True)
+    comm.Barrier()
+
+    failed = False
+    for index, family in enumerate(NATIVE_FAMILIES):
+        if index % comm.size != comm.rank:
+            continue
+        os.environ[family_variable] = family
+        test = test_class(test_method)
+        if "COCOA_FOCUSED_FAMILY" == family_variable:
+            test.focused_output = output
+        else:
+            test.focused_native_output = output
+        suite = unittest.TestSuite((test,))
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        failed |= not result.wasSuccessful() or bool(result.skipped)
+    if comm.allreduce(int(failed), op=MPI.SUM):
+        raise SystemExit(1)
+    if 0 == comm.rank:
+        print(f"All six {result_label} families passed; records: {output}", flush=True)
+
+
 # __name__ is "__main__" only when this file runs directly as a
 # script; pytest imports the module instead, so this block stays
 # idle under pytest
 if "__main__" == __name__:
     if sys.argv[1:2] == ["diagnose"]:
-        from shared_test_units.accuracy_diagnostic import main
+        from shared_test_units.accuracy_and_grid import main
 
         u.ACCURACY_DIAGNOSTIC_LOCAL_KEYS = NATIVE_KEYS[1:]
         u.ACCURACY_DIAGNOSTIC_FINER_LOCAL_FACTOR = 5
@@ -787,81 +870,23 @@ if "__main__" == __name__:
         result = unittest.TextTestRunner(verbosity=2).run(suite)
         raise SystemExit(0 if result.wasSuccessful() and not result.skipped else 1)
     elif sys.argv[1:2] == ["--focused-mpi"]:
-        import argparse
-        from pathlib import Path
-        from mpi4py import MPI
-
-        parser = argparse.ArgumentParser()
-        parser.add_argument("--focused-mpi", action="store_true", required=True)
-        parser.add_argument("--focused-output", required=True,
-                            metavar="FRESH_DIRECTORY")
-        args = parser.parse_args()
-        comm = MPI.COMM_WORLD
-        output = Path(args.focused_output)
-        # Only rank 0 looks at the folder. bcast is a collective call:
-        # every rank calls it and receives rank 0's answer, so all ranks
-        # stop together when the folder exists, and none waits for a rank
-        # that already stopped. Barrier makes the other ranks wait until
-        # rank 0 has made the folder.
-        fresh = not output.exists() if comm.rank == 0 else None
-        if not comm.bcast(fresh, root=0):
-            raise SystemExit(f"Focused output directory already exists: {output}")
-        if comm.rank == 0:
-            output.mkdir(parents=True)
-        comm.Barrier()
-        # Rank r runs the families whose index i has i % size == r: with
-        # 2 ranks, rank 0 runs families 0, 2, 4 and rank 1 runs 1, 3, 5.
-        # failed |= x sets failed to True when x is True. allreduce with
-        # SUM adds the failure flags of all ranks and gives the total to
-        # every rank, so every rank exits with the same status.
-        failed = False
-        for index, family in enumerate(NATIVE_FAMILIES):
-            if index % comm.size != comm.rank:
-                continue
-            os.environ["COCOA_FOCUSED_FAMILY"] = family
-            test = TestFocusedFullAccuracy("test_focused_full_accuracy")
-            test.focused_output = output
-            result = unittest.TextTestRunner(verbosity=2).run(
-                unittest.TestSuite((test,)))
-            failed |= not result.wasSuccessful() or bool(result.skipped)
-        if comm.allreduce(int(failed), op=MPI.SUM):
-            raise SystemExit(1)
-        if comm.rank == 0:
-            print(f"All six focused families passed; records: {output}", flush=True)
+        _run_focused_mpi(
+            mode="--focused-mpi",
+            output_flag="--focused-output",
+            family_variable="COCOA_FOCUSED_FAMILY",
+            test_class=TestFocusedFullAccuracy,
+            test_method="test_focused_full_accuracy",
+            result_label="focused",
+        )
     elif sys.argv[1:2] == ["--focused-native-mpi"]:
-        import argparse
-        from pathlib import Path
-        from mpi4py import MPI
-
-        parser = argparse.ArgumentParser()
-        parser.add_argument("--focused-native-mpi", action="store_true", required=True)
-        parser.add_argument("--focused-native-output", required=True,
-                            metavar="FRESH_DIRECTORY")
-        args = parser.parse_args()
-        comm = MPI.COMM_WORLD
-        output = Path(args.focused_native_output)
-        # the same rank-0 check, rank pairing and status reduction as
-        # --focused-mpi above
-        fresh = not output.exists() if comm.rank == 0 else None
-        if not comm.bcast(fresh, root=0):
-            raise SystemExit(f"Focused native output directory already exists: {output}")
-        if comm.rank == 0:
-            output.mkdir(parents=True)
-        comm.Barrier()
-        failed = False
-        for index, family in enumerate(NATIVE_FAMILIES):
-            if index % comm.size != comm.rank:
-                continue
-            os.environ["COCOA_FOCUSED_NATIVE_FAMILY"] = family
-            test = TestFocusedNativeAccuracy("test_focused_native_accuracy")
-            test.focused_native_output = output
-            result = unittest.TextTestRunner(verbosity=2).run(
-                unittest.TestSuite((test,)))
-            failed |= not result.wasSuccessful() or bool(result.skipped)
-        if comm.allreduce(int(failed), op=MPI.SUM):
-            raise SystemExit(1)
-        if comm.rank == 0:
-            print(f"All six focused native families passed; records: {output}", flush=True)
+        _run_focused_mpi(
+            mode="--focused-native-mpi",
+            output_flag="--focused-native-output",
+            family_variable="COCOA_FOCUSED_NATIVE_FAMILY",
+            test_class=TestFocusedNativeAccuracy,
+            test_method="test_focused_native_accuracy",
+            result_label="focused native",
+        )
     elif sys.argv[1:2] == ["--redraw-native"]:
         import argparse
 

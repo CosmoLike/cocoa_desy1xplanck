@@ -16,7 +16,7 @@ if begin_stage 8 "FoM convergence"; then
   # (pwd -P); $(...) runs the cd in a subshell, so this shell stays in
   # Cocoa/
   RUN_ABS="$(cd "${RUN_DIR:?}" && pwd -P)" || return 1
-  run_step benchmark_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_benchmarks.py" \
+  run_step benchmark_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_reporting.py" benchmarks \
     prepare \
     --project "${PROJECT_DIR:?}" \
     --run "${RUN_ABS:?}" \

@@ -1,15 +1,26 @@
-"""Record both evaluations when the DES × Planck Fisher replay fails."""
+"""Record both DES × Planck 6x2pt evaluations when a Fisher replay fails.
+
+``survey_fisher_planck.py`` imports ``make_replay_model`` for its 6x2pt probe.
+It passes the resolved Fisher configuration, output directory, and MPI rank;
+failed comparisons produce run-local NPZ archives for row-by-row inspection.
+"""
 
 from copy import deepcopy
 import json
+from pathlib import Path
+import sys
 from tempfile import NamedTemporaryFile
 
 import numpy as np
 
+# Load the shared rank affinity guard before Cobaya or the native interface
+# can load OpenMP. This also matters when this module is imported directly.
+CORE = Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"
+sys.path.insert(0, str(CORE))
+from shared_test_units.common import make_model
+from shared_test_units.survey_points_and_blocks import CMB_BLOCKS
 from cobaya.likelihoods.desy1xplanck.combo_6x2pt import combo_6x2pt
 import cosmolike_desy1xplanck_interface as ci
-from shared_test_units.common import make_model
-from shared_test_units.survey_blocks import CMB_BLOCKS
 
 
 class FisherReplay(combo_6x2pt):

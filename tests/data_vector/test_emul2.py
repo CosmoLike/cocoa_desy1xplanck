@@ -253,7 +253,7 @@ class TestHybridEmulator(unittest.TestCase):
         """
         from datetime import datetime, timezone
         from pathlib import Path
-        from shared_test_units.emul2_comparison import run_hybrid_comparison
+        from shared_test_units.small_suites import run_hybrid_comparison
 
         project = Path(__file__).resolve().parents[2]
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

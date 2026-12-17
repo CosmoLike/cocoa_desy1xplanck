@@ -1,4 +1,9 @@
-"""Save the six FAST-PT sweeps printed by the two documented pytest runs."""
+"""Save six FAST-PT sweeps from the default and raised-accuracy pytest logs.
+
+From Cocoa/, run:
+  python projects/desy1xplanck/tests/data_vector/save_fastpt_grid_comparison.py default_log raised_log output.json
+Use ``--help`` for the CLI. The checked JSON records sweep distances and hashes.
+"""
 
 from __future__ import annotations
 
@@ -21,6 +26,7 @@ MAXIMUM = re.compile(
 
 
 def digest(path: Path) -> str:
+    """Return the SHA-256 hex digest of a source file for the JSON record."""
     return sha256(path.read_bytes()).hexdigest()
 
 
@@ -74,6 +80,7 @@ def read_run(path: Path, expected_setting: str) -> list[dict]:
 
 
 def main() -> None:
+    """Parse the two pytest logs and write their verified sweep record."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("default_log", type=Path)
     parser.add_argument("raised_log", type=Path)

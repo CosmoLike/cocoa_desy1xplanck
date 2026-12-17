@@ -11,6 +11,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 from scipy.stats import chi2
@@ -26,7 +27,19 @@ import cocoa_test_utils as u
 from shared_test_units.suites import _nmodels_figure, nmodels_current_info
 
 
-def plot(output: Path, model: str = "lcdm") -> None:
+def plot(
+    output: Path,  # fresh folder for the figure and contour record
+    model: str = "lcdm",  # Fisher model used for the focused bank
+) -> None:
+    """Check the saved point banks and draw their 75 prediction distances.
+
+    Arguments:
+      output = fresh folder for the PNG and Fisher contour JSON.
+      model  = ``lcdm`` or ``w0wa``, matching the focused bank.
+
+    Side effects:
+      Write the figure and contour record under output.
+    """
     if model not in ("lcdm", "w0wa"):
         raise ValueError(f"Unknown focused model: {model}")
     prefix = "w0wa_" if model == "w0wa" else ""
@@ -140,13 +153,27 @@ def plot(output: Path, model: str = "lcdm") -> None:
         center, [fiducial["omegam"], fiducial["As_1e9"]], rtol=0, atol=1e-12,
         err_msg="The Fisher contours must be centered on the plotted fiducial",
     )
-    u.EXAMPLES["example2"]["nmodels_focused_fisher"] = str(contour_file)
+    # The shared plotter reads the contour path from EXAMPLES. Give this
+    # invocation its own entry so later tests still see the imported survey
+    # configuration exactly as it was defined.
+    figure_inputs = SimpleNamespace(**vars(u))
+    figure_inputs.EXAMPLES = dict(u.EXAMPLES)
+    figure_inputs.EXAMPLES["example2"] = dict(u.EXAMPLES["example2"])
+    figure_inputs.EXAMPLES["example2"]["nmodels_focused_fisher"] = str(contour_file)
     figure = _nmodels_figure(
-        u=u, example="example2", points=points, deltas=scores.tolist(),
-        figure_dir=str(output), seed=137, limit=u.CHI2_TOLERANCE,
-        held=held + [False] * 25, focused=[False] * 50 + [True] * 25,
-        case=(f"DES Y3 × Planck PR4 6×2pt, NLA "
-              f"({'ΛCDM' if model == 'lcdm' else 'w0wa'} focused)"),
+        u=figure_inputs,
+        example="example2",
+        points=points,
+        deltas=scores.tolist(),
+        figure_dir=str(output),
+        seed=137,
+        limit=u.CHI2_TOLERANCE,
+        held=held + [False] * 25,
+        focused=[False] * 50 + [True] * 25,
+        case=(
+            f"DES Y3 × Planck PR4 6×2pt, NLA "
+            f"({'ΛCDM' if model == 'lcdm' else 'w0wa'} focused)"
+        ),
         fiducial=fiducial,
     )
     print(f"Saved {figure}; broad failures {(scores[:50] >= 0.2).sum()}/50; "

@@ -5,7 +5,7 @@
 # of the yamls (integration, projection and grid settings) are accurate
 # enough, and writes the chosen settings into the working copies. Most
 # steps run accuracy_run.py, the project's inputs to the shared survey
-# accuracy test (shared_test_units/survey_accuracy.py of cosmolike_core):
+# accuracy test (shared_test_units/survey_driver.py of cosmolike_core):
 # at 25 focused points (drawn from the saved Fisher region) and 25 broad
 # points (drawn from the priors) it scores each candidate setting by
 # delta chi2 = delta^T C^-1 delta against a refined reference, with C

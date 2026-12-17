@@ -36,7 +36,7 @@ import sys
 # native calls that intentionally abort on mismatched state.
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] /
                        "external_modules/code/cosmolike_core"))
-from shared_test_units.cache_transition_suite import (
+from shared_test_units.small_suites import (
     build_cache_transition_test,
     run_sequence,
 )

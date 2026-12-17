@@ -48,7 +48,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 import cocoa_test_utils as u
-from shared_test_units.native_likelihood_suite import (
+from shared_test_units.small_suites import (
     check_fiducial_likelihood_matches_its_vector,
     check_mask_data_and_quadratic_form,
 )
