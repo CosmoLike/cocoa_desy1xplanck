@@ -1,5 +1,13 @@
 """Scan the non-Limber early exit and multipole cap on focused or broad points.
 
+How to read this file
+---------------------
+Start at main for the DES Y3 × Planck comparison. load_scan_inputs
+selects the points. scan_local_points divides their evaluation among
+MPI processes. summarize_scan restores the original row order before
+choose_setting compares accuracy and cost. The reported times belong
+to this separate diagnostic.
+
 What is scanned. Below a multipole cap, lmax_nonlimber, cosmolike computes
 the galaxy clustering spectrum C_l^gg (and, where adopt_limber_gs is 0, the
 galaxy-galaxy lensing spectrum C_l^gs) with the exact non-Limber projection;
@@ -103,10 +111,7 @@ os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 os.environ["COBAYA_NOMPI"] = "1"
 
 import argparse
-from ctypes import CDLL
-import hashlib
 import sys
-import time
 import traceback
 
 # The tests folder is not a package; put it on the import path so the

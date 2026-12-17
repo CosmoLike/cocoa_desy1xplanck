@@ -1,5 +1,13 @@
 """Accuracy advisory checks A1-A6, the joint w0wa samplers, native quadrature.
 
+How to read this file
+---------------------
+Start with TestJointDarkEnergySamplers to see which 6×2pt inputs must
+agree. TestFocusedNativeAccuracy varies the CosmoLike integrals.
+TestFocusedFullAccuracy also checks the full model prediction.
+Both parallel modes use _run_focused_mpi to assign points and collect
+the results in their original order.
+
 Every reference of these tests is computed with the examples' default
 numerical settings. These checks answer: how much numerical error do
 those defaults carry? Each one re-evaluates a frozen configuration at
