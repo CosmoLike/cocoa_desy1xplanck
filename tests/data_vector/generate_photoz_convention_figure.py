@@ -1,4 +1,4 @@
-"""Regenerate the photo-z convention figures stored in tests/data_vector/.
+"""Draw the photo-z convention figures into the project's chains/ folder.
 
 The machinery and its documentation live in
 cosmolike_core/shared_test_units/figures.py (photoz_convention_figures):
@@ -23,11 +23,17 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
 import sys
 
-# Figures belong beside these data-vector checks. The shared harness
-# and frozen inputs remain one folder above, in tests/. Resolve both
-# from this script so it can be launched from any working directory.
+# The shared harness and frozen inputs live one folder above, in tests/.
+# The figures go to the project's chains/ folder, which git does not
+# track. Every path is resolved from this script, so it can be launched
+# from any working directory.
 FIGURES = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.dirname(FIGURES)
+OUTPUT = os.path.join(
+    os.path.dirname(TESTS),
+    "chains",
+    "generate_photoz_convention_figure",
+)
 sys.path.insert(0, TESTS)
 import cocoa_test_utils as u
 
@@ -64,8 +70,9 @@ if "__main__" == __name__:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output-dir",
-        default=FIGURES,
-        help="folder for the two PNGs (default: beside this script)",
+        default=OUTPUT,
+        help="folder for the two PNGs (default: chains/"
+             "generate_photoz_convention_figure in the project)",
     )
     args = parser.parse_args()
     os.makedirs(args.output_dir, exist_ok=True)
