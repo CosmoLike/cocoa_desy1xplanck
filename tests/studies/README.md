@@ -15,7 +15,7 @@ affect predictions; they can be expensive, so they run separately from
 the routine tests. The shared guide to this n(z) reconstruction study -
 the reconstruction definitions, the distance metric, the area
 accounting, the figure construction and the run options - is
-[The n(z) reconstruction study](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/README.md#nz_study)
+the section "The n(z) reconstruction study" of `cosmolike_notebook_utils/README.md`
 in the CosmoLike core. This file records this survey's measurements.
 
 ## The survey figure <a name="the_survey_figure"></a>
@@ -50,7 +50,7 @@ histogram interpretation.
 ## Run the study <a name="run_study"></a>
 
 The environment setup, stage selection and accuracy options are in the
-shared guide ([Run the study](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/README.md#nz_run)). For this survey, from
+shared guide (`cosmolike_notebook_utils/README.md` in the CosmoLike core, section "Run the study"). For this survey, from
 `cocoa/Cocoa/` with the cocoa environment active:
 
 ```bash

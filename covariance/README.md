@@ -65,7 +65,7 @@ shared `halo_mass_edges()` panels. Wynn extrapolation estimates the remaining
 low-mass tail of I11; a residual completion preserves its unit response at
 zero wavenumber. Higher moments use their converged direct integrals.
 The halo bias and multiplicity function are the Tinker et al. (2010) fits. See the
-[core halo-moment explanation](https://github.com/CosmoLike/cocoa-cosmolike-core/tree/bugfix/cosmolike/covariances#why-only-i11-uses-wynn-extrapolation).
+core halo-moment explanation (`cosmolike/covariances/README.md` in the CosmoLike core, section "Why only I11 uses Wynn extrapolation").
 
 # Running from the command line <a name="command_line"></a>
 
@@ -75,7 +75,7 @@ sum without plotting or opening a notebook. Numerical kernels and survey
 settings are shared with the notebook calculation.
 
 Construction timings and measurement conditions are maintained in
-[Cocoa's main README](https://github.com/CosmoLike/cocoa#overview).
+Cocoa's main README, section "Overview".
 
 The construction interval includes first-use CosmoLike tables, spectra, halo
 calculations, transforms and complete G + SSC + cNG matrix assembly.
@@ -152,7 +152,7 @@ The default build omits covariance generation. Unset
 as below. Likelihood evaluation with a supplied covariance remains available
 in either build. Restart the Jupyter kernel after a rebuild. To retain this
 choice across sessions, comment out the matching export in
-[`set_installation_options.sh`](https://github.com/CosmoLike/cocoa/blob/main/Cocoa/set_installation_options.sh).
+`Cocoa/set_installation_options.sh`.
 
 These steps assume Cocoa and this project are installed, `conda activate cocoa`
 has been run, the shell is Bash, and the current folder is
@@ -399,9 +399,9 @@ The [data-vector test guide](../tests/data_vector/README.md) explains them.
 | [EXAMPLE_EVALUATE_COVARIANCE.yaml](../EXAMPLE_EVALUATE_COVARIANCE.yaml) | The CLI's evaluate YAML: cosmology, CAMB settings, `covariance` block and output path. |
 | [default.yaml](default.yaml) | Accuracy baseline that the evaluate YAML and `survey.configuration` override. |
 | [desy1xplanck_covariance.py](desy1xplanck_covariance.py) | Specify survey inputs, initialize this project's interface and call the shared calculation. |
-| [Shared covariance package](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/covariance/README.md) | Reuse integration preparation, Gaussian assembly, halo inputs, accuracy settings and diagnostics. |
-| [Shared plotting script](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/plot_covariances.py) | Plot covariance arrays from any project. |
-| [Covariance C files](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike/covariances/README.md) | Read the physics and each compiled component's role. |
+| Shared covariance package (`cosmolike_notebook_utils/covariance/README.md` in the CosmoLike core) | Reuse integration preparation, Gaussian assembly, halo inputs, accuracy settings and diagnostics. |
+| Shared plotting script (`cosmolike_notebook_utils/plot_covariances.py` in the CosmoLike core) | Plot covariance arrays from any project. |
+| Covariance C files (`cosmolike/covariances/README.md` in the CosmoLike core) | Read the physics and each compiled component's role. |
 
 # Appendix <a name="appendix"></a>
 

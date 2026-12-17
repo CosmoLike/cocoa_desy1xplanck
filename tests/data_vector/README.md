@@ -1,5 +1,11 @@
 # Data-vector and likelihood tests
 
+> [!Warning]
+> Some tests may not fit a laptop's memory, even with one MPI process:
+> their finest accuracy settings hold tables of tens of GB in every
+> process. Check the memory a layout needs before running it, as
+> [Before you submit: check the memory](#memory_estimate) explains.
+
 [View all saved plots](FIGURES.md).
 
 The tests compare against a saved snapshot of the project, the folder
@@ -42,7 +48,7 @@ E1–E4 pin frozen emulator scores and repeatability. The other checks
 assert their stated conditions.
 
 The CosmoLike core describes how each shared check works, in
-[the shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks).
+its README, section "The shared data-vector checks".
 This guide records what DES Y3 × Planck PR4 runs and what it measured.
 
 The frozen-reference, race and accuracy checks build their models in
@@ -301,7 +307,7 @@ the same time. The SLURM log file name contains the job ID.
 
 The standard configurations get four tests each: the frozen-reference
 drift check and the race check, in NLA and in TATT
-([mechanism and pass limits](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)).
+(mechanism and pass limits: the CosmoLike core README, section "Frozen references and the race check").
 The TATT variants set
 
     IA_model: 1
@@ -446,7 +452,7 @@ sets the effective CAMB transfer cutoff.
 
 The sweep mechanism, the zero-baseline construction and the
 `--high`/`--mask` options are in
-[the shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_fastpt).
+the shared checks (the CosmoLike core README, section "The CFASTPT vs FAST-PT sweep").
 Test 15 runs the sweep on cosmic shear, test 16 on the 6×2pt
 likelihood, and test 17 on the 2×2pt likelihood.
 
@@ -527,7 +533,7 @@ python external_modules/code/cosmolike_core/shared_test_units/plot_fastpt_sweep.
 
 ### HMCode2020 and EuclidEmulator2 <a name="halofit_ee2"></a>
 
-[Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_halofit_ee2):
+Mechanism (the CosmoLike core README, section "Nonlinear matter power from HMCode2020 and EuclidEmulator2"):
 NL1 evaluates the cosmic-shear data vector and NL2 the 6x2pt one
 (`desy1xplanck.combo_6x2pt`), each with both nonlinear-power sources
 at the ten shared cosmologies. `non_linear_emul: 2` selects CAMB's
@@ -616,7 +622,7 @@ python projects/desy1xplanck/tests/data_vector/test_matter_power.py --redraw-ee2
 
 ### The EE2 race test <a name="ee2_race"></a>
 
-[Mechanism and the pinned EE2 modifications](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_ee2):
+Mechanism and the pinned EE2 modifications (the CosmoLike core README, section "The EE2 modification tests"):
 test 18 repeats the fiducial after nine other cosmologies with the
 nonlinear $`P(k)`$ from EE2, whose calculation uses OpenMP threads.
 
@@ -728,7 +734,7 @@ python projects/desy1xplanck/tests/data_vector/plot_clustering_windows.py \
 
 ### Native integration accuracy (`test_accuracy.py`) <a name="native_integration_accuracy"></a>
 
-[**Mechanism.**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy)
+**Mechanism** (the CosmoLike core README, section "Accuracy checks").
 The native scan holds CAMB's power grid, the physical parameters and
 the survey covariance fixed while changing only the line-of-sight
 integration nodes. It resolves the live Evaluate YAMLs. The
@@ -848,6 +854,21 @@ if one passes, the gray band of the saved figure marks the least costly
 candidate passing all included broad points. A broad-prior recommendation
 guides postprocessing. Focused-point checks decide the MCMC setting.
 
+> [!Warning]
+> The reference and finer-reference integration settings need far more
+> memory than the MCMC settings. At integration level 7 each radial panel
+> holds 8,192 Gauss–Legendre nodes, times the observable's multiplier,
+> and a lens bin can use two panels. Each MPI rank then holds a
+> galaxy–galaxy lensing table of 10 × (lens bins) × (multipoles) ×
+> (nodes) double-precision numbers (`C_gs_tomo_limber_work` in
+> `cosmolike/cosmo2D.c`). With multiplier 4 that is 5.2 MB per lens bin
+> and multipole: five lens bins and a thousand multipoles need 26 GB per
+> rank for this table alone. On a cluster node, run the steps that
+> compute these references with fewer MPI ranks and more OpenMP threads
+> per rank, and request the node's whole memory. A job that Slurm stops
+> with `OUT_OF_MEMORY` needs fewer ranks per node and a longer time
+> limit. On a laptop, run these steps with one or two ranks.
+
 #### Running the native integration check <a name="native_integration_running"></a>
 
 **Step :one:**: Set eight OpenMP threads and one BLAS thread for the timing
@@ -910,7 +931,7 @@ The other four per-family point tables are saved beside them.
 
 ### Accuracy checks (`test_accuracy.py`) <a name="accuracy_checks"></a>
 
-[Mechanism, setting meanings and cost order](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy):
+Mechanism, setting meanings and cost order (the CosmoLike core README, section "Accuracy checks"):
 the checks first change one accuracy setting at a time on the 6x2pt
 NLA configuration, keeping an `accuracyboost: 5` entry as a stress
 value (it would expose a cosmolike table whose size does not follow
@@ -1223,7 +1244,7 @@ cp /tmp/desy1xplanck_cost_retime/timing.json projects/desy1xplanck/tests/data_ve
 
 ### The N-random-models check <a name="nmodels_check"></a>
 
-[**Mechanism**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nmodels).
+**Mechanism** (the CosmoLike core README, section "The N-random-models check").
 Use DES Y3 × Planck PR4 6×2pt as `EXAMPLE_EVALUATE2.yaml` runs it in
 its samplers (IA modeling: NLA), with its priors.
 Draw 50 points over the 31 sampled ΛCDM and nuisance parameters.
@@ -1387,7 +1408,7 @@ python projects/desy1xplanck/tests/data_vector/measure_broad_postprocess.py --fi
 
 **Accuracy checks (`test_matter_power.py`).** <a name="baryon_accuracy_checks"></a>
 
-[Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_baryons):
+Mechanism (the CosmoLike core README, section "Baryonic feedback: accuracy and drift"):
 one advisory check per feedback method (the three SP(k) fb relations,
 BCEmu, Flamingo, BACCOemu, and BCemu2025) repeats the
 default-versus-high accuracy comparison with the `bfmt` theory block
@@ -1423,7 +1444,7 @@ python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
 
 **Drift tests (`test_matter_power.py`).** <a name="baryon_drift_tests"></a>
 
-[Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_baryons):
+Mechanism (the CosmoLike core README, section "Baryonic feedback: accuracy and drift"):
 one drift test per feedback method, against the default-settings
 vector stored at freeze time (`generate_frozen_reference.py
 --baryons`); a frozen-fit $`\chi^2`$ drift above the tolerance means cosmolike or the
@@ -1439,7 +1460,7 @@ python -m pytest projects/desy1xplanck/tests/data_vector/test_matter_power.py \
 
 ### The photo-z convention checks (`test_photoz_conventions.py`) <a name="photoz_conventions"></a>
 
-[Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_photoz):
+Mechanism (the CosmoLike core README, section "Photo-z convention checks"):
 the test changes one convention for reading the source and lens
 redshift distributions and compares the prediction with the default
 using $`\Delta\chi^2`$. The cosmology and nuisance parameters stay
@@ -1510,7 +1531,7 @@ original values bit for bit.
 
 **Galaxy-galaxy lensing (`test_nonlimber.py`).** <a name="nonlimber_ggl"></a>
 
-[Mechanism and assertions](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
+Mechanism and assertions (the CosmoLike core README, section "Non-Limber checks"):
 in this project galaxy-galaxy lensing defaults to Limber
 (`adopt_limber_gs: 1`), because its lensing kernel is broad; the test
 evaluates the frozen 6x2pt fiducial with Limber, non-Limber, and
@@ -1529,7 +1550,7 @@ cosmology and nuisance draws.
 
 **Galaxy clustering (`test_nonlimber.py`).** <a name="nonlimber_gg"></a>
 
-[Mechanism and assertions](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
+Mechanism and assertions (the CosmoLike core README, section "Non-Limber checks"):
 galaxy clustering defaults to non-Limber (`adopt_limber_gg: 0`) in
 this project; the test evaluates the frozen 6x2pt fiducial with the
 default, the other setting, and the default again, and prints the
@@ -1592,7 +1613,7 @@ python -m pytest -s -v \
 
 The deterministic mixed-update ladder and its bitwise assertions are
 described in
-[the shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_cache_ladder);
+the shared checks (the CosmoLike core README, section "The sector-ladder cache check");
 this project walks it on the 6x2pt configuration (`example2`, where
 every sector of the ladder is sampled), in both intrinsic-alignment
 models.
@@ -1605,7 +1626,7 @@ python -m pytest -s -v projects/desy1xplanck/tests/data_vector/test_cache_consis
 
 ### Setting sequences <a name="setting_sequences"></a>
 
-[Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_sequences):
+Mechanism (the CosmoLike core README, section "Setting sequences"):
 the test changes settings in an initialized likelihood, as a notebook
 does between evaluations, and compares the prediction bit for bit with
 a fresh process that received only the final settings. If a changed
@@ -2328,6 +2349,26 @@ Its `#SBATCH` lines pin the maintainers' partition, qos and
 account; pass other values as `sbatch` options when the cluster
 needs them.
 
+<a name="memory_estimate"></a>**Before you submit: check the memory.** The finest settings of the
+tests allocate large tables in every MPI rank (the warning in
+[Running the native integration check](#native_integration_running)).
+`estimate_memory.py` (in CosmoLike's `shared_test_units/`) reads the project's test settings, without building a model or starting
+MPI, and prints the largest table estimate per rank and the total for
+each rank count you give, against the memory of the machine:
+
+```bash
+python external_modules/code/cosmolike_core/shared_test_units/estimate_memory.py projects/desy1xplanck --ranks 1 4 10 18 --memory-gib 450
+```
+
+`--memory-gib 450` is the memory of one node of the UofA example. Inside
+a Slurm job the script reads the job's memory itself; on a laptop, omit
+the option and it reads the memory available at start. A rank count
+marked `OVER BUDGET` does not fit: use fewer MPI ranks, more OpenMP
+threads per rank and a longer time limit. The estimate covers the
+largest projection tables only, so leave room for CAMB, Python and the
+other stages. On a laptop, even one rank may not fit the finest
+settings: run those steps on a cluster.
+
 **With a batch job:**
 
 **Step :one:**: Check the scripts and saved inputs. From the main
@@ -2426,7 +2467,7 @@ Git does not track `chains/`.
 ## :interrobang: FAQ: What does this project's snapshot hold? <a name="frozen_copy"></a>
 
 The snapshot-protection mechanism is described in
-[the shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen).
+the shared checks (the CosmoLike core README, section "Frozen references and the race check").
 This project's `frozen/` holds:
 
 | `frozen/` entry | holds |
@@ -2441,7 +2482,7 @@ This project's measured data vector is real data, and the example
 cosmology is not its best fit, so its $`\chi^2`$ is above the
 minimum. Every variant therefore evaluates against a data vector
 generated at the fiducial point when the snapshot was created
-([why a $`\chi^2`$ away from its minimum cannot be compared](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)):
+(why a $`\chi^2`$ away from its minimum cannot be compared: the CosmoLike core README, section "Frozen references and the race check"):
 `frozen/data/synthetic_desy1xplanck.dataset` (default NLA model) for
 the NLA tests and `frozen/data/tatt_desy1xplanck.dataset` (TATT
 model) for the TATT tests. Both come from the 6x2pt model, whose
