@@ -16,10 +16,11 @@
 5. [Exploring notebooks](#notebooks)
 6. [The notebook wrappers](#desy1xplanck_wrappers)
 7. [Computing covariances](#computing_covariances)
-8. [Appendix: Which accuracy settings are available?](#accuracy)
-9. [Appendix: Which accuracy settings should I choose?](#accuracy_choice)
-10. [Appendix: Which prior cuts do the examples apply?](#accuracy_prior_cuts)
-11. [Appendix: Which priors does EuclidEmulator2 need?](#ee2_priors)
+8. [Appendices about accuracy settings and priors](#appendix_accuracy)
+    1. [FAQ: Which accuracy settings are available?](#accuracy)
+    2. [FAQ: Which accuracy settings should I choose?](#accuracy_choice)
+    3. [FAQ: Which prior cuts do the examples apply?](#accuracy_prior_cuts)
+    4. [FAQ: Which priors does EuclidEmulator2 need?](#ee2_priors)
 
 ## Running Cosmolike projects (Basic instructions) <a name="desy1xplanck_running_cosmolike_projects"></a> 
 
@@ -201,11 +202,15 @@ theory block*, through the wrappers `get_baryon_suppression` and
 `compute_probes` ([The notebook wrappers](#desy1xplanck_wrappers)). It needs the
 lines of Step :one: above commented out, except the BACCOemu line: BACCOemu's
 baryon-density training box starts above this project's $\Omega_b = 0.04$, so
-the notebook leaves that emulator out. For six methods (the three SP(k)
+the notebook leaves that emulator out.
+
+For six methods (the three SP(k)
 relations, BCEmu, Flamingo and BCemu2025) the section computes the suppression
 $S(k,z)$, plots the ratios of $C_\ell^{EE}$ and $\xi_\pm$ to the prediction
 without feedback, and prints a $\chi^2$ table over the 400 $\xi_\pm$ entries the
-mask keeps. Against the measured DES Y3 × Planck PR4 data vector, the prediction
+mask keeps.
+
+Against the measured DES Y3 × Planck PR4 data vector, the prediction
 without feedback scores $\chi^2 = 748.7381$; the $\chi^2$ of the shift between the
 predictions with and without feedback runs from 24.40 (SP(k) power law) down to
 1.22 (BCemu2025).
@@ -584,6 +589,7 @@ boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 >    nodes. The exclusion list tested on the University of Arizona (UofA) cluster is
 >    `--mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0`; adapt it to the cluster.
 >    On the tested UofA nodes this leaves `enp1s0f1np1` available.
+>
 >    Before launching, run `unset OMPI_MCA_btl_tcp_if_include` so an
 >    inherited inclusion list cannot conflict with the explicit exclusion.
 >    Keep `ib0` if routable IP-over-InfiniBand is the intended network. These
@@ -636,7 +642,7 @@ The `tests/` folder compares likelihood predictions against stored reference
 values, checks for race conditions from OpenMP threading, and measures the
 numerical error of the default accuracy settings.
 [tests/README.md](tests/README.md) describes the checks, how to run them,
-the input data snapshots, and how to refresh them.
+and the stored input snapshots.
 
 # Exploring notebooks <a name="notebooks"></a>
 
@@ -746,7 +752,7 @@ non-Gaussian (cNG) and total matrices before scale cuts.
 [covariance/README.md](covariance/README.md) explains compilation, the production
 CLI, exploratory notebooks, accuracy settings and output files.
 
-# Appendix <a name="appendix"></a>
+# Appendices about accuracy settings and priors <a name="appendix_accuracy"></a><a name="appendix"></a>
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy"></a>
 

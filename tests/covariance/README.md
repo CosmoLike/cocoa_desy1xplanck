@@ -10,21 +10,14 @@
 
 ## Overview of the tests <a name="the_tests"></a>
 
-The shared test units README of Cosmolike Core, section "Covariance
-tests", explains what these tests share with the other projects: the
-covariance terms G, SSC and cNG, the commands, the fixed-derivative
-forecast, the matrix checks, the goodness-of-fit comparison and the
-records of a run. This guide calls it the shared section, names its parts
-by their titles, and gives the DES Y1 × Planck survey facts and results.
-
-The [data-vector tests](../data_vector/README.md) measure errors in the
-mean prediction. These tests measure how numerical errors in the optical
-3×2pt covariance change the constraints on cosmological parameters. The
-run compares three numerical profiles of the covariance (MCMC, Midpoint
-and Postprocessing) and two finer halo integrals added to Postprocessing,
-with one set of derivatives and the same simulated noise. The results are
-advisory: no threshold selects a setting, and the covariance used for
-inference stays unchanged.
+These tests measure how numerical errors in the optical 3×2pt
+covariance change the cosmological constraints, with one set of
+derivatives and the same simulated noise; the
+[data-vector tests](../data_vector/README.md) measure errors in the
+mean prediction. The shared test units README of Cosmolike Core,
+section "Covariance tests" (in this guide, the shared section),
+explains the method; the results are advisory, and no threshold
+selects a setting.
 
 ## Running the tests <a name="running"></a>
 
@@ -35,8 +28,8 @@ commands of the shared test units README of Cosmolike Core, section
 
 The runs write into the project's `projects/desy1xplanck/chains/`
 folder; the paths below start at `chains/`. On a cluster, follow the
-shared section's FAQ "How do I run the covariance tests on a cluster?"
-with the same key. This project's [UofA example](run_uofa.sbatch) asks
+shared test units README of Cosmolike Core, FAQ "How do I run the
+covariance tests on a cluster?", with the same key. This project's [UofA example](run_uofa.sbatch) asks
 for one node for five hours: ten MPI ranks with nine threads each, five
 per socket, compute the derivatives, and two ranks with 45 threads each
 build the matrices.
@@ -48,13 +41,17 @@ build the matrices.
 The [accuracy driver](check_accuracy.py) computes the full optical 3×2pt
 derivative matrix once, in 33 columns, at the **Highest** setting of the
 [data-vector Fisher ladder](../check_fom_convergence.py), with both
-non-Limber early exits off:
+non-Limber early exits off (Table 1).
 
-    accuracyboost: 3
-    integration_accuracy: 2
-    nonlimber_accuracyboost: 32
-    CAMB AccuracyBoost: 3
-    CAMB k_per_logint: 75
+**Table 1.** The settings of the fixed data-vector derivatives.
+
+| Setting | Value |
+| --- | ---: |
+| CosmoLike `accuracyboost` | 3 |
+| CosmoLike `integration_accuracy` | 2 |
+| CosmoLike `nonlimber_accuracyboost` | 32 |
+| CAMB `AccuracyBoost` | 3 |
+| CAMB `k_per_logint` | 75 |
 
 The optical 3×2pt Evaluate case has a neutrino mass of 0.06 eV and varies
 both dark-energy coordinates around ΛCDM. The
@@ -69,7 +66,9 @@ The [profile reader](accuracy_profiles.py) resolves the
 [committed MCMC4 baseline](../baseline_yamls/mcmc/EXAMPLE_MCMC4.yaml). It
 checks the exact ordinary controls against the
 [committed broad-point measurement](../data_vector/figures/postprocess_broad/summary.json)
-and verifies that record's input hash. The measured postprocessing input is
+and verifies that record's input hash.
+
+The measured postprocessing input is
 `level10_likelihood` with `ordinary_camb`; the record's `refined_likelihood`
 and `refined_camb` describe its comparison reference. That measurement is
 for the NLA 6×2pt mean vector. This covariance test takes the common
@@ -77,7 +76,7 @@ optical numerical inputs and computes only the galaxy/shear 3×2pt
 covariance. It has no measured postprocessing accuracy for 6×2pt
 covariance or a certified w0wa setting.
 
-**Table 1.** MCMC, Midpoint and Postprocessing vary only the common
+**Table 2.** MCMC, Midpoint and Postprocessing vary only the common
 Gaussian radial quadrature. The names place the trials next to the
 measured ordinary and level-10 optical inputs; a covariance Gauss–Legendre
 level is not the same control as the native likelihood's integration level.
@@ -101,7 +100,7 @@ All three retain the production survey, noise and
 | Likelihood `kmax_boltzmann` in inverse Mpc | 7.5 | 7.5 | 7.5 |
 | Effective CAMB range in inverse Mpc | 10 | 10 | 10 |
 
-**How to read Table 1.** Only the Gaussian radial rule changes between
+**How to read Table 2.** Only the Gaussian radial rule changes between
 the three profiles. It is one rule for every galaxy and shear pair, so the
 three profiles measure the sensitivity to one shared covariance integral;
 the shared section, "The three profiles and the halo refinements", says
@@ -111,12 +110,11 @@ physical inputs are fixed.
 
 ### How much does the halo quadrature matter?
 
-The three profiles of Table 1 all use 96 halo nodes. Two more covariances
-repeat Postprocessing with only `integration_accuracy_halo` raised. The
-shared section, "The three profiles and the halo refinements", lists what
-this control refines and how to read each pair.
+Two more covariances repeat Postprocessing with only
+`integration_accuracy_halo` raised; the shared section, "The three
+profiles and the halo refinements", says what this control refines.
 
-**Table 2.** The halo check reuses the Postprocessing matrix from Table 1
+**Table 3.** The halo check reuses the Postprocessing matrix from Table 2
 and adds two finer integration rules.
 
 | Matrix | Halo level | Nodes per radial, mass and tree panel | Tree panels |
@@ -133,8 +131,9 @@ lens bins in galaxy clustering. The native dataset has 1,809 rows, including
 309 CMB-lensing rows that this covariance does not model. Its 3×2pt
 likelihood retains 635 optical rows. The
 [mask test](test_fom_mask.py) checks optical pair identities and angular
-bins before the same indices are applied on both covariance axes. The
-full run checks this mapping against the initialized likelihood. The
+bins before the same indices are applied on both covariance axes.
+
+The full run checks this mapping against the initialized likelihood. The
 shared section, "Checking the covariance before solving", lists the
 matrix checks; a nonpositive mode in the total stops the test.
 
@@ -161,7 +160,7 @@ G, SSC and cNG that cancel in the total.
 The component tests check single covariance terms on small test surveys.
 The shared section, "Which errors can the component tests catch?", pairs
 each test file of this folder with the error it catches. The forecast
-comparison of Table 1 uses the full optical survey and its 3×2pt
+comparison of Table 2 uses the full optical survey and its 3×2pt
 likelihood mask, and the [forecast test](test_forecast.py) runs the
 project forecast check of the Cosmolike Core README with the project's
 covariance adapter.
