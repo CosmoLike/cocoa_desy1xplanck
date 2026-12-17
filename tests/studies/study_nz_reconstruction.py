@@ -29,11 +29,8 @@ sys.path.insert(
 from shared_test_units.worker_process import run_worker
 
 
-def test_nz_reconstruction_study(tmp_path):
+def test_nz_reconstruction_study():
     """Compute fresh original/3/5/7 vectors, cell areas and the two-panel plot.
-
-    Arguments:
-      tmp_path = pytest-provided empty directory belonging to this test.
 
     Returns:
       None. The study writes JSON records, NPZ arrays and a PNG below the
@@ -43,8 +40,10 @@ def test_nz_reconstruction_study(tmp_path):
     A separate Python process owns the mutable CosmoLike state. This keeps
     earlier tests' cosmology and reconstruction caches out of the study.
     """
+    from shared_test_units.redshift_checks import new_nz_study_output
+
     script = Path(__file__).resolve()
-    output = tmp_path / "nz_reconstruction"
+    output = new_nz_study_output(script.parents[2])
     command = [
         sys.executable,
         str(script),

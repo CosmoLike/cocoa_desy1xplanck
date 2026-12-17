@@ -15,11 +15,10 @@ core_accuracyboost: 1
 power_accuracyboost: 8
 response_step: 0.00005
 
-# Independent integration level: 0/1/2/3/4 selects the precomputed GSL
-# 96/128/256/512/1024-node rule. The global boost never changes that rule.
-# The Wynn low-mass tail uses 32/64/128/256/512 nodes at these levels.
-# Other rules require at least 64 nodes; generated rules are unsupported.
-# Level zero is being checked against refined full-matrix calculations.
+# Levels 0–7 use 96, 128, 256, 512, 1024, 2048, 4096 or 8192 nodes per panel.
+# GSL generates a rule when no stored rule is available. The global boost
+# leaves these orders unchanged. The Wynn low-mass tail uses 32, 64, 128,
+# 256, 512, 1024, 2048 or 4096 nodes at the same levels.
 integration_accuracy: 0
 
 # Gaussian gg/gs non-Limber resolution, separate from GSL quadrature.
