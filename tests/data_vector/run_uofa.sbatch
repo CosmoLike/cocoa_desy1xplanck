@@ -11,6 +11,7 @@
 #SBATCH --mem=0
 #SBATCH --time=24:00:00
 #SBATCH --partition=high_priority
+#SBATCH --exclude=r5u07n1,r5u08n1,r5u19n1,r5u20n1,r5u24n1
 #SBATCH --qos=user_qos_timeifler
 #SBATCH --account=timeifler
 #SBATCH --export=ALL
