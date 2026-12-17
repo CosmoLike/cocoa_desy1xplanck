@@ -947,13 +947,24 @@ def scan_local_points(
     OpenMP team of the compiled library and the N_eff CAMB computed with.
 
     Arguments:
-      model, ci, read_vector, precision, settings, reference_index, production,
-      threads = as in scan_point.
-      points       = all stored points; this process takes every size-th one
-                     starting at rank.
-      rank, size   = the MPI rank and the number of processes.
-      camb_physics = dict of checked CAMB settings; the applied N_eff is added
-                     to it.
+      model           = the Cobaya model of the example.
+      ci              = the project's compiled interface.
+      read_vector     = zero-argument function returning the masked theory
+                        vector.
+      precision       = (n, n) masked inverse covariance.
+
+      points          = all stored points; this process takes every size-th
+                        one starting at rank.
+      settings        = the list of build_settings.
+      reference_index = position of the reference in settings.
+      production      = the likelihood's own setting.
+
+      threads         = OpenMP threads of the timed calls.
+      rank            = this process's MPI rank (0 without MPI).
+      size            = the number of MPI processes (1 without MPI).
+
+      camb_physics    = dict of checked CAMB settings; the applied N_eff is
+                        added to it.
 
     Returns:
       {point index: (deltas, seconds)} for this process's points.
@@ -1030,6 +1041,7 @@ def summarize_scan(
     """Assemble the results, choose the setting, write the record.
 
     Arguments:
+      record_file     = output path of the record for this bank.
       gathered        = one (results, failure, CAMB settings) tuple per process;
                         results is {point index: (deltas, seconds)} and failure
                         None or the text of a process's error.

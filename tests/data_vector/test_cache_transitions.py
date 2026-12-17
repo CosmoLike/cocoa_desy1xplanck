@@ -7,14 +7,26 @@ galaxy-bias and TATT intrinsic-alignment terms) hold either the native
 C calculation or a table installed from Python. A notebook can switch
 any of these settings in one process, and each switch must either keep
 the prediction valid or stop with a message that names the fix.
+Ownership means that the library records what each table belongs to
+(the binning the measurements were read with, the PCs of the current
+model, the producer of a FAST-PT table) and refuses a computation when
+that no longer matches.
 
 Each sequence first evaluates the example2 (6×2pt, NLA) frozen
 configuration, so it starts from a real likelihood state. The reference
 is that same process's own baseline vector, not a frozen file: a
 restored setting must reproduce it bit for bit. The tests run each
-sequence in a separate interpreter because the native library exits the
-process when the requested state is missing or out of date; pytest only
-reads the exit code and the printed diagnostic.
+sequence in a separate interpreter (this file started as a script with
+the sequence name) because the native library exits the process when
+the requested state is missing or out of date; pytest only reads the
+exit code and the printed diagnostic. A failure prints the worker's
+output: a refusal that did not happen means a prediction was computed
+from mismatched state; a restored state that differs from the baseline
+means a switch left state behind.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s ./projects/desy1xplanck/tests/data_vector/test_cache_transitions.py
 """
 
 from ctypes import CDLL, POINTER, Structure, c_double, c_int, c_void_p, cast
@@ -26,7 +38,18 @@ import pytest
 
 
 class FastPTTable(Structure):
-    """Expose the existing native FPT struct for read-only table checks."""
+    """Mirror the C struct FPT (cosmolike/structs.h) for read-only table checks.
+
+    A ctypes Structure lays out its _fields_ in memory the way a C
+    compiler lays out a struct: in the listed order, with the platform's
+    alignment. The Python names may differ from the C names, but the
+    order and the C types must match FPT exactly, or every field after
+    the first mismatch reads the wrong bytes. The C fields, in order:
+    N, N_int, krange[2], k_cutoff, sigma4, tab, tab_int.
+
+    POINTER(POINTER(c_double)) is the C type double**: an array of row
+    pointers, one per table row, each pointing to the doubles of a row.
+    """
 
     _fields_ = [
         ("count", c_int),
@@ -55,6 +78,9 @@ def _table_rows(
 
     rows = []
     for index in range(count):
+        # table.table[index] is the C pointer of one row (a double*);
+        # as_array wraps the C memory without a copy, so .copy() below
+        # keeps the values after the C code frees that row
         row = np.ctypeslib.as_array(table.table[index], shape=(table.count,))
         rows.append(row.copy())
     return np.array(rows)
@@ -67,6 +93,12 @@ def _switch_fastpt(
 ):
     """Check that native FAST-PT replaces a Python table at the same cosmology.
 
+    The sequence: build the table with C-FAST-PT, install the same table
+    (or a perturbed one) from Python, rebuild it natively twice, and, for
+    the unperturbed table, read it once more. That last read must stop
+    the process, because the native rebuild replaced the Python table
+    that ia_code = 1 requires.
+
     Arguments:
         ci              = the populated DES Y3 × Planck PR4 compiled interface.
         sector          = which table to switch, either intrinsic alignment or
@@ -75,24 +107,35 @@ def _switch_fastpt(
     """
     import numpy as np
 
+    # CDLL opens the compiled interface a second time; the dynamic loader
+    # returns the copy already in memory, so library reaches the same C
+    # globals that ci uses.
     library = CDLL(ci.__file__)
+    # rebuild = the native producer (C-FAST-PT); read = the read path of
+    # the data vector, which refuses a Python table that a rebuild
+    # replaced; install = the Python setter of the same table
     if "ia" == sector:
         symbol = "FPTIA"
         rebuild = library.get_FPT_IA
         read = library.FPT_IA_tables
         install = ci.set_IA_PS
+        # 12 rows: ten one-loop spectra, then k (row 10) and P_lin (row 11)
         rows, k_row = 12, 10
     else:
         symbol = "FPTbias"
         rebuild = library.get_FPT_bias
         read = library.FPT_bias_tables
         install = ci.set_bias_PS
+        # 8 rows: five spectra and Pd1p3, then k (row 6) and P_lin (row 7)
         rows, k_row = 8, 6
+    # both C functions take no argument and return void
     rebuild.restype = None
     rebuild.argtypes = []
     read.restype = None
     read.argtypes = []
     rebuild()
+    # in_dll returns a view onto the global C struct FPTIA or FPTbias of
+    # the library, not a copy: its fields always show the current values
     table = FastPTTable.in_dll(library, symbol)
     original = _table_rows(table, rows)
     # The setters take k in h/Mpc and P in (Mpc/h)^3. The C table
@@ -113,13 +156,22 @@ def _switch_fastpt(
         column = int(np.argmax(np.abs(payload[0])))
         assert 0.0 != payload[0, column]
         payload[0, column] *= 1.125
+    # TATT (ia_model 1) with redshift evolution (3, IA_REDSHIFT_EVOLUTION).
+    # ia_code = 1 selects the Python FAST-PT route: from here on the read
+    # path accepts only a table installed by set_IA_PS / set_bias_PS.
     ci.init_IA(
         ia_model=1,
         ia_redshift_evolution=3,
         ia_code=1,
     )
+    # The address of the row-pointer array as a Python int: cast
+    # reinterprets the double** as a void*, and .value is its address.
+    # The same address after the setter means it allocated nothing new.
     address = cast(table.table, c_void_p).value
+    # ravel flattens the rows into one 1D array, row after row; the
+    # ** prefix passes the dictionary entries as keyword arguments
     install(PS=payload.ravel(), **arguments)
+    # the setter marked the table as installed from Python: accepted
     read()
     if changed_payload:
         assert table.table[0][column] != original[0, column]
@@ -128,19 +180,30 @@ def _switch_fastpt(
         # setter still claims the table even though the address is unchanged.
         assert cast(table.table, c_void_p).value == address
         np.testing.assert_array_equal(_table_rows(table, rows), original)
+    # The first rebuild finds a Python table and replaces it with the
+    # C-FAST-PT table at the same cosmology: the original rows, bit for
+    # bit. The second finds nothing changed and must leave the table as
+    # it is.
     rebuild()
     np.testing.assert_array_equal(_table_rows(table, rows), original)
     rebuild()
     np.testing.assert_array_equal(_table_rows(table, rows), original)
     if not changed_payload:
+        # The expected refusal: the read path now finds the C table where
+        # ia_code = 1 requires an installed Python one, and the process
+        # stops with "call set_IA_PS again" (or set_bias_PS).
         read()
 
 
 def _run_sequence(check):
     """Evaluate the saved 6×2pt likelihood, then exercise one native transition.
 
+    Runs in the worker interpreter that test_native_cache_transition
+    starts; a refusal in the C code ends this process with exit code 1.
+
     Arguments:
-        check = the geometry, data, PCA or FAST-PT transition to run.
+        check = the transition to run: data, geometry_vector,
+                geometry_chi2, pca, ia, bias, ia_changed or bias_changed.
     """
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import cocoa_test_utils as u
@@ -166,7 +229,12 @@ def _run_sequence(check):
         )
         result = model.logposterior(point, cached=False)
         assert np.isfinite(result.logpost)
+        # the OpenMP thread count of the library, read through a second
+        # handle to the same loaded copy
         assert CDLL(ci.__file__).omp_get_max_threads() == int(threads)
+        # threadpoolctl lists the thread pools of the native libraries
+        # loaded in this process; every BLAS pool must run one thread, so
+        # BLAS threads do not multiply with the OpenMP threads
         blas_threads = {
             pool["num_threads"]
             for pool in threadpool_info()
@@ -179,6 +247,8 @@ def _run_sequence(check):
         mask = np.asarray(ci.get_mask(), dtype=bool)
         assert mask.any() and baseline.shape == mask.shape
         if check.startswith(("ia", "bias")):
+            # partition splits at the first "_": "ia_changed" gives
+            # ("ia", "_", "changed"), "ia" gives ("ia", "", "")
             (
                 sector,
                 _,
@@ -220,6 +290,9 @@ def _run_sequence(check):
             # Restoring the original edges keeps the measured rows aligned.
             np.testing.assert_array_equal(ci.compute_data_vector_masked(), baseline)
             assert np.isfinite(ci.compute_chi2(datavector=baseline))
+            # With the shifted edges left in place, the next prediction or
+            # chi2 must stop the process: the loaded measurements belong
+            # to the original binning.
             ci.init_binning(**shifted)
             if "geometry_vector" == check:
                 ci.compute_data_vector_masked()
@@ -232,11 +305,16 @@ def _run_sequence(check):
             # unmasked row, a known change. The next model (below) must
             # start without these PCs: its prediction equals the baseline
             # and a PC call stops with "baryon PCs not set".
+            # order="F" (Fortran, column-major) is the memory layout of the
+            # Armadillo matrix the C++ setter receives; for one column the
+            # two layouts coincide
             eigenvectors = np.ones((len(baseline), 1), order="F")
             ci.set_baryon_pcs(eigenvectors=eigenvectors)
             shifted = np.asarray(ci.compute_data_vector_masked_with_baryon_pcs(Q=[1.0]))
             np.testing.assert_array_equal(shifted[mask], baseline[mask] + 1.0)
 
+    # data: initial_setup releases the loaded measurements, so the mask,
+    # the data vector and both covariances are empty afterwards
     if "data" == check:
         ci.initial_setup()
         assert 0 == np.asarray(ci.get_mask()).size
@@ -288,8 +366,13 @@ def test_native_cache_transition(
                       = a changed Python table is used, and the native
                         rebuild restores the original values; normal exit.
 
-    A failure prints the worker's output. A refusal that no longer
-    happens points to the ownership checks in cosmolike_core
+    run_worker starts "python test_cache_transitions.py CHECK" (the
+    __main__ block below), waits at most 120 s, and returns the exit
+    code and the captured output. pytest runs the test once per
+    (check, expected) pair of the parametrize list.
+
+    A failure prints the worker's output. A refusal that does not
+    happen points to the ownership checks in cosmolike_core
     (IP::check_binning in generic_interface.cpp, FPT_IA_tables and
     FPT_bias_tables in pt_cfastpt.c); a refusal in a normal-exit case
     points to the restore path of the same setter.
@@ -319,5 +402,8 @@ def test_native_cache_transition(
         print(f"  PASS {check}: all reset and restoration assertions passed", flush=True)
 
 
+# The worker entry point: test_native_cache_transition starts this file
+# with the sequence name as its only argument. pytest imports the module
+# instead, so this block stays idle under pytest.
 if "__main__" == __name__:
     _run_sequence(sys.argv[1])

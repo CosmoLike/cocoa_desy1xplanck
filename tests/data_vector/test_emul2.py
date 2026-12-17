@@ -1,6 +1,12 @@
 """EMUL2 frozen checks E1–E4 and hybrid comparison E5.
 
-Run from activated Cocoa with python -m pytest and this file's path.
+The hybrid (EMUL2) examples replace CAMB with trained neural-network
+emulators for distances and matter power spectra, while CosmoLike still
+computes the data vector. Two yaml and table checks come first:
+TestEmul2YamlsUseOnlyEmulators requires every EXAMPLE_EMUL2_*.yaml to
+take distances, sigma_8 and the matter power from the emulators, and
+TestBenchmarkTables requires the saved E5 point tables to be complete
+and inside the joint prior and the emulator support.
 E1–E4 pin two frozen EMUL2 scores and their repeatability. E5 compares
 twenty-five prior cosmologies and twenty-five focused Fisher
 points with CAMB for cosmic shear and full 6x2pt (the optical 3x2pt
@@ -14,6 +20,16 @@ retains vectors, diagnostics and figures under
 chains/hybrid_emulator_tests/. Missing emulator installations skip this
 test; installed numerical-pipeline failures fail it. Accuracy
 exceedances in the broad prior sample remain advisory.
+
+A failure of E1-E4 means that the emulated likelihood moved from its
+frozen score or depends on the evaluations before it; a failure of a
+yaml or table check names the file and the condition it breaks. E5
+reports large distances without failing; it fails when a point table
+lacks rows, a CAMB prediction is missing, or no valid vector remains.
+
+To run (from the Cocoa/ folder, start_cocoa.sh sourced):
+
+    python -m pytest -s ./projects/desy1xplanck/tests/data_vector/test_emul2.py
 """
 
 import os
@@ -29,16 +45,23 @@ class TestEmul2YamlsUseOnlyEmulators(unittest.TestCase):
     """Require every source EMUL2 configuration to use emulator providers."""
 
     def test_emul2_theory_uses_only_emulators(self):
+        """Each EXAMPLE_EMUL2 yaml takes no CAMB and asks the emulators."""
         from pathlib import Path
         from cobaya.yaml import yaml_load_file
 
         project = Path(__file__).resolve().parents[2]
+        # every EXAMPLE_EMUL2_*.yaml of the project folder, mcmc/ and
+        # poly/, in that order (a comprehension with two for clauses: the
+        # outer one runs over the folders, the inner one over each
+        # folder's sorted matches)
         inputs = [filename
                   for folder in (project, project / "mcmc", project / "poly")
                   for filename in sorted(folder.glob("EXAMPLE_EMUL2_*.yaml"))]
         self.assertTrue(inputs, "No source EMUL2 configurations were found")
         for filename in inputs:
             label = str(filename.relative_to(project))
+            # subTest reports a failure under this yaml's name and goes
+            # on with the next yaml
             with self.subTest(yaml=label):
                 theory = yaml_load_file(str(filename))["theory"]
                 self.assertNotIn("camb", theory, f"{label}: unexpected CAMB provider")
@@ -57,6 +80,16 @@ class TestBenchmarkTables(unittest.TestCase):
     """Require the E5 tables to hold complete, supported joint draws."""
 
     def test_saved_points_match_the_benchmark_priors(self):
+        """Both E5 tables of each probe are complete and inside the supports.
+
+        For the shear and 6x2pt benchmarks of tests/fisher_reference/,
+        prior_25_joint.txt (broad) and focused_25_joint.txt (focused)
+        must hold 25 rows with one column per sampled parameter. Every
+        column varies, except that the focused table keeps the TATT
+        parameters of u.TATT_POINT at their base value. Every row must
+        lie inside the joint prior of the benchmark, inside the emulator
+        bounds, and have Omega_b h^2 < 0.035.
+        """
         from pathlib import Path
 
         import numpy as np
@@ -68,6 +101,10 @@ class TestBenchmarkTables(unittest.TestCase):
         )
 
         tests_dir = Path(__file__).resolve().parents[1]
+        # Step 1: per probe, the benchmark configuration and its prior.
+        # The helper returns (info, evaluate point, {name: (lower, upper)}
+        # emulator bounds, the fixed omegab and H0, the name of today's w);
+        # the last entry is not needed here.
         for probe in ("shear", "6x2pt"):
             folder = tests_dir / "fisher_reference"
             if probe != "shear":
@@ -80,6 +117,10 @@ class TestBenchmarkTables(unittest.TestCase):
                 info_prior=info.get("prior"),
             )
             self.assertEqual(set(prior.params), set(base_point))
+            # Step 2: the row count, the column names and which columns
+            # vary. genfromtxt with names=True reads the first line as
+            # the column names; np.ptp is the largest value minus the
+            # smallest, zero for a constant column.
             for filename, count in (("prior_25_joint.txt", 25), ("focused_25_joint.txt", 25)):
                 path = folder / filename
                 with self.subTest(probe=probe, table=filename):
@@ -92,6 +133,11 @@ class TestBenchmarkTables(unittest.TestCase):
                         else:
                             self.assertGreater(np.ptp(table[key]), 0,
                                                f"{path}: fixed {key}")
+                    # Step 3: every row inside the joint prior (a finite
+                    # log prior), the emulator bounds and the baryon-density
+                    # support. fixed_baryons | point is a new dictionary:
+                    # the fixed omegab and H0, replaced by the row's values
+                    # where the row has them.
                     for index, row in enumerate(table):
                         point = {key: float(row[key]) for key in table.dtype.names}
                         ordered = np.array([point[key] for key in prior.params])
@@ -112,11 +158,22 @@ class TestEmul2Advisory(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        """Check the environment and the frozen state; load the references."""
         u.require_cocoa_environment()
         u.verify_frozen()
         cls.reference = u.load_reference()
 
     def _accuracy_check(self, number, example, label):
+        """Compare an EMUL2 fiducial score with its own frozen regression value.
+
+        Arguments:
+          number  = the advisory label (E1 or E3) for the report.
+          example = a key of cocoa_test_utils.EXAMPLES with the "emulator" flag.
+          label   = one line naming the emulated configuration.
+
+        Returns:
+          nothing; a drift of CHI2_TOLERANCE or more fails the test.
+        """
         score = u.single_model_chi2(example, tatt=False)
         drift = u.report_chi2_test(
             number=number,
@@ -129,6 +186,16 @@ class TestEmul2Advisory(unittest.TestCase):
                         f"{example}: frozen EMUL2 score changed")
 
     def _race_check(self, number, example, label):
+        """Evaluate the EMUL2 fiducial fresh and as the 10th of 10 points.
+
+        Arguments:
+          number  = the advisory label (E2 or E4) for the report.
+          example = a key of cocoa_test_utils.EXAMPLES with the "emulator" flag.
+          label   = one line naming the emulated configuration.
+
+        Returns:
+          nothing; a difference of RACE_TOLERANCE or more fails the test.
+        """
         u.assert_omp_threads()
         fresh, tenth = u.ten_in_a_row_chi2(example, tatt=False)
         u.report_emul2_race(f"{number}: {label}", fresh, tenth)
@@ -149,7 +216,7 @@ class TestEmul2Advisory(unittest.TestCase):
 
 
 class TestHybridEmulator(unittest.TestCase):
-    """E5: current hybrid matter emulator, with an optional saved Fisher overlay.
+    """E5: the installed hybrid matter emulator, with an optional saved Fisher overlay.
 
     E5 reads no frozen reference chi2. Its inputs are the saved
     benchmark of each probe in tests/fisher_reference/ (the YAML, the
@@ -215,6 +282,8 @@ class TestHybridEmulator(unittest.TestCase):
             nonlinear / "emulator_mead2020.keras",
             nonlinear / "metadata.joblib",
         ]
+        # the required files that do not exist, as text (a comprehension
+        # with a condition: one entry per path that fails is_file)
         missing = [str(path) for path in required if not path.is_file()]
         if missing:
             self.skipTest(

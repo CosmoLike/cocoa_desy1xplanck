@@ -1,4 +1,25 @@
-"""Cache invalidation and restoration after changing likelihood settings."""
+"""Check cache invalidation and restoration after changes of likelihood state.
+
+CosmoLike keeps the results of its expensive stages in cached tables and
+recomputes a stage only when one of its inputs changes. Two classes test
+that rule in one process, each documented below:
+
+  - TestCacheConsistency walks a fixed ladder of parameter changes, one
+    parameter sector (cosmology, intrinsic alignment, source and lens
+    photo-z shifts, shear calibrations) per step, and returns to earlier
+    points;
+  - TestSettingSequences changes one kind of setting and compares the
+    result with a fresh process that saw only the final settings.
+
+Why: a cache that misses a change returns the value of the previous
+state, and the likelihood is wrong without an error; a cache that keeps
+state makes a result depend on the order of the evaluations. A failure
+names the step or the sequence whose vector differs.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s -v ./projects/desy1xplanck/tests/data_vector/test_cache_consistency.py
+"""
 
 import os
 
@@ -116,6 +137,13 @@ SEQUENCES = u.common_sequences(
 )
 
 # CMB lensing x shear: the source-bin count changed in one process.
+# From example1, the source bins become 3, then 5; after each step the
+# CMB-lensing x shear spectra C_ks and correlations w_ks are evaluated.
+# Each compared step (1 and 2) must equal, bit for bit, a fresh process
+# that applied the steps up to it at once. "base_first": the fresh
+# process evaluates the base first, because the likelihood's per-point
+# setters cannot follow a bin-count change made before that. The keys
+# are documented in setting_sequence_suite.
 CMB_LENSING = [{
     "name": "S1k_source_bins_cmb_lensing",
     "base": "example1",

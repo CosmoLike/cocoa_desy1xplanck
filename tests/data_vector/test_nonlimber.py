@@ -1,4 +1,32 @@
-"""Angular projection, non-Limber clustering and lensing checks."""
+"""Check the non-Limber clustering and galaxy-galaxy lensing predictions.
+
+Below a multipole cap (lmax_nonlimber, 150 here), the clustering spectra
+C_l^gg and the galaxy-galaxy lensing spectra C_l^gs can be computed
+without the Limber approximation, which fails at low l for kernels that
+overlap in redshift. The tests, each documented next to its class, run
+on the frozen 6x2pt fiducial or on the CPL 6x2pt Fisher benchmark:
+
+  - TestNonLimberGG, TestNonLimberGGL: each Limber flag reaches the C
+    code and changes only its own block of the data vector;
+  - TestNonLimberLowrankGG: the FKEM and low-rank SVD clustering engines
+    agree at the frozen fiducial;
+  - TestNonLimberTolerance: the early-exit tolerance, the FKEM hand-off
+    and the noise they put into finite-difference derivatives;
+  - TestWggScaleCut: the UV-fraction scale cut of w(theta).
+
+A failure means that a non-Limber setting does not reach the C code,
+changes the wrong block, leaves state behind, or moves the frozen chi2;
+each message names the setting.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s ./projects/desy1xplanck/tests/data_vector/test_nonlimber.py
+
+Started as a script with --bias-study STAGE, the file runs one stage of
+the quadratic-bias engine study instead (nonlimber_bias.py lists the
+stages and the MPI command); without --bias-study, unittest runs the
+test classes.
+"""
 
 import os
 from pathlib import Path
@@ -50,8 +78,8 @@ import cosmolike_desy1xplanck_interface as ci
 #
 # Assertions:
 #   1. delta chi2 is above a dead-flag floor: the flag reaches the C code
-#      and the clustering cache notices the change (a stale cache gives
-#      zero);
+#      and the clustering cache notices the change (a cache that is not
+#      rebuilt gives zero);
 #   2. only clustering entries change: cosmic shear, galaxy-galaxy
 #      lensing, and every other block are bitwise equal between the two
 #      evaluations;
@@ -61,7 +89,7 @@ import cosmolike_desy1xplanck_interface as ci
 #      (DCHI2_MEASURED below) to 5%: a change in the non-Limber code, the
 #      kernels, or the covariance shows up here;
 #   5. the default evaluation reproduces the frozen reference chi2
-#      (checked last, so a stale snapshot cannot hide checks 1-4).
+#      (checked last, so an out-of-date snapshot cannot hide checks 1-4).
 #
 # To run (from the Cocoa/ folder, cocoa environment active,
 # start_cocoa.sh sourced):
@@ -117,7 +145,8 @@ TestNonLimberGG = u.nonlimber_suite(
 #
 # Assertions:
 #   1. delta chi2 is above a dead-flag floor: the flag reaches the C code
-#      and the ggl cache notices the change (a stale cache gives zero);
+#      and the ggl cache notices the change (a cache that is not
+#      rebuilt gives zero);
 #   2. only ggl entries change: cosmic shear, clustering, and every other
 #      block are bitwise equal between the two evaluations;
 #   3. switching back to Limber reproduces the first data vector bitwise;
@@ -125,7 +154,7 @@ TestNonLimberGG = u.nonlimber_suite(
 #      (DCHI2_MEASURED below) to 5%: a change in the non-Limber code, the
 #      kernels, or the covariance shows up here;
 #   5. the Limber evaluation reproduces the frozen reference chi2
-#      (checked last, so a stale snapshot cannot hide checks 1-4).
+#      (checked last, so an out-of-date snapshot cannot hide checks 1-4).
 #
 # To run (from the Cocoa/ folder, cocoa environment active,
 # start_cocoa.sh sourced):
@@ -196,7 +225,7 @@ TestNonLimberGGL = u.nonlimber_suite(
 
 # The engine delta chi2 of this project's frozen fiducial, measured
 # at OMP 4 with rank 5 and the path's l cap of 150 (the likelihood
-# defaults): see assertion 4 of the module docstring.
+# defaults): see assertion 4 of the comment block above.
 DCHI2_MEASURED = 1.37903676785e-05
 
 # The shared factory (cosmolike_core/shared_test_units/suites.py) builds
@@ -219,7 +248,7 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # tolerances (likelihood keys nonlimber_tolerance_gg = 0.002 and
 # nonlimber_tolerance_gs = 0.01 by default; 0 = no early exit). The
 # shared factory (cosmolike_core/shared_test_units/suites.py,
-# nonlimber_tolerance_suite) documents the checks. Use the current
+# nonlimber_tolerance_suite) documents the checks. Use the
 # CPL 6x2pt Fisher benchmark: the frozen example2 is Lambda CDM and
 # therefore has no sampled w0 or wa derivative columns.
 #
@@ -230,8 +259,9 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 #
 # The stencil noise is the whitened fourth difference of five evaluations
 # (cosmolike_notebook_utils.fisher.get_stencil_noise, step h = 0.025) of
-# the w0, wa and DES_B1_4 columns. The sixth lens bias is fixed in the
-# current CPL benchmark; bin 4 is the highest sampled lens bias.
+# the w0, wa and DES_B1_4 columns. The fifth and sixth lens biases are
+# fixed in the CPL benchmark (the mask removes lens bins 5 and 6); bin 4
+# is the highest sampled lens bias.
 #
 # Test 3 uses the common real-space Δχ² < 0.1 guard. At this CPL
 # benchmark the measured shift is 1.915e-4. With four OpenMP threads:
@@ -249,7 +279,21 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 #     python -m pytest ./projects/desy1xplanck/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -s
 
 def _ordinary_nonlimber_inputs(example, tatt):
-    """Load the current CPL 6x2pt benchmark and its Evaluate point."""
+    """Load the CPL 6x2pt benchmark and its Evaluate point.
+
+    The shared tolerance suite calls this function for the configuration
+    and the point it evaluates.
+
+    Arguments:
+      example = path of the CPL benchmark yaml, relative to the project's
+                tests folder.
+      tatt    = True asks for TATT intrinsic alignment; this comparison
+                runs with NLA only, so True fails the assertion below.
+
+    Returns:
+      (info, point): the Cobaya input dictionary without its sampler
+      block, and the {parameter: value} point of its evaluate override.
+    """
     from cobaya.yaml import yaml_load_file
 
     assert not tatt
@@ -260,7 +304,7 @@ def _ordinary_nonlimber_inputs(example, tatt):
 
 
 # The bounds below come from this project's measurement (the values
-# are in the comment of the module docstring above).
+# are in the comment block above).
 TestNonLimberTolerance = u.nonlimber_tolerance_suite(
     u,
     name="TestNonLimberTolerance",
@@ -322,6 +366,9 @@ TestWggScaleCut = u.w_gg_scale_cut_suite(
 )
 
 
+# __name__ is "__main__" only when this file runs directly as a
+# script; pytest imports the module instead, so this block stays
+# idle under pytest
 if "__main__" == __name__:
     if "--bias-study" in sys.argv[1:]:
         from nonlimber_bias import main

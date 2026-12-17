@@ -1,4 +1,38 @@
-"""Matter-power models, baryonic feedback and numerical accuracy."""
+"""Check the matter-power models, baryonic feedback and their numerical accuracy.
+
+The classes of this file, each documented next to it:
+
+  - TestBaryonAccuracyAdvisory (BF0-BF7): default against high accuracy
+    for each baryonic-feedback method, advisory;
+  - TestBaryonDrift (BD1-BD7): each feedback method against its frozen
+    data vector;
+  - TestEE2Race (test 18): the repeatability of a likelihood that takes
+    its nonlinear boost from EuclidEmulator2 (EE2);
+  - TestCfastptVsFastptSweep (tests 15-17): CFASTPT against Python
+    FAST-PT at 30 intrinsic-alignment points;
+  - TestHalofitVsEE2 (NL1, NL2): CAMB's HMCode2020 prescription against
+    the EE2 gravity-only reference, advisory.
+
+Why: the nonlinear matter power enters every prediction, so a change of
+a model, or of its numerical accuracy, must show up as a delta chi2. A
+failing check names the method or the cosmology and its delta chi2.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s ./projects/desy1xplanck/tests/data_vector/test_matter_power.py
+
+Started as a script, the file runs one of three modes instead:
+
+    --ee2-benchmark NEW_FOLDER [--dry-run] [--install]
+        compare the installed EE2 with the original code on the survey's
+        own inputs and time the boost call alone
+        (shared_test_units/ee2_benchmark.py); --dry-run checks the inputs
+        without building EE2, --install publishes the records;
+    --redraw-ee2 RESULT_FOLDER
+        redraw the EE2 figures from a saved benchmark;
+    --redraw TABLE_FOLDER
+        redraw the NL1/NL2 comparison from its saved tables, no model.
+"""
 
 import os
 
@@ -272,6 +306,9 @@ TestHalofitVsEE2 = u.nonlinear_suite(
 )
 
 
+# __name__ is "__main__" only when this file runs directly as a
+# script; pytest imports the module instead, so this block stays
+# idle under pytest
 if "__main__" == __name__:
     if "--ee2-benchmark" in sys.argv[1:] or "--redraw-ee2" in sys.argv[1:]:
         from shared_test_units.ee2_benchmark import main

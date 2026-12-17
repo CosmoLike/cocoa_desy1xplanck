@@ -15,6 +15,8 @@ run_step bias_preflight 1 "${BIAS_SCRIPT:?}" \
   --output "${BIAS_OUTPUT:?}" \
   || { error 'STEP FAILED: bias_preflight'; return 1; }
 
+# the derivative steps, the Fisher matrix and the 25 + 25 points of the
+# study (nonlimber_bias.py), only with --with-fisher
 if [ "${WITH_FISHER:?}" = 1 ]; then
   run_step bias_steps "${RANKS:?}" "${BIAS_SCRIPT:?}" \
     --bias-study steps \
@@ -33,6 +35,10 @@ if [ "${WITH_FISHER:?}" = 1 ]; then
     || { error 'STEP FAILED: bias_points'; return 1; }
 fi
 
+# The comparison needs the saved Fisher matrix and points of the study
+# (written above with --with-fisher, or present from an earlier attempt
+# of this run). Without them it is deferred, not failed. A failed
+# comparison only warns (|| warning): it is a test, and the run goes on.
 if [ -f "${BIAS_OUTPUT:?}/bias_points.npz" ] && \
     [ -f "${BIAS_OUTPUT:?}/fisher.npz" ]; then
   run_step bias_contours 1 "${BIAS_SCRIPT:?}" \

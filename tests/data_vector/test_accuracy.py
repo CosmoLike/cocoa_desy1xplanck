@@ -1,4 +1,4 @@
-"""Accuracy advisory checks A1-A6: default vs high-accuracy settings.
+"""Accuracy advisory checks A1-A6, the joint w0wa samplers, native quadrature.
 
 Every reference of these tests is computed with the examples' default
 numerical settings. These checks answer: how much numerical error do
@@ -24,6 +24,37 @@ cover the three probes with both IA models:
 TestJointDarkEnergySamplers checks that the joint-w0wa MCMC examples
 carry the same priors and numerical controls as the focused checks.
 
+Three quadrature checks compare the native integration settings
+(NATIVE_KEYS: the global integration_accuracy level, then one
+node-count multiplier per probe, ss, gs, gg, gk, ks and kk) for the six
+families of NATIVE_FAMILIES (cosmic shear, 2x2pt and 6x2pt, each with
+NLA and TATT):
+
+  - TestNativeIntegrationAccuracy, the native integration scan, scores
+    each setting of NATIVE_CANDIDATES against NATIVE_REFERENCE and
+    NATIVE_FINER at 25 broad prior points (_native_points) and chooses
+    the postprocessing setting. It takes hours, so pytest skips it
+    unless COCOA_TEST_NATIVE_SCAN=1;
+  - TestFocusedNativeAccuracy scores the MCMC setting against the same
+    two references at the 25 focused Fisher points of each probe
+    (native_focused_25.npz of tests/fisher_reference/ and of its
+    6x2pt/ folder);
+  - TestFocusedFullAccuracy scores the complete MCMC prediction (CAMB
+    and CosmoLike) against two refined complete predictions (the high
+    controls with local factors 2 and 4, and the high CAMB settings) at
+    the same focused points.
+
+COCOA_FOCUSED_MODEL=w0wa makes the two focused checks read the w0wa_
+point banks and the joint w0wa priors instead of the LCDM ones.
+
+The A checks are advisory: they print delta chi2 and do not fail on its
+size. TestFocusedNativeAccuracy fails when one of its three distances
+(MCMC-reference, MCMC-finer, reference-finer) reaches 0.2 at a focused
+point; TestFocusedFullAccuracy fails when the MCMC prediction is 0.2 or
+more from a refined one, or the two refined ones differ by 0.02 or
+more. Both also fail when a point bank or one of its sources no longer
+matches its recorded SHA-256 digest. The message names the family.
+
 The checks evaluate against data vectors generated at the frozen
 point when the frozen state was built (the synthetic NLA vector, or the
 TATT-generated one for the TATT checks), so the chi2 sits at a minimum
@@ -39,11 +70,43 @@ and to run the other tests without it:
 
     python -m pytest ./projects/desy1xplanck/tests --ignore \\
         ./projects/desy1xplanck/tests/data_vector/test_accuracy.py
+
+Started as a script, the first argument selects one mode:
+
+    python projects/desy1xplanck/tests/data_vector/test_accuracy.py MODE ...
+
+    diagnose ...
+        the cost diagnostic (shared_test_units/accuracy_diagnostic.py);
+    --native-mpi --native-output NEW_FOLDER
+        the native integration scan on MPI ranks;
+    --focused-mpi --focused-output NEW_FOLDER
+        TestFocusedFullAccuracy, the six families split over MPI ranks;
+    --focused-native-mpi --focused-native-output NEW_FOLDER
+        TestFocusedNativeAccuracy, the six families split over MPI ranks;
+    --redraw-native TABLE_FOLDER
+        redraw the native figure from saved tables, without a model.
+
+A mode on MPI ranks starts with mpirun:
+
+    mpirun -n 2 python -m mpi4py \\
+        projects/desy1xplanck/tests/data_vector/test_accuracy.py \\
+        --focused-mpi --focused-output NEW_FOLDER
 """
 
 import os
 import sys
 
+# The MPI modes split their work over MPI ranks with mpi4py.
+# COBAYA_NOMPI=1 makes Cobaya behave as if it ran in one process: each
+# rank builds and evaluates its own model, and Cobaya's own MPI handling
+# (meant for its samplers) never runs. Cobaya reads the variable when it
+# is imported, so it is set here, before any import that loads Cobaya.
+# any(...) is True when at least one of the three flags is an argument.
+# The COCOA_*_MPI variables tell the test code that it runs under its
+# MPI driver: COCOA_NATIVE_MPI makes the shared native suite use
+# MPI.COMM_WORLD; the two focused ones allow the family selection below.
+# sys.argv[1:2] is a list holding the first argument, or an empty list
+# when there is none (a slice never raises IndexError).
 if any(flag in sys.argv for flag in ("--native-mpi", "--focused-mpi",
                                      "--focused-native-mpi")):
     os.environ["COBAYA_NOMPI"] = "1"
@@ -130,6 +193,9 @@ TestAccuracyAdvisory = u.accuracy_suite(
 
 # The full 6x2pt likelihood exercises all six integrations. The other
 # two probes identify whether a change comes from the optical sector.
+# Each family: the frozen example, the IA model (TATT or NLA) and the
+# report label; the loop below adds the prefix of the baryon PCA
+# amplitudes.
 NATIVE_FAMILIES = {
     "shear_nla": {"example": "example1", "tatt": False, "label": "cosmic shear, NLA"},
     "shear_tatt": {"example": "example1", "tatt": True, "label": "cosmic shear, TATT"},
@@ -141,6 +207,10 @@ NATIVE_FAMILIES = {
 for _config in NATIVE_FAMILIES.values():
     _config["baryon_prefix"] = "DES_BARYON_Q"
 NATIVE_KEYS = projection_suites.NATIVE_6X2PT_KEYS
+# One setting per row, in the order of NATIVE_KEYS: (integration_accuracy,
+# then the multipliers of ss, gs, gg, gk, ks, kk). The first row is the
+# MCMC setting (TestFocusedNativeAccuracy requires it); the reference and
+# the finer setting sit at level 10 with every multiplier at 2 and at 4.
 NATIVE_CANDIDATES = (
     (0, 1, 1, 1, 1, 1, 1),
     (0, 1, 4, 2, 1, 1, 1),
@@ -180,6 +250,10 @@ def _native_points():
     the two shear-only baryon amplitudes come from the same numbered
     draw of the shear prior. Each family varies every field it samples.
     """
+    # Step 1: the 50 N-random-models draws of 6x2pt and of shear; each
+    # 6x2pt point also gets the shear-only fields of the shear draw with
+    # the same number. point | {...} is a new dictionary: the 6x2pt
+    # point plus those extra fields.
     points, held = nmodels_draw(u=u, example="example2")
     shear, shear_held = nmodels_draw(u=u, example="example1")
     if len(points) != 50 or len(shear) != 50 or any(held) or any(shear_held):
@@ -187,6 +261,11 @@ def _native_points():
     extra = set(shear[0]) - set(points[0])
     points = [point | {key: source[key] for key in extra}
               for point, source in zip(points, shear, strict=True)]
+    # Step 2: the order of the selection. sorted(range(50), key=...)
+    # lists the row numbers by decreasing clustering amplitude
+    # (amplitudes.__getitem__ reads amplitudes[row]); [:5] keeps five.
+    # The lambda functions sort the remaining rows by the NLA redshift
+    # exponent DES_A1_2 and by As_1e9.
     fiducial = u.load_frozen_point("example2")
     amplitudes = [
         cct.largest_amplitude_ratio(point=point, fiducial=fiducial)
@@ -206,6 +285,7 @@ def _native_points():
             rows.append(index)
     if len(rows) != 25 or len(set(rows)) != 25:
         raise ValueError("The broad native bank must contain 25 distinct points.")
+    # (seed, point): the seed RANDOM_MODEL_SEED + row names the draw
     return [(cct.RANDOM_MODEL_SEED + index, points[index]) for index in rows]
 
 
@@ -215,6 +295,24 @@ def _native_inputs(config, *, joint_dark_energy=False):
     The native scan uses the live prior and CAMB settings, matching
     the points drawn by the N-random-models check. Focused checks can
     also sample the Fisher forecast's joint dark-energy coordinates.
+
+    Arguments:
+      config            = one entry of NATIVE_FAMILIES (example, tatt,
+                          label).
+      joint_dark_energy = True takes the w and w0pwa priors and values of
+                          the joint w0wa example (EXAMPLE_EVALUATE3 for
+                          shear, 4 otherwise); it must equal the Fisher
+                          benchmark's and change nothing else. Keyword
+                          only (it follows the * of the signature).
+
+    Returns:
+      (info, warmup): the resolved Cobaya input dictionary and the
+      {parameter: value} evaluate point of its sampled parameters.
+
+    Raises:
+      ValueError when the joint example differs from the benchmark or
+      from the ordinary example in more than dark energy, or when the
+      evaluate point lacks a sampled parameter.
     """
     from cobaya.input import update_info
     from cobaya.parameterization import Parameterization
@@ -231,6 +329,8 @@ def _native_inputs(config, *, joint_dark_energy=False):
     info["stop_at_error"] = True
     info["timing"] = True
     source_like = case.get("source_likelihood", case["likelihood"])
+    # the likelihood block under its source name, renamed to the
+    # family's likelihood (example2_2x2pt reads the 6x2pt yaml)
     like = info["likelihood"].pop(source_like)
     like["print_datavector"] = False
     like["IA_model"] = int(config["tatt"])
@@ -288,6 +388,14 @@ class TestJointDarkEnergySamplers(unittest.TestCase):
     """Catch a w0wa sampler whose priors or controls differ from the accuracy test."""
 
     def test_joint_examples_match_accuracy_inputs(self):
+        """EXAMPLE_MCMC3 and 4 equal MCMC1 and 2 except for the w0wa priors.
+
+        For each joint example (3 for shear, 4 for 6x2pt): its w and
+        w0pwa priors and its likelihood and CAMB blocks equal those of
+        EXAMPLE_EVALUATE3 or 4; its theory, likelihood, prior blocks and
+        every other parameter equal the ordinary EXAMPLE_MCMC1 or 2; and
+        its MCMC blocking lists each sampled parameter exactly once.
+        """
         from pathlib import Path
 
         from cobaya.parameterization import Parameterization
@@ -314,6 +422,8 @@ class TestJointDarkEnergySamplers(unittest.TestCase):
                 for name in set(ordinary["params"]) - {"w", "w0pwa"}:
                     self.assertEqual(mcmc["params"][name], ordinary["params"][name])
                 sampled = set(Parameterization(info_params=mcmc["params"]).sampled_params())
+                # blocking is a list of (oversampling factor, [names]); the
+                # comprehension lists every name of every block
                 blocks = [name for _, names in mcmc["sampler"]["mcmc"]["blocking"]
                           for name in names]
                 self.assertEqual(len(blocks), len(set(blocks)))
@@ -327,6 +437,13 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
     """
 
     def test_focused_native_accuracy(self):
+        """Score the MCMC quadrature at the 25 focused points of each family.
+
+        The output folder is focused_native_output when the MPI driver
+        sets it, else chains/native_integration/ of the project; it
+        receives one table per family, focused_<family>.txt (with the
+        w0wa_ prefix for COCOA_FOCUSED_MODEL=w0wa).
+        """
         import json
         from pathlib import Path
         import numpy as np
@@ -348,6 +465,9 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
             raise ValueError("A native focused family can be selected only by the MPI runner")
         if selected_family is not None and selected_family not in NATIVE_FAMILIES:
             raise ValueError(f"Unknown native focused family {selected_family}")
+        # Step 1: read the point bank of each probe and check it against its
+        # provenance record: the bank's digest and the digests of the
+        # three files it was drawn from, then 25 distinct finite rows.
         banks = {}
         for probe in ("shear", "6x2pt"):
             folder = project / "tests/fisher_reference"
@@ -377,6 +497,12 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
                     raise ValueError(f"Repeated focused coordinates: {bank}")
                 banks[probe] = (names, values, indices)
 
+        # Step 2: per family (one family when the MPI driver selected
+        # it), the MCMC setting of the live yamls must be the first
+        # candidate; then the reference, the finer setting and the MCMC
+        # setting are evaluated at the 25 points. default | block is a
+        # new dictionary: the class-yaml defaults, replaced by the keys
+        # the example sets.
         baseline = NATIVE_CANDIDATES[0]
         families = (NATIVE_FAMILIES.items() if selected_family is None else
                     ((selected_family, NATIVE_FAMILIES[selected_family]),))
@@ -411,6 +537,8 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
                 setting=NATIVE_FINER, expected_precision=precision, **common)
             ordinary, ordinary_time, _ = projection_suites._native_trial(
                 setting=mcmc, expected_precision=precision, **common)
+            # Step 3: the three distances per point, one column each, saved
+            # with the row and the Fisher proposal index
             distances = np.column_stack((
                 projection_suites._native_distances(ordinary, reference, precision),
                 projection_suites._native_distances(ordinary, finer, precision),
@@ -442,6 +570,13 @@ class TestFocusedFullAccuracy(unittest.TestCase):
     """
 
     def test_focused_full_accuracy(self):
+        """Score the complete MCMC prediction at the 25 focused points.
+
+        The output folder is focused_output when the MPI driver sets it,
+        else chains/focused_full_accuracy/ of the project; it receives
+        one table per family, focused_full_<family>.txt, with the three
+        distances per point and the evaluation times in the header.
+        """
         from copy import deepcopy
         from hashlib import sha256
         import json
@@ -461,6 +596,7 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             raise ValueError(f"Unknown focused model: {model}")
         prefix = "w0wa_" if model == "w0wa" else ""
         def digest(path):
+            """Return the SHA-256 digest of a file, as hexadecimal text."""
             return sha256(path.read_bytes()).hexdigest()
 
         read_vector = _masked_vector_fn(u, ci)
@@ -476,6 +612,8 @@ class TestFocusedFullAccuracy(unittest.TestCase):
         families = (NATIVE_FAMILIES.items() if selected_family is None else
                     ((selected_family, NATIVE_FAMILIES[selected_family]),))
         for family, config in families:
+            # Step 1: the point bank of the family's probe, checked against
+            # its provenance record as in test_focused_native_accuracy
             folder = project / "tests/fisher_reference"
             if config["example"] != "example1":
                 folder = folder / "6x2pt"
@@ -498,6 +636,10 @@ class TestFocusedFullAccuracy(unittest.TestCase):
             if values.shape != (25, len(names)) or indices.shape != (25,):
                 raise ValueError(f"{family}: focused bank needs 25 complete rows")
 
+            # Step 2: the configuration and the points in its sampled
+            # order. like_name, = ... unpacks a container of exactly one
+            # entry (it raises ValueError otherwise); map(float, row)
+            # converts every value of the row.
             info, _ = _native_inputs(config, joint_dark_energy=(model == "w0wa"))
             like_name, = info["likelihood"]
             sampled = tuple(Parameterization(info_params=info["params"]).sampled_params())
@@ -511,6 +653,11 @@ class TestFocusedFullAccuracy(unittest.TestCase):
                     or float(ordinary_camb.get("standard_neutrino_neff", 0)) != 3.046):
                 raise ValueError(f"{family}: the input is not the HMCode2020 benchmark")
 
+            # Step 3: the MCMC prediction and the two refined ones, each
+            # at the 25 points in one model. The masked inverse covariance
+            # read at the first point must be the same in every trial.
+            # The time of points 1 to 10 gives the cost per evaluation
+            # (point 0 fills the tables and is not timed).
             vectors = {}
             costs = {}
             precision = None
@@ -552,7 +699,19 @@ class TestFocusedFullAccuracy(unittest.TestCase):
                     vectors[label] = np.asarray(rows)
 
             def distances(left, right):
+                """Return delta chi2 of two trials at each of the 25 points.
+
+                Arguments:
+                  left, right = labels of two trials in vectors.
+
+                Returns:
+                  1D array of 25 values, d_n^T P d_n with d_n the
+                  difference of the two vectors at point n and P the
+                  masked inverse covariance.
+                """
                 difference = vectors[left] - vectors[right]
+                # einsum sums over the repeated indices i and j and keeps
+                # n: for every row n, sum_ij d[n,i] P[i,j] d[n,j]
                 return np.einsum("ni,ij,nj->n", difference, precision, difference)
 
             scores = np.column_stack((
@@ -599,6 +758,9 @@ if "__main__" == __name__:
         parser.add_argument("--native-mpi", action="store_true")
         parser.add_argument("--native-output", required=True, metavar="FRESH_DIRECTORY")
         args = parser.parse_args()
+        # One instance of the test class, for one method. The test method
+        # reads native_output from its instance; a set native_output also
+        # lifts the skip that pytest applies to the hours-long scan.
         test = TestNativeIntegrationAccuracy("test_native_integration_accuracy")
         test.native_output = args.native_output
         suite = unittest.TestSuite((test,))
@@ -616,12 +778,22 @@ if "__main__" == __name__:
         args = parser.parse_args()
         comm = MPI.COMM_WORLD
         output = Path(args.focused_output)
+        # Only rank 0 looks at the folder. bcast is a collective call:
+        # every rank calls it and receives rank 0's answer, so all ranks
+        # stop together when the folder exists, and none waits for a rank
+        # that already stopped. Barrier makes the other ranks wait until
+        # rank 0 has made the folder.
         fresh = not output.exists() if comm.rank == 0 else None
         if not comm.bcast(fresh, root=0):
             raise SystemExit(f"Focused output directory already exists: {output}")
         if comm.rank == 0:
             output.mkdir(parents=True)
         comm.Barrier()
+        # Rank r runs the families whose index i has i % size == r: with
+        # 2 ranks, rank 0 runs families 0, 2, 4 and rank 1 runs 1, 3, 5.
+        # failed |= x sets failed to True when x is True. allreduce with
+        # SUM adds the failure flags of all ranks and gives the total to
+        # every rank, so every rank exits with the same status.
         failed = False
         for index, family in enumerate(NATIVE_FAMILIES):
             if index % comm.size != comm.rank:
@@ -648,6 +820,8 @@ if "__main__" == __name__:
         args = parser.parse_args()
         comm = MPI.COMM_WORLD
         output = Path(args.focused_native_output)
+        # the same rank-0 check, rank pairing and status reduction as
+        # --focused-mpi above
         fresh = not output.exists() if comm.rank == 0 else None
         if not comm.bcast(fresh, root=0):
             raise SystemExit(f"Focused native output directory already exists: {output}")
