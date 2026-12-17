@@ -37,6 +37,7 @@ CASES = {
         sampler=2,
     ),
     "w0wa_shear": Case(
+        extend_shear_quadrature=True,
         example=3,
         probe="cosmic_shear",
         reference=".",
@@ -44,6 +45,7 @@ CASES = {
         lcdm="shear",
     ),
     "w0wa_6x2pt": Case(
+        extend_shear_quadrature=True,
         example=4,
         probe="combo_6x2pt",
         reference="6x2pt",

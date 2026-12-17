@@ -25,11 +25,18 @@ from shared_test_units.worker_process import run_worker
 
 
 def test_joint_shear_references():
-    """Use the same extended shear checks for both IA models at fixed dark energy."""
+    """Require extended shear references for joint LCDM and w0wa probes."""
     from accuracy_run import CASES
 
     extended = {name for name, case in CASES.items() if case.extend_shear_quadrature}
-    assert extended == {"3x2pt", "3x2pt_tatt", "6x2pt", "6x2pt_tatt"}
+    assert extended == {
+        "3x2pt",
+        "3x2pt_tatt",
+        "6x2pt",
+        "6x2pt_tatt",
+        "w0wa_shear",
+        "w0wa_6x2pt",
+    }
 
 
 def test_high_accuracy_uses_supported_ladder():
