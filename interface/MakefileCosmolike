@@ -178,8 +178,8 @@ CSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/structs_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/redshift_spline_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_scuts.c \
-		${ROOTDIR}/external_modules/code/cosmolike/halo.c \
-		${ROOTDIR}/external_modules/code/cosmolike/halo_profile.c \
+		${ROOTDIR}/external_modules/code/cosmolike/halo_model/halo.c \
+		${ROOTDIR}/external_modules/code/cosmolike/halo_model/halo_profile.c \
 		${ROOTDIR}/external_modules/code/cosmolike/IA.c \
 		${ROOTDIR}/external_modules/code/cosmolike/radial_weights.c \
 		${ROOTDIR}/external_modules/code/cosmolike/redshift_spline.c \
@@ -236,7 +236,7 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_scuts_wrapper_cmb.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_wrapper_cmb.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_scuts_wrapper.cpp \
-		${ROOTDIR}/external_modules/code/cosmolike/halo_wrapper.cpp
+		${ROOTDIR}/external_modules/code/cosmolike/halo_model/halo_wrapper.cpp
 
 OBJECTCPP += \
 		./spectra_interface_cov.o \

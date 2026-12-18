@@ -31,7 +31,7 @@ namespace py = pybind11;
 #include "cosmolike/baryons.h"
 #include "cosmolike/cosmo2D.h"
 #include "cosmolike/cosmo3D.h"
-#include "cosmolike/halo.h"
+#include "cosmolike/halo_model/halo.h"
 #include "cosmolike/radial_weights.h"
 #include "cosmolike/pt_cfastpt.h"
 #include "cosmolike/redshift_spline.h"
@@ -49,7 +49,7 @@ namespace py = pybind11;
 #endif
 #include "cosmolike/cosmo2D_wrapper.hpp"
 #include "cosmolike/cosmo2D_scuts_wrapper.hpp"
-#include "cosmolike/halo_wrapper.hpp"
+#include "cosmolike/halo_model/halo_wrapper.hpp"
 
 PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
 {
