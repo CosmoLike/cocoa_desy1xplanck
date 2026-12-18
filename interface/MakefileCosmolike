@@ -228,6 +228,7 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/pt_cfastpt_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/bias_interface.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/bias_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/generic_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/generic_interface_cmb.cpp \
@@ -249,6 +250,7 @@ OBJECTCPP += \
 		./cosmo2D_interface.o \
 		./pt_cfastpt_interface.o \
 		./bias_interface.o \
+		./bias_wrapper.o \
 		./generic_interface.o \
 		./cosmo2D_wrapper.o \
 		./generic_interface_cmb.o \
