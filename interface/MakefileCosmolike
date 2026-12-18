@@ -172,6 +172,7 @@ CSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/baryons.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo3D.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D.c \
+		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/radial_weights_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/redshift_spline_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_scuts.c \
@@ -195,6 +196,7 @@ OBJECTC += \
 		./bias.o \
 		./cosmo3D.o \
 		./cosmo2D.o \
+		./cosmo2D_cmb.o \
 		./radial_weights_cmb.o \
 		./redshift_spline_cmb.o \
 		./cosmo2D_scuts.o \
