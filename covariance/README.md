@@ -147,12 +147,12 @@ command options.
 
 # Running the covariance notebook <a name="running"></a>
 
-The default build omits covariance generation. Unset
-`IGNORE_COSMOLIKE_DESXPLANCK_COVARIANCE` after activating Cocoa, then recompile
-as below. Likelihood evaluation with a supplied covariance remains available
-in either build. Restart the Jupyter kernel after a rebuild. To retain this
-choice across sessions, comment out the matching export in
-`Cocoa/set_installation_options.sh`.
+The default build includes covariance generation: the
+`IGNORE_COSMOLIKE_DESXPLANCK_COVARIANCE` export in
+`Cocoa/set_installation_options.sh` is commented out. The steps below
+rebuild the interface with it, for example after the key was set.
+Likelihood evaluation with a supplied covariance works in either build.
+Restart the Jupyter kernel after a rebuild.
 
 These steps assume Cocoa and this project are installed, `conda activate cocoa`
 has been run, the shell is Bash, and the current folder is
