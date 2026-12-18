@@ -241,6 +241,7 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/halo_model/halo_ia_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/baryons_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/redshift_spline_interface.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/nonlimber/cosmo2D_nonlimber_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/generic_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/generic_interface_cmb.cpp \
@@ -267,6 +268,7 @@ OBJECTCPP += \
 		./halo_ia_wrapper.o \
 		./baryons_interface.o \
 		./redshift_spline_interface.o \
+		./cosmo2D_nonlimber_interface.o \
 		./generic_interface.o \
 		./cosmo2D_wrapper.o \
 		./generic_interface_cmb.o \
