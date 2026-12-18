@@ -41,7 +41,7 @@ namespace py = pybind11;
 #include <armadillo>
 #include "cosmolike/generic_interface.hpp"
 #ifndef COSMOLIKE_NO_COVARIANCE
-#include "cosmolike/covariances/generic_interface_cov.hpp"
+#include "cosmolike/covariances/spectra_interface_cov.hpp"
 #endif
 #include "cosmolike/cosmo2D_wrapper.hpp"
 #include "cosmolike/cosmo2D_scuts_wrapper.hpp"
