@@ -184,7 +184,7 @@ TestNonLimberGGL = u.nonlimber_suite(
 #       spectrum plus, in Limber, what linear theory misses. The
 #       default of every project.
 #   nonlimber_lowrank_gg: 1 - the low-rank SVD engine
-#       (C_cl_tomo_lowrank in cosmo2D.c): the full nonlinear sqrt(P_g)
+#       (C_cl_tomo_lowrank in cosmo2D_nonlimber_svd.c): the full nonlinear sqrt(P_g)
 #       decomposed into a short sum of separable terms, each projected
 #       by FFTLog, so the density-density term needs no Limber hand-off
 #       at any multipole. Built for thin spectroscopic lens bins; on
