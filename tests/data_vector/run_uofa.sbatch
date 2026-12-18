@@ -4,8 +4,8 @@
 # until the first command of the script. An option given to sbatch
 # before the script name replaces the line here; the words after the
 # script name go to the script ("$@" below):
-#   sbatch --time=08:00:00 projects/desy1xplanck/tests/data_vector/run_uofa.sbatch
-#     -> an 8-hour limit instead of 24 hours
+#   sbatch --time=12:00:00 projects/desy1xplanck/tests/data_vector/run_uofa.sbatch
+#     -> a 12-hour limit instead of 18 hours
 #
 # The job name and the log files: %x is the job name, %j the job ID.
 # Job 123456 writes desy1xplanckAcc-123456.out (output) and
@@ -25,9 +25,9 @@
 #SBATCH --cpus-per-task=5
 #SBATCH --exclusive
 #SBATCH --mem=0
-# The time limit (hours:minutes:seconds). Slurm stops the job after 24
+# The time limit (hours:minutes:seconds). Slurm stops the job after 18
 # hours; submit again with --resume RUN_FOLDER to continue the run.
-#SBATCH --time=24:00:00
+#SBATCH --time=18:00:00
 # The queue, the nodes the job must not use, the quality of service and
 # the account that pays: values of one group on the University of
 # Arizona cluster. Change all four for another group or site.

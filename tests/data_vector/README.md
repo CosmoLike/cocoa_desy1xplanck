@@ -1993,7 +1993,7 @@ w0waCDM and CPL; and the FoM.
 
 [run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
 University of Arizona (UofA) cluster. One 96-core node supplies 90 cores.
-The job requests 24 hours and all allocatable memory on the exclusive
+The job requests 18 hours and all allocatable memory on the exclusive
 node (`--mem=0`). It uses 18 ranks × 5 threads for most steps and
 6 ranks × 15 threads for the memory-intensive comparisons described in
 [How the run works](#how-the-run-works).
