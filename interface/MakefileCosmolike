@@ -173,6 +173,7 @@ CSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo3D.c \
 		${ROOTDIR}/external_modules/code/cosmolike/halo_model/halo_ia.c \
 		${ROOTDIR}/external_modules/code/cosmolike/nonlimber/cosmo2D_nonlimber.c \
+		${ROOTDIR}/external_modules/code/cosmolike/nonlimber/cosmo2D_nonlimber_svd.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_scuts_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_cmb.c \
@@ -201,6 +202,7 @@ OBJECTC += \
 		./cosmo3D.o \
 		./halo_ia.o \
 		./cosmo2D_nonlimber.o \
+		./cosmo2D_nonlimber_svd.o \
 		./cosmo2D.o \
 		./cosmo2D_scuts_cmb.o \
 		./cosmo2D_cmb.o \
