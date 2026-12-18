@@ -90,3 +90,22 @@ def test_probe_quadrature_round_trip():
 def test_invalid_probe_quadrature_factor(keyword, value):
     """Check that the native setter rejects a nonpositive or nonfinite factor."""
     invalid_probe_quadrature_factor(INTERFACE_DIR, INTERFACE_MODULE, keyword, value)
+
+
+def test_failed_bandpower_reload_forgets_previous_matrix(tmp_path):
+    """A wider multipole range must never reuse a narrower matrix."""
+    import cosmolike_desy1xplanck_interface as ci
+
+    matrix = tmp_path / "binning.txt"
+    np.savetxt(matrix, np.eye(2))
+    ci.initial_setup()
+    try:
+        ci.init_probes("6x2pt")
+        ci.init_cmb_auto_bandpower(2, 2, 3, str(matrix), "", 0.83)
+        assert 2 == ci.compute_data_vector_3x2pt_real_sizes()[-1]
+        matrix.write_text("bad 0 1\n")
+        with pytest.raises(RuntimeError):
+            ci.init_cmb_auto_bandpower(2, 2, 4, str(matrix), "", 0.83)
+        assert 0 == ci.compute_data_vector_3x2pt_real_sizes()[-1]
+    finally:
+        ci.initial_setup()
