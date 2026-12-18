@@ -172,6 +172,7 @@ CSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/baryons.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo3D.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D.c \
+		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_scuts_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/radial_weights_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/redshift_spline_cmb.c \
@@ -196,6 +197,7 @@ OBJECTC += \
 		./bias.o \
 		./cosmo3D.o \
 		./cosmo2D.o \
+		./cosmo2D_scuts_cmb.o \
 		./cosmo2D_cmb.o \
 		./radial_weights_cmb.o \
 		./redshift_spline_cmb.o \
@@ -220,6 +222,8 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/nongaussian_wrapper_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/generic_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_wrapper.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_scuts_wrapper_cmb.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_wrapper_cmb.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_scuts_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/halo_wrapper.cpp
 
@@ -232,6 +236,8 @@ OBJECTCPP += \
 		./nongaussian_wrapper_cov.o \
 		./generic_interface.o \
 		./cosmo2D_wrapper.o \
+		./cosmo2D_scuts_wrapper_cmb.o \
+		./cosmo2D_wrapper_cmb.o \
 		./cosmo2D_scuts_wrapper.o \
 		./halo_wrapper.o
 
