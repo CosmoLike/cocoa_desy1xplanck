@@ -324,10 +324,28 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       py::arg("alpha").none(false)
     );
 
+  // Keep the same six blocks for the files, direct predictions and PCs.
+  static const auto layout_6x2pt = []() {
+    using namespace cosmolike_interface;
+    auto layout = layout_3x2pt(Space::real);
+    append_cmb_blocks(layout, Space::real);
+    return layout;
+  };
+  static const auto predict_6x2pt = []() {
+    using namespace cosmolike_interface;
+    const auto layout = layout_6x2pt();
+    auto dv = IP::get_instance().prediction(layout);
+    fill_3x2pt_blocks(dv, layout, Space::real);
+    fill_cmb_blocks(dv, layout, Space::real);
+    calibrate_3x2pt_blocks(dv, layout);
+    calibrate_cmb_blocks(dv, layout);
+    return dv;
+  };
+
   m.def("init_data_real",
       [](std::string cov, std::string mask, std::string data) {
         using namespace cosmolike_interface;
-        init_data_Mx2pt_N<0,6>(cov, mask, data, {0, 1, 2, 3, 4, 5});
+        IP::get_instance().set(layout_6x2pt(), mask, data, cov);
       },
       "Load covariance matrix, mask (vec of 0/1s) and data vector",
       py::arg("COV").none(false),
@@ -625,13 +643,10 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
          const int force_exclude_pm)->std::vector<double> 
       {
         using namespace cosmolike_interface;
-        arma::Col<double> res;
-        if (force_exclude_pm == 1) {
-          res = compute_add_calib_and_set_mask_Mx2pt_N<0,6,0>(dv,{0, 1, 2, 3, 4, 5});
-        } 
-        else {
-          res = compute_add_calib_and_set_mask_Mx2pt_N<0,6,1>(dv,{0, 1, 2, 3, 4, 5});
-        }
+        const auto layout = layout_6x2pt();
+        arma::Col<double> res = dv;
+        calibrate_3x2pt_blocks(res, layout, force_exclude_pm != 1);
+        calibrate_cmb_blocks(res, layout);
         return arma::conv_to<std::vector<double>>::from(res);
       },
       "Add fast shear calibration parameters to the theoretical data vector.",
@@ -647,13 +662,10 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       {
         using namespace cosmolike_interface;
         using stlvec = std::vector<double>;
-        arma::Col<double> res;
-        if (force_exclude_pm == 1) {
-          res = compute_add_calib_and_set_mask_Mx2pt_N<0,6,0>(dv,{0,1,2,3,4,5});
-        } 
-        else {
-          res = compute_add_calib_and_set_mask_Mx2pt_N<0,6,1>(dv,{0,1,2,3,4,5});
-        }
+        const auto layout = layout_6x2pt();
+        arma::Col<double> res = dv;
+        calibrate_3x2pt_blocks(res, layout, force_exclude_pm != 1);
+        calibrate_cmb_blocks(res, layout);
         return arma::conv_to<stlvec>::from(compute_add_baryons_pcs(Q,res));
       },
       "Add fast shear calibration parameters to the theoretical data vector.",
@@ -666,9 +678,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("compute_data_vector_3x2pt_real_sizes",
       []()->std::vector<int> {
         using namespace cosmolike_interface;
-        using namespace arma;
-        using stlvec = std::vector<int>;
-        return conv_to<stlvec>::from(compute_data_vector_Mx2pt_N_sizes<0,6>());
+        return layout_6x2pt().sizes();
       },
       "Returns the data vector sizes of each 2pt correlation function",
       py::return_value_policy::move
@@ -681,7 +691,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       []()->std::vector<double> {
         using namespace cosmolike_interface;
         using stlvec = std::vector<double>;
-        return arma::conv_to<stlvec>::from(compute_Mx2pt_N_masked<0,6>({0,1,2,3,4,5}));
+        return arma::conv_to<stlvec>::from(predict_6x2pt());
       },
       "Compute theoretical data vector. Masked dimensions are filled w/ zeros",
       py::return_value_policy::move
@@ -691,7 +701,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       [](std::vector<double> Q)->std::vector<double> {
         using namespace cosmolike_interface;
         using stlvec = std::vector<double>;
-        arma::Col<double> res = compute_Mx2pt_N_masked<0,6>({0,1,2,3,4,5});
+        arma::Col<double> res = predict_6x2pt();
         return arma::conv_to<stlvec>::from(compute_add_baryons_pcs(Q,res));
       },
       "Compute theoretical data vector, including contributions from baryonic"
@@ -702,7 +712,9 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
 
   m.def("compute_chi2",
       [](arma::Col<double> datavector) {
-        return cosmolike_interface::IP::get_instance().get_chi2(datavector);
+        using namespace cosmolike_interface;
+        const auto& ip = IP::get_instance();
+        return ip.get_chi2(datavector, layout_6x2pt());
       },
       "Compute $\\chi^2$ given a theory data vector input",
       py::arg("datavector").none(false),
@@ -713,7 +725,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       [](std::string scenarios, std::string allsims) {
         using namespace cosmolike_interface;
         BaryonScenario::get_instance().set_scenarios(allsims, scenarios);
-        return compute_baryon_pcas_Mx2pt_N<0,6>({0,1,2,3,4,5});
+        return compute_baryon_pcas(predict_6x2pt);
       },
       "Compute baryonic principal components given a list of scenarios" 
       "that contaminate the matter power spectrum",
