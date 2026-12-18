@@ -121,13 +121,31 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   // Every multiplier defaults to 1, and a probe this project does not
   // compute ignores its multiplier.
   m.def("init_accuracy_boost",
-      &cosmolike_interface::init_accuracy_boost,
+      [](double accuracy_boost, int integration_accuracy,
+         double integration_accuracy_ss, double integration_accuracy_gs,
+         double integration_accuracy_gg, double integration_accuracy_gk,
+         double integration_accuracy_ks, double integration_accuracy_kk) {
+        cosmolike_interface::init_accuracy_boost(
+          accuracy_boost, integration_accuracy, integration_accuracy_ss,
+          integration_accuracy_gs, integration_accuracy_gg);
+        cosmolike_interface::init_accuracy_boost_cmb(
+          integration_accuracy_gk, integration_accuracy_ks,
+          integration_accuracy_kk);
+      },
       "Init accuracy and sampling Boost (may slow down Cosmolike a lot)",
       (py::arg("accuracy_boost") = 1.0).none(false),
       (py::arg("integration_accuracy") = 0).none(false),
       (py::arg("integration_accuracy_ss") = 1.0).none(false),
       (py::arg("integration_accuracy_gs") = 1.0).none(false),
       (py::arg("integration_accuracy_gg") = 1.0).none(false),
+      (py::arg("integration_accuracy_gk") = 1.0).none(false),
+      (py::arg("integration_accuracy_ks") = 1.0).none(false),
+      (py::arg("integration_accuracy_kk") = 1.0).none(false)
+    );
+
+  m.def("init_accuracy_boost_cmb",
+      &cosmolike_interface::init_accuracy_boost_cmb,
+      "Set CMB quadrature factors and refresh CMB caches",
       (py::arg("integration_accuracy_gk") = 1.0).none(false),
       (py::arg("integration_accuracy_ks") = 1.0).none(false),
       (py::arg("integration_accuracy_kk") = 1.0).none(false)
@@ -361,7 +379,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
     );
 
   m.def("init_probes",
-      &cosmolike_interface::init_probes,
+      &cosmolike_interface::init_probes_cmb,
       "Init Probes (cosmic shear or 2x2pt or 3x2pt...)",
       py::arg("possible_probes").none(false)
     );
@@ -369,7 +387,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("initial_setup",
       []() {
         cosmolike_interface::initial_setup();
-        cosmolike_interface::IPCMB::get_instance().reset();
+        cosmolike_interface::reset_cmb();
       },
       "Initialize Cosmolike Variables to their Default Values"
     );

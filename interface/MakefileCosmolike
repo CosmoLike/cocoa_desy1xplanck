@@ -175,6 +175,7 @@ CSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_scuts_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/radial_weights_cmb.c \
+		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/structs_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/redshift_spline_cmb.c \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_scuts.c \
 		${ROOTDIR}/external_modules/code/cosmolike/halo.c \
@@ -200,6 +201,7 @@ OBJECTC += \
 		./cosmo2D_scuts_cmb.o \
 		./cosmo2D_cmb.o \
 		./radial_weights_cmb.o \
+		./structs_cmb.o \
 		./redshift_spline_cmb.o \
 		./cosmo2D_scuts.o \
 		./halo.o \
