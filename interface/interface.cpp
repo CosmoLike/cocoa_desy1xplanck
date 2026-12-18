@@ -40,6 +40,9 @@ namespace py = pybind11;
 #include <carma.h>
 #include <armadillo>
 #include "cosmolike/generic_interface.hpp"
+#include "cosmolike/cmb_data_vector/generic_interface_cmb.hpp"
+#include "cosmolike/cmb_data_vector/cosmo2D_wrapper_cmb.hpp"
+#include "cosmolike/cmb_data_vector/cosmo2D_scuts_wrapper_cmb.hpp"
 #ifndef COSMOLIKE_NO_COVARIANCE
 #include "cosmolike/covariances/spectra_interface_cov.hpp"
 #endif
@@ -364,7 +367,10 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
     );
 
   m.def("initial_setup",
-      &cosmolike_interface::initial_setup,
+      []() {
+        cosmolike_interface::initial_setup();
+        cosmolike_interface::IPCMB::get_instance().reset();
+      },
       "Initialize Cosmolike Variables to their Default Values"
     );
 

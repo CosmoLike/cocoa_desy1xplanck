@@ -222,6 +222,7 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/nongaussian_wrapper_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/generic_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_wrapper.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/generic_interface_cmb.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_scuts_wrapper_cmb.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cmb_data_vector/cosmo2D_wrapper_cmb.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_scuts_wrapper.cpp \
@@ -236,6 +237,7 @@ OBJECTCPP += \
 		./nongaussian_wrapper_cov.o \
 		./generic_interface.o \
 		./cosmo2D_wrapper.o \
+		./generic_interface_cmb.o \
 		./cosmo2D_scuts_wrapper_cmb.o \
 		./cosmo2D_wrapper_cmb.o \
 		./cosmo2D_scuts_wrapper.o \
