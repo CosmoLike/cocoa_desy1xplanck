@@ -40,6 +40,7 @@ namespace py = pybind11;
 #include <carma.h>
 #include <armadillo>
 #include "cosmolike/generic_interface.hpp"
+#include "cosmolike/halo_model/halo_ia_wrapper.hpp"
 #include "cosmolike/cosmo3D_wrapper.hpp"
 #include "cosmolike/cmb_data_vector/generic_interface_cmb.hpp"
 #include "cosmolike/cmb_data_vector/cosmo2D_wrapper_cmb.hpp"
