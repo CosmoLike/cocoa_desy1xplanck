@@ -181,9 +181,6 @@ CSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/structs.c \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/spectra_cov.c \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/gaussian_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/assembly_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/operators_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/mask_cov.c \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/halo_cov.c \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/perturbation_cov.c \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/non_gaussian_cov.c \
@@ -208,9 +205,6 @@ OBJECTC += \
 		./structs.o \
 		./spectra_cov.o \
 		./gaussian_cov.o \
-		./assembly_cov.o \
-		./operators_cov.o \
-		./mask_cov.o \
 		./halo_cov.o \
 		./perturbation_cov.o \
 		./non_gaussian_cov.o \
@@ -220,6 +214,8 @@ OBJECTC += \
 CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/spectra_interface_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/spectra_wrapper_cov.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/covariances/gaussian_interface_cov.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/covariances/gaussian_wrapper_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/matrix_interface_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/components_interface_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/python_components_cov.cpp \
@@ -233,6 +229,8 @@ CPPSOURCES += \
 OBJECTCPP += \
 		./spectra_interface_cov.o \
 		./spectra_wrapper_cov.o \
+		./gaussian_interface_cov.o \
+		./gaussian_wrapper_cov.o \
 		./matrix_interface_cov.o \
 		./components_interface_cov.o \
 		./python_components_cov.o \
