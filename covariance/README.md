@@ -8,7 +8,7 @@
 5. [Reading the figures](#figures)
 6. [Running the tests](#tests)
 7. [Files](#files)
-8. [Appendix](#appendix)
+8. [Appendices about covariance calculations](#appendix)
    1. [FAQ: Which accuracy settings are available?](#accuracy-settings)
    2. [FAQ: Which survey does the example use?](#survey)
    3. [FAQ: What does the calculation include?](#gaussian)
@@ -403,7 +403,7 @@ The [data-vector test guide](../tests/data_vector/README.md) explains them.
 | Shared plotting script (`cosmolike_notebook_utils/plot_covariances.py` in the CosmoLike core) | Plot covariance arrays from any project. |
 | Covariance C files (`cosmolike/covariances/README.md` in the CosmoLike core) | Read the physics and each compiled component's role. |
 
-# Appendix <a name="appendix"></a>
+# Appendices about covariance calculations <a name="appendix"></a>
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy-settings"></a>
 

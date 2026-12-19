@@ -46,7 +46,7 @@ From `Cocoa/Readme` instructions:
 >     # DES cluster data are maintained in the DES Y6 project.
 >     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 >     (...)
->     export DESXPLANCK_URL="https://git@github.com/SBU-COSMOLIKE/cocoa_desy1xplanck.git"
+>     export DESXPLANCK_URL="https://github.com/SBU-COSMOLIKE/cocoa_desy1xplanck.git"
 >     export DESXPLANCK_GIT_NAME="desy1xplanck"
 >     export DESXPLANCK_GIT_BRANCH="lowrank_fftlog"
 >
@@ -176,7 +176,7 @@ the `bfmt` theory block itself.
       #export IGNORE_FBRE_CODE=1
       #export IGNORE_BACCOEMU_CODE=1
       (...)
-      #export IGNORE_BFMT_CODE=1 # Baryon Feedback Theory Block from Nihar&JVicente
+      #export IGNORE_BFMT_CODE=1 # Baryon feedback theory block
 
 **Step :two:**: in `EXAMPLE_EVALUATE1.yaml`, uncomment the `bfmt` theory block and select
 the model:
@@ -862,7 +862,7 @@ EuclidEmulator2 accepts only the parameter box of its training simulations
 > [!Warning]
 > Outside this box, EuclidEmulator2 raises an error. With Cobaya's default
 > `stop_at_error: False`, the point gets zero likelihood and no message
-> appears at the default log level. The box then acts as a hidden prior that
+> appears at the default log level. The box then is a hidden prior that
 > cuts the posterior at its edges. Keep the fiducial model well inside the
 > box, so that Fisher derivatives and test draws around it stay inside too.
 

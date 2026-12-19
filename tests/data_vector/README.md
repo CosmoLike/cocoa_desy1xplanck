@@ -164,7 +164,6 @@ The shared test units README of Cosmolike Core, FAQ "What does the
 end-to-end run do?", describes the stages of the run, and its FAQ "How
 do I resume a run or repeat a step?" the resume.
 
-The standard one-node Puma allocation provides 45 cores per socket.
 Most steps use 18 MPI ranks with five OpenMP threads each. The finest
 non-Limber tables occupy memory in every MPI process. The survey thread
 checks, block checks, paired timings, accuracy scores, 75-model evaluation,
@@ -995,14 +994,10 @@ this point to 0.0266 and 0.0279. The two reference grids differ by
 $`\Delta\chi^2=0.00142`$ in native integration.
 
 The [repeat timing record](figures/accuracy_diagnostic/timing_recheck.json)
-uses an Apple M2 Pro MacBook Pro with 12 cores, AC power, four OpenMP
-threads and one BLAS thread. The two MCMC passes take 1.801 and 1.797
-seconds per point; the two level-10 passes take 3.569 and 3.577 seconds.
-Their respective mean wall times vary by 0.21% and 0.24% between
-passes, and each pair gives identical target-vector hashes. Level 10
-therefore costs about twice the MCMC setting on this measured sequence.
-The [six-family focused comparison](#focused_full_accuracy) checks
-the MCMC settings near the Fisher region.
+contains two passes at each setting, with the per-point times, thread
+counts and target-vector hashes. The
+[six-family focused comparison](#focused_full_accuracy) checks the MCMC
+settings near the Fisher region.
 
 Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
 (`source start_cocoa.sh`). Choose fresh output directories.
