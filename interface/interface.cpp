@@ -154,6 +154,9 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       (py::arg("integration_accuracy_kk") = 1.0).none(false)
     );
 
+  m.def("get_shear_quadrature_nodes", &get_shear_quadrature_nodes,
+      "Last resolved shear order in this model, or zero if unavailable.");
+
   m.def("init_accuracy_boost_cmb",
       &cosmolike_interface::init_accuracy_boost_cmb,
       "Set CMB quadrature factors and refresh CMB caches",
