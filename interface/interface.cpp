@@ -68,7 +68,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   // --------------------------------------------------------------------
   m.def("init_ntable_lmax",
       &cosmolike_interface::init_ntable_lmax,
-      "Init accuracy and sampling Boost (may slow down Cosmolike a lot)",
+      "Set the maximum multipole of the real-space projection tables",
       (py::arg("lmax") = 75000).none(false)
     );
 
@@ -323,7 +323,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       [](int nells, int lmin, int lmax) {
         cosmolike_interface::init_binning_fourier(nells, lmin, lmax, -1);
       },
-      "Init Bining related variables",
+      "Init binning related variables",
       py::arg("nells").none(false).noconvert(),
       py::arg("lmin").none(false),
       py::arg("lmax_shear").none(false)
@@ -485,8 +485,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
     },
     pybind11::arg("n"),
     "Set the OpenMP thread count for cosmolike's internal parallel regions. "
-    "Must be called before any compute_* function if you've set because some "
-    "Python libraries silently call omp_set_num_threads(1)");
+    "Call before computing because some "
+    "Python libraries reset the OpenMP thread count to one");
 
   m.def("set_distances",
       [](const cosmolike_interface::CosmologyArray& z,
@@ -555,12 +555,13 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
        py::arg("G").none(false),
        py::arg("z_1D").none(false),
        py::arg("chi").none(false),
-       py::arg("omegab") = 0.0,
-       py::arg("z_G") = cosmolike_interface::CosmologyArray(0),
+       (py::arg("omegab") = 0.0).none(false),
+       (py::arg("z_G") = cosmolike_interface::CosmologyArray(0)).none(false),
        // Omega_nu h^2 of the massive neutrinos (CAMB's omnuh2)
-       py::arg("omegan2") = 0.0,
+       (py::arg("omegan2") = 0.0).none(false),
        // ln P_cb [(Mpc/h)^3], flattened as lnP_linear; empty = none
-       py::arg("lnP_linear_cb") = cosmolike_interface::CosmologyArray(0),
+       (py::arg("lnP_linear_cb") =
+         cosmolike_interface::CosmologyArray(0)).none(false),
        py::return_value_policy::move
     );
 
@@ -576,7 +577,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
 
   m.def("set_nuisance_ia",
       &cosmolike_interface::set_nuisance_IA,
-      "Set nuisance Intrinsic Aligment (IA) amplitudes",
+      "Set nuisance Intrinsic Alignment (IA) amplitudes",
       py::arg("A1").none(false),
       py::arg("A2").none(false),
       py::arg("B_TA").none(false),
@@ -611,12 +612,13 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("set_nuisance_clustering_photoz",
       [](arma::Col<double> CP, arma::Col<double> CPS) {
         using namespace cosmolike_interface;
-        set_nuisance_clustering_photoz(CP);
+        // A rejected stretch must not leave the proposed shifts installed.
         set_nuisance_clustering_photoz_stretch(CPS);
+        set_nuisance_clustering_photoz(CP);
       },
-      "Set nuisance clustering shear photo-z bias & stretch amplitudes",
-      py::arg("bias"),
-      py::arg("stretch"),
+      "Set nuisance clustering photo-z bias & stretch amplitudes",
+      py::arg("bias").none(false),
+      py::arg("stretch").none(false),
       py::return_value_policy::move
     );
 
@@ -814,7 +816,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       ),
       "Compute shear-shear (fourier - limber) data vector at a single"
       " tomographic bin and ell value",
-      py::arg("l").none(false).noconvert(),
+      py::arg("l").none(false),
       py::arg("ni").none(false).noconvert(),
       py::arg("nj").none(false).noconvert()
     );
@@ -833,7 +835,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
         &cosmolike_interface::C_gs_tomo_limber_cpp),
       "Compute shear-position (fourier - limber) data vector at a single"
       " tomographic bin and ell value",
-      py::arg("l").none(false).noconvert(),
+      py::arg("l").none(false),
       py::arg("nl").none(false).noconvert(),
       py::arg("ns").none(false).noconvert()
     );
@@ -869,7 +871,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
         &cosmolike_interface::C_ks_tomo_limber_cpp),
       "Compute CMB lensing-shear (fourier - limber) data vector at a single"
       " tomographic bin and ell value",
-      py::arg("l").none(false).noconvert(),
+      py::arg("l").none(false),
       py::arg("ni").none(false).noconvert()
     );
 
@@ -891,8 +893,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
         &cosmolike_interface::dlnC_ss_dlnk_tomo_limber_cpp
       ),
       "Compute dlnC_ss_dlnk (fourier - limber) derivative of the data vector",
-      py::arg("k").none(false).noconvert(),
-      py::arg("l").none(false).noconvert(),
+      py::arg("k").none(false),
+      py::arg("l").none(false),
       py::arg("ni").none(false).noconvert(),
       py::arg("nj").none(false).noconvert(),
       py::return_value_policy::move
@@ -915,8 +917,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       "Cumulative response RF(k) = S(k)/S(k_hi) (fourier - limber): S(K) "
       "integrates |dlnC_ss_dlnk| over ln k up to K on the tabulated k "
       "range, whose upper end is k_hi, so RF rises from 0 to 1",
-      py::arg("k").none(false).noconvert(),
-      py::arg("l").none(false).noconvert(),
+      py::arg("k").none(false),
+      py::arg("l").none(false),
       py::arg("ni").none(false).noconvert(),
       py::arg("nj").none(false).noconvert(),
       py::return_value_policy::move
@@ -982,8 +984,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
         &cosmolike_interface::dlnC_ks_dlnk_tomo_limber_cpp
       ),
       "Compute dlnC_ks_dlnk (fourier - limber) derivative of the data vector",
-      py::arg("k").none(false).noconvert(),
-      py::arg("l").none(false).noconvert(),
+      py::arg("k").none(false),
+      py::arg("l").none(false),
       py::arg("ni").none(false).noconvert(),
       py::return_value_policy::move
     );
@@ -1005,8 +1007,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       "Cumulative response RF(k) = S(k)/S(k_hi) (fourier - limber): S(K) "
       "integrates |dlnC_ks_dlnk| over ln k up to K on the tabulated k "
       "range, whose upper end is k_hi, so RF rises from 0 to 1",
-      py::arg("k").none(false).noconvert(),
-      py::arg("l").none(false).noconvert(),
+      py::arg("k").none(false),
+      py::arg("l").none(false),
       py::arg("ni").none(false).noconvert(),
       py::return_value_policy::move
     );
@@ -1182,8 +1184,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       ),
       "Halo-model galaxy-matter power spectrum of lens bin ni at one "
       "(k, a); k in (c/H0)^-1, P in (c/H0)^3",
-      py::arg("k").none(false).noconvert(),
-      py::arg("a").none(false).noconvert(),
+      py::arg("k").none(false),
+      py::arg("a").none(false),
       py::arg("ni").none(false).noconvert()
     );
 
@@ -1205,8 +1207,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       ),
       "Halo-model galaxy-galaxy power spectrum of lens bin ni (nj = ni) "
       "at one (k, a); k in (c/H0)^-1, P in (c/H0)^3",
-      py::arg("k").none(false).noconvert(),
-      py::arg("a").none(false).noconvert(),
+      py::arg("k").none(false),
+      py::arg("a").none(false),
       py::arg("ni").none(false).noconvert(),
       py::arg("nj").none(false).noconvert()
     );
@@ -1238,7 +1240,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       ),
       "Halo-model IA window of the NLA 2-halo term, f_2h(k) = "
       "exp[-(k/k_2h)^2], at one k; k in (c/H0)^-1",
-      py::arg("k").none(false).noconvert()
+      py::arg("k").none(false)
     );
 
   m.def("ia_window_2h",
@@ -1257,8 +1259,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       "Halo-model IA 1-halo matter-intrinsic spectrum at one (k, a), "
       "signed with a_1h (the C_l cores subtract it); k in (c/H0)^-1, "
       "P in (c/H0)^3",
-      py::arg("k").none(false).noconvert(),
-      py::arg("a").none(false).noconvert()
+      py::arg("k").none(false),
+      py::arg("a").none(false)
     );
 
   m.def("ia_p1h_dI",
@@ -1278,8 +1280,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       ),
       "Halo-model IA 1-halo intrinsic-intrinsic spectrum at one (k, a); "
       "k in (c/H0)^-1, P in (c/H0)^3",
-      py::arg("k").none(false).noconvert(),
-      py::arg("a").none(false).noconvert()
+      py::arg("k").none(false),
+      py::arg("a").none(false)
     );
 
   m.def("ia_p1h_II",
@@ -1373,7 +1375,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       []()->arma::Mat<double> {
         return cosmolike_interface::IP::get_instance().get_cov_masked();
       },
-      "Get Mask Covariance Matrix",
+      "Get Masked Covariance Matrix",
       py::return_value_policy::move
     );
 
@@ -1381,7 +1383,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       []()->arma::Mat<double> {
         return cosmolike_interface::IP::get_instance().get_inv_cov_masked();
       },
-      "Get Mask Covariance Matrix",
+      "Get Masked Inverse Covariance Matrix",
       py::return_value_policy::move
     );
 }
