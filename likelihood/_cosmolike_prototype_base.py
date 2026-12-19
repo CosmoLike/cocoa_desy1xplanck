@@ -241,6 +241,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     """
     ini = IniFile(os.path.normpath(os.path.join(self.path, self.data_file)))
     self.probe = probe
+    # Only probes with lens galaxies have a bias model and a stretch
+    # parameter for each lens distribution.
+    self.has_lens_galaxies = probe not in ("xi", "3x2pt_ss_sk_sk", "2x2pt_ss_sk")
     self.data_vector_file = ini.relativeFileName('data_file')
     self.cov_file = ini.relativeFileName('cov_file')
     self.mask_file = ini.relativeFileName('mask_file')
@@ -744,11 +747,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       # b1 - 1). The yaml default [0, 0, 0, 1, 0] derives b3 from b1. The
       # probes without lens galaxies (xi, 3x2pt_ss_sk_sk, 2x2pt_ss_sk) need
       # no galaxy bias.
-      if self.probe not in (
-          "xi",
-          "3x2pt_ss_sk_sk",
-          "2x2pt_ss_sk",
-      ):
+      if self.has_lens_galaxies:
         ci.init_bias(bias_model=self.bias_model)
 
       # non_linear_emul = 1: build EuclidEmulator2 once; set_cosmo_related
@@ -1397,10 +1396,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     integral of n_i equal to 1.
 
     A name absent from params counts as 0, except DES_B1_<i>, which counts
-    as 1. A stretch of 0 is not "no stretch" (that is 1): a likelihood
-    that computes lens observables must declare DES_DZ2_L<i>, as
-    params_lens_maglim.yaml does. The probes without lens observables
-    (2x2pt_ss_sk, 3x2pt_ss_sk_sk) send these zeros but never use them.
+    as 1. The stretch must be positive, with 1 leaving the width
+    unchanged. Each lens bin therefore needs its DES_DZ2_L<i> entry
+    from params_lens_maglim.yaml. Probes without lens galaxies skip
+    this setter entirely.
 
     Arguments:
       params = the parameters of this point, by name.
@@ -1541,9 +1540,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
   def internal_get_datavector(self, **params):
     """Compute the masked theory data vector of one parameter point.
 
-    The cosmology goes to cosmolike first, then the lens nuisance
-    parameters (every probe except cosmic shear, "xi") and the source
-    ones; cosmolike then evaluates the blocks the probe selection keeps.
+    CosmoLike receives the cosmology, the lens parameters when lens
+    galaxies enter the prediction, and the source parameters. It then
+    evaluates the selected blocks.
     The baryon options change the last step:
 
       create_baryon_pca  compute the baryon PCs from the simulations of
@@ -1565,8 +1564,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       entry index and the value (the format pair '%d', '%1.8e').
     """
     self.set_cosmo_related()
-    if "xi" != self.probe:
-        self.set_lens_related(**params)
+    if self.has_lens_galaxies:
+      self.set_lens_related(**params)
     self.set_source_related(**params)
     
     if self.create_baryon_pca:
