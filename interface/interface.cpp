@@ -141,7 +141,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
           integration_accuracy_gk, integration_accuracy_ks,
           integration_accuracy_kk);
         Ntable.random = cosmolike_interface::RandomNumber::get_instance().get();
-        spdlog::debug("{}: {}", "init_accuracy_boost", cosmolike_interface::errends);
+        spdlog::debug("{}: {}", "init_accuracy_boost",
+                  cosmolike_interface::errends);
       },
       "Init accuracy and sampling Boost (may slow down Cosmolike a lot)",
       (py::arg("accuracy_boost") = 1.0).none(false),
@@ -568,7 +569,8 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("set_baryon_pcs",
       [](arma::Mat<double> eigenvectors) {
         spdlog::debug("\x1b[90m{}\x1b[0m: Begins", "set_baryon_pcs");
-        cosmolike_interface::BaryonScenario::get_instance().set_pcs(eigenvectors);
+        cosmolike_interface::BaryonScenario::get_instance()
+          .set_pcs(eigenvectors);
         spdlog::debug("\x1b[90m{}\x1b[0m: Ends", "set_baryon_pcs");
       },
       "Load baryonic principal components from numpy array",
