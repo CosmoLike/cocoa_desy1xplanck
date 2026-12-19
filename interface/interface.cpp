@@ -320,10 +320,22 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       py::arg("theta_max_arcmin").none(false)
     );
 
-  m.def("init_binning_fourier",
+  // The third argument has always set the common upper multipole.
+  // Retain the earlier keyword for existing Python calls. Both spellings
+  // leave the separate shear limit unset.
+  const auto init_binning_fourier_without_shear =
       [](int nells, int lmin, int lmax) {
         cosmolike_interface::init_binning_fourier(nells, lmin, lmax, -1);
-      },
+      };
+  m.def("init_binning_fourier",
+      init_binning_fourier_without_shear,
+      "Set the common multipole range of the Fourier bins.",
+      py::arg("nells").none(false).noconvert(),
+      py::arg("lmin").none(false),
+      py::arg("lmax").none(false)
+    );
+  m.def("init_binning_fourier",
+      init_binning_fourier_without_shear,
       "Init binning related variables",
       py::arg("nells").none(false).noconvert(),
       py::arg("lmin").none(false),
