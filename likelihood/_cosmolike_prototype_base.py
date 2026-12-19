@@ -804,6 +804,31 @@ class _cosmolike_prototype_base(DataSetLikelihood):
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
 
+  def initialize_with_provider(self, provider):
+    """Require flat geometry before CosmoLike evaluates the likelihood.
+
+    Arguments:
+      provider = Cobaya provider with the model parameters and theories.
+
+    Returns:
+      None. The base class stores the provider.
+
+    Raises:
+      ValueError when a curvature input can vary or a fixed value
+      in the parameters or theory settings differs from zero.
+    """
+    super().initialize_with_provider(provider)
+    parameters = provider.model.parameterization
+    inputs = parameters.input_params()
+    fixed = parameters.constant_params()
+    for key in ("omk", "Omega_k", "omegak"):
+      if key in inputs and fixed.get(key) != 0.0:
+        raise ValueError(f"CosmoLike requires a flat cosmology. Fix {key} to zero.")
+      for theory in provider.model.theory.values():
+        options = getattr(theory, "extra_args", None) or {}
+        if options.get(key, 0.0) != 0.0:
+          raise ValueError(f"CosmoLike requires a flat cosmology. Set {key} to zero.")
+
   def get_requirements(self):
     """Tell cobaya which quantities the theory codes must compute.
 
