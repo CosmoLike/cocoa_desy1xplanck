@@ -486,12 +486,12 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
     "Python libraries silently call omp_set_num_threads(1)");
 
   m.def("set_distances",
-      [](arma::Col<double> z, 
-         arma::Col<double> chi)
+      [](const cosmolike_interface::CosmologyArray& z,
+         const cosmolike_interface::CosmologyArray& chi)
       {
         spdlog::debug("\x1b[90m{}\x1b[0m: Begins", "set_distances");
         using namespace cosmolike_interface;
-        set_distances(z, chi);
+        set_distances(cosmology_column(z, "z"), cosmology_column(chi, "chi"));
         spdlog::debug("\x1b[90m{}\x1b[0m: Ends", "set_distances");
       },
       "Set Distance (Cosmology)",
@@ -503,42 +503,41 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("set_cosmology",
       [](const double omega_matter,
          const double hubble,
-         arma::Col<double> io_log10k_2D,
-         arma::Col<double> io_z_2D, 
-         arma::Col<double> io_lnP_linear,
-         arma::Col<double> io_lnP_nonlinear,
-         arma::Col<double> io_G,
-         arma::Col<double> io_z_1D,
-         arma::Col<double> io_chi,
+         const cosmolike_interface::CosmologyArray& io_log10k_2D,
+         const cosmolike_interface::CosmologyArray& io_z_2D,
+         const cosmolike_interface::CosmologyArray& io_lnP_linear,
+         const cosmolike_interface::CosmologyArray& io_lnP_nonlinear,
+         const cosmolike_interface::CosmologyArray& io_G,
+         const cosmolike_interface::CosmologyArray& io_z_1D,
+         const cosmolike_interface::CosmologyArray& io_chi,
          const double omega_baryon,
-         std::vector<double> io_z_G,
+         const cosmolike_interface::CosmologyArray& io_z_G,
          const double omega_nu_h2,
-         std::vector<double> io_lnP_linear_cb)
+         const cosmolike_interface::CosmologyArray& io_lnP_linear_cb)
       {
         spdlog::debug("\x1b[90m{}\x1b[0m: Begins", "set_cosmology");
         using namespace cosmolike_interface;
+        // Validate every view before changing any cosmological state.
+        const auto logk = cosmology_column(io_log10k_2D, "log10k_2D");
+        const auto z_power = cosmology_column(io_z_2D, "z_2D");
+        const auto linear = cosmology_column(io_lnP_linear, "lnP_linear");
+        const auto cb = cosmology_column(io_lnP_linear_cb, "lnP_linear_cb");
+        const auto nonlinear =
+            cosmology_column(io_lnP_nonlinear, "lnP_nonlinear");
+        const auto growth = cosmology_column(io_G, "G");
+        const auto z_growth = cosmology_column(io_z_G, "z_G");
+        const auto z_distance = cosmology_column(io_z_1D, "z_1D");
+        const auto distance = cosmology_column(io_chi, "chi");
+
         set_cosmological_parameters(omega_matter, omega_baryon, hubble,
                                     omega_nu_h2);
-        set_linear_power_spectrum(io_log10k_2D,io_z_2D,io_lnP_linear);
-        // the linear P_cb (cold dark matter + baryons) on the grid of
-        // lnP_linear, after it: sigma_cb^2(M,a) supplies
-        // all halo statistics. An empty list removes the table of
-        // the previous call, so a stale P_cb is never read.
-        set_linear_power_spectrum_cb(io_log10k_2D, io_z_2D,
-                                     arma::Col<double>(io_lnP_linear_cb));
-        set_non_linear_power_spectrum(io_log10k_2D,io_z_2D,io_lnP_nonlinear);
-        // growfac reads G linearly in z: the likelihood samples G on its
-        // dense 1D grid (z_G) instead of the coarse z_2D grid of the power
-        // spectra (whose size CAMB's transfer redshifts cap), because the
-        // halo model, the IA amplitudes and f_growth inherit the error of
-        // that linear read. Without z_G, G is sampled on z_2D.
-        if (io_z_G.empty()) {
-          set_growth(io_z_2D, io_G);
-        }
-        else {
-          set_growth(arma::Col<double>(io_z_G), io_G);
-        }
-        set_distances(io_z_1D,io_chi);
+        set_linear_power_spectrum(logk, z_power, linear);
+        // An omitted cold-matter + baryon table clears the previous one.
+        set_linear_power_spectrum_cb(logk, z_power, cb);
+        set_non_linear_power_spectrum(logk, z_power, nonlinear);
+        // G can have a denser redshift grid than CAMB's transfer tables.
+        set_growth(z_growth.empty() ? z_power : z_growth, growth);
+        set_distances(z_distance, distance);
         spdlog::debug("\x1b[90m{}\x1b[0m: Ends", "set_cosmology");
       },
       "Set Cosmological Parameters, Distance, Matter Power Spectrum, Growth "
@@ -554,11 +553,11 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
        py::arg("z_1D").none(false),
        py::arg("chi").none(false),
        py::arg("omegab") = 0.0,
-       py::arg("z_G") = std::vector<double>(),
+       py::arg("z_G") = cosmolike_interface::CosmologyArray(0),
        // Omega_nu h^2 of the massive neutrinos (CAMB's omnuh2)
        py::arg("omegan2") = 0.0,
        // ln P_cb [(Mpc/h)^3], flattened as lnP_linear; empty = none
-       py::arg("lnP_linear_cb") = std::vector<double>(),
+       py::arg("lnP_linear_cb") = cosmolike_interface::CosmologyArray(0),
        py::return_value_policy::move
     );
 
@@ -737,7 +736,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
     );
 
   m.def("compute_chi2",
-      [](arma::Col<double> datavector) {
+      [](const arma::Col<double>& datavector) {
         using namespace cosmolike_interface;
         const auto& ip = IP::get_instance();
         return ip.get_chi2(datavector, layout_6x2pt());
