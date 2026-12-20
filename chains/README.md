@@ -1,6 +1,6 @@
 # Generated project runs
 
-The DES Y1 × Planck examples write their evaluation, sampler, minimization
+The DES Y3 × Planck PR4 examples write their evaluation, sampler, minimization
 and profile results under `Cocoa/projects/desy1xplanck/chains/`. Start the
 commands in the project README from the activated `Cocoa/` directory.
 

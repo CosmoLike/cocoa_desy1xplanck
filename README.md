@@ -32,19 +32,19 @@ From `Cocoa/Readme` instructions:
 >     [Adapted from Cocoa/set_installation_options.sh shell script]
 >     #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
 >     #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
->     export IGNORE_COSMOLIKE_DES_Y3_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_Y3_CODE=1
 >     #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
->     export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
+>     #export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
 >     #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
 >     # WARNING: des_y6 is not production ready.
 >     #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
 >     (...)
 >     # Private CosmoLike projects
 >     #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
->     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+>     #export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
 >     # Generic project for testing CosmoLike cluster code.
 >     # DES cluster data are maintained in the DES Y6 project.
->     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 >     (...)
 >     export DESXPLANCK_URL="https://github.com/SBU-COSMOLIKE/cocoa_desy1xplanck.git"
 >     export DESXPLANCK_GIT_NAME="desy1xplanck"
