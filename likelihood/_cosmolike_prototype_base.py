@@ -588,6 +588,12 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # cosmolike needs only the n(z), the data files and coarse tables (the
     # point-mass term of gamma_t, PM, needs the distances alone).
     if 1 == self.use_emulator:
+      raise LoggedError(
+          self.log,
+          "use_emulator = 1 is not implemented in this project",
+      )
+
+    if 1 == self.use_emulator:
       ci.init_redshift_distributions_from_files(
           lens_multihisto_file=self.lens_file,
           lens_ntomo=int(self.lens_ntomo),
@@ -930,6 +936,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["bias_PS"] = None
       # EuclidEmulator2 takes these parameters as inputs
       if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -980,6 +987,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["bias_PS"] = None
       # EuclidEmulator2 takes these parameters as inputs
       if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -1470,7 +1478,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                 params.get(p,0)
                 for p in [survey+"_DZ_L"+str(i+1) for i in range(ntomo)]
             ],
-            stretch=[params.get(p,0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
+            stretch=[params.get(p,1.0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
                 ntomo,
             )]],
         )
@@ -1480,7 +1488,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                 params.get(p,0)
                 for p in [survey+"_DZ_L"+str(i+1) for i in range(ntomo)]
             ],
-            stretch=[params.get(p,0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
+            stretch=[params.get(p,1.0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
                 ntomo,
             )]],
         )
@@ -1528,7 +1536,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       float, -chi2/2 (compute_logp).
     """
-    datavector = self.internal_get_datavector(**params)
+    datavector = self.get_datavector(**params)
     return self.compute_logp(datavector)
 
   # ------------------------------------------------------------------------
