@@ -43,6 +43,21 @@ GENERATE="${TESTS_DIR:?}/generate_frozen_reference.py"
 ACCURACY="${DATA_VECTOR_DIR:?}/test_accuracy.py"
 STEP_THREADS="${THREADS:?}"
 
+# Check both groups before running any of the expensive numerical stages.
+# CASES lists below are shared with the corresponding per-probe steps.
+ORDINARY_CASES="shear 3x2pt 2x2pt 6x2pt"
+ORDINARY_CASES="${ORDINARY_CASES:?} shear_tatt 3x2pt_tatt 2x2pt_tatt 6x2pt_tatt"
+W0WA_CASES="w0wa_shear w0wa_6x2pt"
+
+if [ "${STOP_STAGE:?}" -ge 2 ]; then
+  source "${CORE_DIR:?}/shared_test_units/verify_survey_threads.sh" \
+    ordinary "${SURVEY_THREADS:?}" ${ORDINARY_CASES:?} || return 1
+fi
+if [ "${STOP_STAGE:?}" -ge 6 ]; then
+  source "${CORE_DIR:?}/shared_test_units/verify_survey_threads.sh" \
+    w0wa "${SURVEY_THREADS:?}" ${W0WA_CASES:?} || return 1
+fi
+
 if begin_stage 1 "samples"; then
   # On resume, verify_survey_draws.sh (shared_test_units/) checks that
   # the saved points still match the current joint Fisher matrix; when
@@ -59,8 +74,7 @@ fi
 if begin_stage 2 "integration and projection accuracy"; then
   source "${DATA_VECTOR_DIR:?}/run_bias_study.sh" || return 1
   GROUP="ordinary"
-  CASES="shear 3x2pt 2x2pt 6x2pt"
-  CASES="${CASES:?} shear_tatt 3x2pt_tatt 2x2pt_tatt 6x2pt_tatt"
+  CASES="${ORDINARY_CASES:?}"
 
   # ${CASES:?} is unquoted on purpose: bash splits it at the spaces, so
   # the loop runs once per probe, PROBE = shear, then 3x2pt, and so on
@@ -70,57 +84,6 @@ if begin_stage 2 "integration and projection accuracy"; then
       --probe "${PROBE:?}" \
       --mpi || { error "STEP FAILED: projections_${PROBE}"; return 1; }
   done
-
-  # All ordinary probes share a thread check and a timing step. The score
-  # and reference fingerprints include the thread count. On a layout change,
-  # repeat the whole group, preserving the draws, Fisher and projection steps.
-  #
-  # python -c 'TEXT' runs TEXT as a Python program; the words after it
-  # become sys.argv[1:]: the survey_accuracy folder, SURVEY_THREADS and
-  # the probe labels. It exits with status 1 when the thread_checks.json
-  # of a probe is missing or empty, or one of its rows has another
-  # thread count. ! inverts that status, so the block below runs when
-  # the saved checks do not match this run's layout:
-  #   checks at 9 threads, SURVEY_THREADS=9 -> nothing is reset
-  #   checks at 5 threads, SURVEY_THREADS=9  -> the checks, timings and
-  #     scores of the group run again; the run stops instead when
-  #     apply_ordinary has finished
-  # printf '%s 0\n' WORDS repeats its format once per word, so it appends
-  # "block_checks_ordinary 0", "paired_times_ordinary 0" and
-  # "thread_checks_ordinary 0", one line each, to progress.txt.
-  if step_done thread_checks_ordinary; then
-    if ! "${PYTHON:?}" -c '
-import json
-from pathlib import Path
-import sys
-
-folder = Path(sys.argv[1])
-threads = int(sys.argv[2])
-for label in sys.argv[3:]:
-    receipt = folder / label / "thread_checks.json"
-    contents = receipt.read_text()
-    records = json.loads(contents)
-    if not records:
-        sys.exit(1)
-    for row in records:
-        if row["threads"] != threads:
-            sys.exit(1)
-' "${RUN_DATA_VECTOR_DIR:?}/survey_accuracy" "${SURVEY_THREADS:?}" ${CASES:?}; then
-      if step_done apply_ordinary; then
-        error "SURVEY THREADS CHANGED AFTER APPLY. USE THE ORIGINAL LAYOUT OR A NEW RUN"
-        return 1
-      fi
-      echo "Repeating survey checks, paired times and scores at ${SURVEY_THREADS} threads."
-      for PROBE in ${CASES:?}; do
-        if step_done "accuracy_${PROBE}"; then
-          echo "accuracy_${PROBE} 0" >> "${PROGRESS:?}" || return 1
-        fi
-      done
-      # Write the thread marker last so an interrupted reset is safe to repeat.
-      printf '%s 0\n' block_checks_ordinary paired_times_ordinary thread_checks_ordinary \
-        >> "${PROGRESS:?}" || return 1
-    fi
-  fi
 
   run_step "thread_checks_${GROUP:?}" "${RANKS:?}" "${SURVEY:?}" \
     preflight \
@@ -181,7 +144,7 @@ fi
 
 if begin_stage 6 "ΛCDM and w0wa"; then
   GROUP="w0wa"
-  CASES="w0wa_shear w0wa_6x2pt"
+  CASES="${W0WA_CASES:?}"
 
   # one step per probe of CASES, as in stage 2
   for PROBE in ${CASES:?}; do
@@ -260,4 +223,4 @@ if begin_stage 9 "accuracy figures"; then
     || warning "TEST FAILED: survey_figures"
 fi
 
-unset -v SURVEY GENERATE ACCURACY GROUP CASES PROBE
+unset -v ORDINARY_CASES W0WA_CASES SURVEY GENERATE ACCURACY GROUP CASES PROBE

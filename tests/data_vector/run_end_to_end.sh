@@ -124,7 +124,7 @@ unset_env_vars () {
   unset -v STATUS STEP_SECONDS FAILED END_STATUS PART_NAME
 
   # the variables of the part scripts
-  unset -v SURVEY FILTER STUDY CASES GROUP
+  unset -v SURVEY FILTER STUDY CASES GROUP ORDINARY_CASES W0WA_CASES
   unset -v GENERATE REGION ACCURACY NONLIMBER SCAN LIMBER BOOST GRID
   unset -v W0WA_SCRIPT TIMING_THREADS CORES COST_RANKS LAUNCHER_TEXT TATT
   unset -v JOINT_MISSING LIMBER_OUT BIAS GRID_OUT COST_POINT SELECTION
@@ -310,10 +310,16 @@ set_launcher () {
   fi
 
   # Keep each survey rank on one socket, with equal numbers on both.
-  if [ "${SURVEY_RANKS}" != "${RANKS}" ] && [ "${1}" = "${SURVEY_RANKS}" ] &&
-     [ "${STEP_THREADS}" = "${SURVEY_THREADS}" ]; then
+  # This also covers uniform 10x9 and 6x15 Slurm allocations.
+  if [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] &&
+     [ "${1}" = 10 ] && [ "${STEP_THREADS:?}" = 9 ]; then
     MPIRUN="${MPIRUN} --bind-to core --report-bindings --rank-by slot"
-    MPIRUN="${MPIRUN} --map-by ppr:$((SURVEY_RANKS / 2)):package:pe=${STEP_THREADS:?}"
+    MPIRUN="${MPIRUN} --map-by ppr:5:package:pe=9"
+    return 0
+  elif [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] &&
+       [ "${1}" = 6 ] && [ "${STEP_THREADS:?}" = 15 ]; then
+    MPIRUN="${MPIRUN} --bind-to core --report-bindings --rank-by slot"
+    MPIRUN="${MPIRUN} --map-by ppr:3:package:pe=15"
     return 0
   fi
 

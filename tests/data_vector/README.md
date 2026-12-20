@@ -133,6 +133,13 @@ for coordinates fixed by the example. A fixed TATT coefficient tests the
 model response at that value. It does not measure a forecast marginalized
 over that coefficient.
 
+**Which intrinsic alignments does the 6×2pt TATT test cover?** The optical
+shear and galaxy–shear spectra include the TATT terms. The CMB lensing
+cross-correlation with shear uses the linear alignment amplitude $`A_1`$
+only. Varying $`A_2`$ or $`b_{\rm TA}`$ alone therefore leaves this
+cross-correlation unchanged. The test checks that convention and cannot
+establish the size of the omitted contributions.
+
 **Which points set the accuracy?** Each probe is scored at 25 focused
 points, which set the MCMC setting ($`\Delta\chi^2 < 0.2`$ at every one),
 and at 25 broad points, which guide the postprocessing setting; the
@@ -2002,6 +2009,19 @@ run the data-vector tests on a cluster?", with
 results and resuming a run. On an interactive node, add `--mem=0` to
 its `salloc` command, as the batch script requests the whole memory of
 the node.
+
+To use a 6-rank, 15-thread fallback on one node, override all four Slurm
+flags together. From `Cocoa/`:
+
+```bash
+sbatch --ntasks=6 --ntasks-per-node=6 --ntasks-per-socket=3 --cpus-per-task=15 \
+  projects/desy1xplanck/tests/data_vector/run_uofa.sbatch --with-fisher
+```
+
+On resume, the saved survey cache and thread checks must match the active
+survey thread count. Before applying the selected settings, a changed
+count repeats the checks, paired timings and scores. Once applying the
+settings has started, resume with the original layout or start a new run.
 
 ## Appendices about the stored inputs <a name="appendix_inputs"></a>
 

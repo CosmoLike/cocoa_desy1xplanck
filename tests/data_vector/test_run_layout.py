@@ -47,12 +47,14 @@ def test_survey_layout_on_resume(
         shutil.copyfile(path, scripts / path.name)
     shutil.copyfile(source / "run_uofa.sbatch", scripts / "run_uofa.sbatch")
     shared_path = Path("external_modules/code/cosmolike_core/shared_test_units")
-    helper = source.parents[3] / shared_path / "run_joint_refinement.sh"
-    draw_helper = source.parents[3] / shared_path / "verify_survey_draws.sh"
     shared = root / shared_path
     shared.mkdir(parents=True)
-    shutil.copyfile(helper, shared / helper.name)
-    shutil.copyfile(draw_helper, shared / draw_helper.name)
+    for name in (
+        "run_joint_refinement.sh",
+        "verify_survey_draws.sh",
+        "verify_survey_threads.sh",
+    ):
+        shutil.copyfile(source.parents[3] / shared_path / name, shared / name)
     (shared / "worker_process.py").write_text(
         'import sys\n'
         'assert "--check-record" in sys.argv or "verify-draws" in sys.argv\n'
@@ -173,6 +175,12 @@ def test_survey_layout_on_resume(
         assert "9 9 9" in text, name
     assert "--ranks 10 --threads 9 " in (logs / "survey_preflight.log").read_text()
 
+    # The recorder has no Python worker to write the two w0wa files.
+    # Both groups have finished by the second resume.
+    for probe in ("w0wa_shear", "w0wa_6x2pt"):
+        folder = records / probe
+        folder.mkdir(exist_ok=True)
+        (folder / "thread_checks.json").write_text(json.dumps([{"threads": 9}]))
     for receipt in records.glob("*/thread_checks.json"):
         receipt.write_text(json.dumps([{"threads": 9}]))
     run_worker(
