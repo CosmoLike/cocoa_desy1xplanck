@@ -517,6 +517,7 @@ def _set_state(
     # does
     ci.set_cosmology(
         omegam=omegam,
+        omegab=omegab,
         H0=H0,
         log10k_2D=log10k_interp_2D,
         z_2D=z_interp_2D,
@@ -527,6 +528,7 @@ def _set_state(
         z_1D=z_interp_1D,
         chi=chi,
         omegan2=omegan2,
+        lnP_linear_cb=lnPL_cb,
     )
     if M is not None:
         ci.set_nuisance_shear_calib(M=M)
@@ -2404,6 +2406,7 @@ def compute_probes(
     ci.init_bias(bias_model=_CONFIG["bias_model"])
     ci.set_cosmology(
         omegam=omegam,
+        omegab=omegab,
         H0=H0,
         log10k_2D=log10k_interp_2D,
         z_2D=z_interp_2D,
@@ -2414,6 +2417,7 @@ def compute_probes(
         z_1D=z_interp_1D,
         chi=chi,
         omegan2=omegan2,
+        lnP_linear_cb=lnPL_cb,
     )
     ci.set_nuisance_shear_calib(M=M_FID)
     ci.set_nuisance_shear_photoz(bias=SHEAR_PHOTOZ_FID)
