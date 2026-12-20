@@ -167,8 +167,8 @@ do I resume a run or repeat a step?" the resume.
 Most steps use 18 MPI ranks with five OpenMP threads each. The finest
 non-Limber tables occupy memory in every MPI process. The survey thread
 checks, block checks, paired timings, accuracy scores, 75-model evaluation,
-native postprocessing and cost comparisons use six ranks with 15 threads
-each. Three ranks use 45 cores on each socket. The runner checks both
+native postprocessing and cost comparisons use ten ranks with nine threads
+each. Five ranks use 45 cores on each socket. The runner checks both
 layouts at every start.
 
 When resuming before the ordinary choices have been applied, a change of
@@ -1990,7 +1990,7 @@ w0waCDM and CPL; and the FoM.
 University of Arizona (UofA) cluster. One 96-core node supplies 90 cores.
 The job requests 18 hours and all allocatable memory on the exclusive
 node (`--mem=0`). It uses 18 ranks × 5 threads for most steps and
-6 ranks × 15 threads for the memory-intensive comparisons described in
+10 ranks × 9 threads for the memory-intensive comparisons described in
 [How the run works](#how-the-run-works).
 Its `#SBATCH` lines pin the example UofA partition, qos and
 account; pass other values as `sbatch` options when the cluster

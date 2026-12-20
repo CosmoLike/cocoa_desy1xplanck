@@ -41,7 +41,7 @@
 
 # The desy1xplanck end-to-end test run on one 96-core node of the University of
 # Arizona cluster. Ordinary work uses 18 ranks x 5 threads. The large survey
-# comparisons use 6 ranks x 15 threads, three ranks per socket.
+# comparisons use 10 ranks x 9 threads, five ranks per socket.
 # Submit from the activated Cocoa/ folder (source start_cocoa.sh first):
 #
 #   sbatch projects/desy1xplanck/tests/data_vector/run_uofa.sbatch

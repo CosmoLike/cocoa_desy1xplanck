@@ -81,8 +81,8 @@ if begin_stage 2 "integration and projection accuracy"; then
   # of a probe is missing or empty, or one of its rows has another
   # thread count. ! inverts that status, so the block below runs when
   # the saved checks do not match this run's layout:
-  #   checks at 15 threads, SURVEY_THREADS=15 -> nothing is reset
-  #   checks at 5 threads, SURVEY_THREADS=15  -> the checks, timings and
+  #   checks at 9 threads, SURVEY_THREADS=9 -> nothing is reset
+  #   checks at 5 threads, SURVEY_THREADS=9  -> the checks, timings and
   #     scores of the group run again; the run stops instead when
   #     apply_ordinary has finished
   # printf '%s 0\n' WORDS repeats its format once per word, so it appends
