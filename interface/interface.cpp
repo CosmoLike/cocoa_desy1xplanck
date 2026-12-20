@@ -37,6 +37,10 @@ namespace py = pybind11;
 #include "cosmolike/redshift_spline.h"
 #include "cosmolike/structs.h"
 
+extern "C" {
+#include "log.c/src/log.h"
+}
+
 #include <carma.h>
 #include <armadillo>
 #include "cosmolike/generic_interface.hpp"
@@ -647,6 +651,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("set_log_level_debug", 
       []() {
         spdlog::set_level(spdlog::level::debug);
+        log_set_level(LOG_DEBUG);
       },
       "Set the SPDLOG level to debug"
     );
@@ -654,6 +659,7 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("set_log_level_info", 
       []() {
         spdlog::set_level(spdlog::level::info);
+        log_set_level(LOG_INFO);
       },
       "Set the SPDLOG level to info"
     );
