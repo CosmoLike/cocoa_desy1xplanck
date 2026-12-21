@@ -44,6 +44,7 @@ extern "C" {
 #include <carma.h>
 #include <armadillo>
 #include "cosmolike/generic_interface.hpp"
+#include "cosmolike/pt_cfastpt_wrapper.hpp"
 #include "cosmolike/halo_model/halo_ia_wrapper.hpp"
 #include "cosmolike/cosmo3D_wrapper.hpp"
 #include "cosmolike/cmb_data_vector/generic_interface_cmb.hpp"
@@ -58,6 +59,7 @@ extern "C" {
 
 PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
 {
+  cosmolike_interface::bind_pt_cfastpt(m);
   cosmolike_interface::set_blas_single_threaded();
 #ifndef COSMOLIKE_NO_COVARIANCE
   cosmolike_interface::bind_covariance(m);

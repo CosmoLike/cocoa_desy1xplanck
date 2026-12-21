@@ -237,6 +237,7 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/pt_cfastpt_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/bias_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/bias_wrapper.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/pt_cfastpt_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/IA_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/halo_model/halo_ia_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/baryons_interface.cpp \
@@ -265,6 +266,7 @@ OBJECTCPP += \
 		./pt_cfastpt_interface.o \
 		./bias_interface.o \
 		./bias_wrapper.o \
+		./pt_cfastpt_wrapper.o \
 		./IA_interface.o \
 		./halo_ia_wrapper.o \
 		./baryons_interface.o \
