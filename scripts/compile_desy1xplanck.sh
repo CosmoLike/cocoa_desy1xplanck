@@ -78,7 +78,7 @@ if [ -z "${IGNORE_COSMOLIKE_DESXPLANCK_CODE}" ]; then
 
   (export LD_LIBRARY_PATH=${CONDA_PREFIX:?}/lib:$LD_LIBRARY_PATH && \
    export LD_LIBRARY_PATH=${ROOTDIR:?}/.local/lib:$LD_LIBRARY_PATH && \
-   make -j $MNT -f MakefileCosmolike all >${OUT1:?} 2>${OUT2:?} || { error "${EC8:?}"; return 1; })
+   make -j $MNT -f MakefileCosmolike all >${OUT1:?} 2>${OUT2:?}) || { error "${EC8:?}"; return 1; }
 
   cd ${ROOTDIR:?}
 
