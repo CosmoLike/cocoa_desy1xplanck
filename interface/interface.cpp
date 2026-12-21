@@ -239,20 +239,20 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
   m.def("init_adopt_limber_gs",
       &cosmolike_interface::init_adopt_limber_gs,
       "Galaxy-galaxy lensing: 1 = Limber at every multipole (default), "
-      "0 = non-Limber below limits.LMAX_NOLIMBER",
+      "0 = non-Limber below Ntable.LMAX_NOLIMBER",
       (py::arg("adopt_limber_gs") = 1).none(false)
     );
 
   m.def("init_adopt_limber_gg",
       &cosmolike_interface::init_adopt_limber_gg,
-      "Galaxy clustering: 0 = non-Limber below limits.LMAX_NOLIMBER, "
+      "Galaxy clustering: 0 = non-Limber below Ntable.LMAX_NOLIMBER, "
       "1 = Limber at every multipole",
       (py::arg("adopt_limber_gg") = 0).none(false)
     );
 
   m.def("init_lmax_nonlimber",
       &cosmolike_interface::init_lmax_nonlimber,
-      "Multipole cap of the FKEM non-Limber paths (limits.LMAX_NOLIMBER; "
+      "Multipole cap of the FKEM non-Limber paths (Ntable.LMAX_NOLIMBER; "
       "default 150): below it FKEM, above it Limber",
       py::arg("lmax").none(false)
     );
