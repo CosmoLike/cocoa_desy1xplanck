@@ -160,6 +160,7 @@ endif
 
 LDLIBS += -lm
 
+.PHONY: all shared clean
 all:  shared
 shared: cosmolike_desy1xplanck_interface.so
 
@@ -292,21 +293,59 @@ CPPSOURCES := $(filter-out %_cov.cpp,$(CPPSOURCES))
 OBJECTCPP := $(filter-out %_cov.o,$(OBJECTCPP))
 endif
 
-$(OBJECTC): $(CSOURCES)
-	$(CC) $(CFLAGS) -fPIC -c $(CSOURCES)
+# Each source needs its own rule. With $(OBJECTC): $(CSOURCES), make -j 8
+# could start eight copies of the full C compilation, all writing basics.o.
+# Here each job compiles one file and writes only its own object.
+#
+# foreach visits every source path. call supplies that path as $(1), and
+# eval reads the expanded text as a Make rule. For .../cosmolike/basics.c,
+# notdir gives basics.c and basename removes .c, so the target is ./basics.o.
+# The doubled dollar signs preserve $(CC), $< (the source) and $@ (the
+# object) until make runs the command. The same steps apply to C++.
+#
+# macOS ships GNU Make 3.81. It supports plain define, but neither
+# "define NAME =" nor grouped targets (&:).
+define COMPILE_C_RULE
+./$(basename $(notdir $(1))).o: $(1) MakefileCosmolike
+	$$(CC) $$(CFLAGS) -fPIC -c $$< -o $$@
+endef
 
-$(OBJECTCPP): $(CPPSOURCES)
-	$(CXX) $(CXXFLAGS) -fPIC -c $(CPPSOURCES)
+define COMPILE_CPP_RULE
+./$(basename $(notdir $(1))).o: $(1) MakefileCosmolike
+	$$(CXX) $$(CXXFLAGS) -fPIC -c $$< -o $$@
+endef
 
-cosmolike_desy1xplanck_interface.so: $(OBJECTC) $(OBJECTCPP)
+$(foreach src,$(CSOURCES),$(eval $(call COMPILE_C_RULE,$(src))))
+$(foreach src,$(CPPSOURCES),$(eval $(call COMPILE_CPP_RULE,$(src))))
+
+# Only the project binding needs COBAYA_SAMPLER. Compile it alongside
+# the other objects so the linker has no source file left to compile.
+./interface.o: interface.cpp MakefileCosmolike
+	$(CXX) $(CXXFLAGS) -DCOBAYA_SAMPLER -fPIC -c $< -o $@
+
+# Look up the pybind11 headers once for the whole build. Like DES 3PCF,
+# show each set of flags once. Use V=1 to see every compiler command.
+ifneq ($(MAKECMDGOALS),clean)
+CXXFLAGS := $(CXXFLAGS)
+ifneq ($(V),1)
+.SILENT: $(OBJECTC) $(OBJECTCPP) ./interface.o
+$(info   C    $(CC) $(CFLAGS) -fPIC -c [$(words $(CSOURCES)) files])
+$(info   C++  $(CXX) $(CXXFLAGS) -fPIC -c [$(words $(CPPSOURCES) interface.cpp) files])
+endif
+endif
+
+cosmolike_desy1xplanck_interface.so: $(OBJECTC) $(OBJECTCPP) ./interface.o
 	$(CXX) $(CXXFLAGS) -DCOBAYA_SAMPLER $(SOFLAG) -fPIC -o $@ \
-	      $(OBJECTC) $(OBJECTCPP) interface.cpp \
+	      $(OBJECTC) $(OBJECTCPP) ./interface.o \
 	      $(LDFLAGS) $(INSTALL_NAME_FLAG) $(LDLIBS)
-	@rm *.o
+# With "make -j all test", the second link may still need these objects.
+ifeq ($(filter test,$(MAKECMDGOALS)),)
+	@rm -f $(OBJECTC) $(OBJECTCPP) ./interface.o
+endif
 
-test: $(OBJECTC) $(CSOURCES) $(OBJECTCPP) interface.cpp
+test: $(OBJECTC) $(OBJECTCPP) ./interface.o
 	$(CXX) $(CXXFLAGS) -DCOBAYA_SAMPLER -fPIC -o $@ \
-		$(OBJECTC) $(OBJECTCPP) interface.cpp \
+		$(OBJECTC) $(OBJECTCPP) ./interface.o \
 		$(LDFLAGS) $(LDLIBS)
 
 clean:
