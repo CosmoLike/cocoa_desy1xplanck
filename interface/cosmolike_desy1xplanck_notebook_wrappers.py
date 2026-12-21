@@ -497,13 +497,12 @@ def _set_state(
         int(_CONFIG["photoz_interpolation_type"]),
         int(_CONFIG["photoz_zmid_convention"]),
     )
-    # init_fpt_internal_boost comes first, as in the likelihood:
-    # init_accuracy_boost sets the C-FAST-PT internal grid fraction
-    # (internal_accuracyboost) to base x CLAccuracyBoost, where base is
-    # the fraction it found at its first call in the process; a fraction
-    # set after init_accuracy_boost would discard the boost
-    ci.init_fpt_internal_boost(float(_CONFIG["internal_accuracyboost"]))
-    ci.init_accuracy_boost(CLAccuracyBoost, int(CLIntegrationAccuracy))
+    cnu.set_notebook_accuracy(
+        ci,
+        accuracy_boost=CLAccuracyBoost,
+        integration_accuracy=int(CLIntegrationAccuracy),
+        internal_accuracyboost=_CONFIG["internal_accuracyboost"],
+    )
     if binning is not None:
         ci.init_binning(
             int(binning[0]),
@@ -2385,13 +2384,13 @@ def compute_probes(
         int(_CONFIG["photoz_interpolation_type"]),
         int(_CONFIG["photoz_zmid_convention"]),
     )
-    # init_fpt_internal_boost comes first, as in the likelihood and in
-    # _set_state, so the C-FAST-PT internal grid fraction is the
-    # configured one even when this is the first init_accuracy_boost of
-    # the process
-    ci.init_fpt_internal_boost(float(_CONFIG["internal_accuracyboost"]))
     # accuracy boost 1 and integration level 0, the defaults of get_chi2
-    ci.init_accuracy_boost(1.0, 0)
+    cnu.set_notebook_accuracy(
+        ci,
+        accuracy_boost=1.0,
+        integration_accuracy=0,
+        internal_accuracyboost=_CONFIG["internal_accuracyboost"],
+    )
     # xi_pm_tomo, w_ks_tomo and the data vector read the angular binning;
     # the data vector and its mask are laid out on the dataset's binning,
     # which the configured one mirrors

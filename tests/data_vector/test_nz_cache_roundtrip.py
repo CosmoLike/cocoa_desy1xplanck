@@ -49,6 +49,7 @@ import cosmolike_desy1xplanck_interface as ci
 # is a test); each callable carries its parametrization from the shared
 # builder.
 _suite = build_nz_cache_tests(ci)
+test_post_load_boost = _suite["post_load_boost"]
 test_zmid_convention_round_trip = _suite["zmid_convention"]
 test_reconstruction_round_trip = _suite["reconstruction"]
 test_interpolant_round_trip = _suite["interpolant"]
