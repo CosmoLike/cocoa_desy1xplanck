@@ -244,8 +244,7 @@ data-vector folder. This folder keeps them except:
 - the grid checks (`accuracy_grid_scan.py`,
   `plot_accuracy_grid_scans.py`, `test_grid_refinements.py`);
 - `nonlimber_boost_scan.py`, `nonlimber_limber_scan.py` and
-  `cost_diagnostic_table.py`;
-- `test_fastpt.py`, whose comparison `test_matter_power.py` runs.
+  `cost_diagnostic_table.py`.
 
 Table 4 lists the files that run differently or that this folder adds.
 
@@ -259,7 +258,8 @@ shared list or that it does not hold.
 | [test_accuracy.py](test_accuracy.py) | Verify the joint dark-energy MCMC examples use the tested priors and numerical controls. |
 | [test_accuracy.py](test_accuracy.py) | Measure six optical and CMB-lensing integration multipliers at focused and broad-prior points. |
 | [test_accuracy_controls.py](test_accuracy_controls.py) | Accept valid native integration levels and reject invalid ones before computing cosmology. |
-| [test_matter_power.py](test_matter_power.py) | Also compare the C and Python FAST-PT calculations, in place of `test_fastpt.py`. |
+| [test_matter_power.py](test_matter_power.py) | Also compare the C and Python FAST-PT data-vector predictions over the alignment sweep. |
+| [test_fastpt.py](test_fastpt.py) | Compare the unprojected C and Python FAST-PT kernels using identical linear-power inputs. |
 | [test_nonlimber.py](test_nonlimber.py) | Also compare FKEM with the low-rank SVD clustering projection. |
 | [test_run_layout.py](test_run_layout.py) | Check the MPI layout and resume of the run script with local command stand-ins, without evaluating a cosmology. |
 | [save_fastpt_grid_comparison.py](save_fastpt_grid_comparison.py) | Save the six FAST-PT sweeps from the default and raised-accuracy pytest logs. |
