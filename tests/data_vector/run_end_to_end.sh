@@ -718,6 +718,8 @@ if [ ! -f "${PROGRESS:?}" ]; then
   return 1
 fi
 
+source "${CORE_DIR:?}/shared_test_units/run_options.sh" --recompute-references || return 1
+
 # Why working copies of the yamls: some steps choose a setting (for
 # example an accuracy setting), and the later steps must use that choice.
 # The script copies the baseline yamls into yamls/ once per run folder.
@@ -758,6 +760,12 @@ if [ ! -d "${RUN_TESTS_DIR:?}" ]; then
 
   done
 
+fi
+
+if [ -z "${RESUME}" ]; then
+  "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/publication_guard.py" \
+    snapshot "${PROJECT_DIR:?}" "${RUN_DIR:?}" \
+    || { error "WRITE publication snapshot"; return 1; }
 fi
 
 RUN_DATA_VECTOR_DIR="${RUN_TESTS_DIR:?}/data_vector"
