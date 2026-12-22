@@ -38,8 +38,8 @@
     "DES_BARYON_Q1"
   ],
   "physics": "HMCode2020; N_eff=3.046; live Evaluate priors",
-  "bank_sha256": "885097b73171ea8e6daeed3421fc375797871b69f91f2c45f3c3680d5befd8d6",
-  "source_reference_sha256": "570e870d5957e7deb506a5a5e1cf516dc58e88c29f6ffd5f9adb2e3254b9160f",
+  "bank_sha256": "c0ecfb31a043cf5268b32051202c0859ef66c27fb9d414fb8c5f0cc13a550fe2",
+  "source_reference_sha256": "4effc89ef0f1e9964a6e13fa0389259b72fea94b5db4e83ff247a6d6cdcf830d",
   "source_covariance_sha256": "ce9ae1208bd337d9267cafa94794b2007fd52bdc863d74bf0e42dbed2a82fc08",
   "source_benchmark_sha256": "c4fe1e801981e6c3e60fe53b338305b1abb949ff2000ed7f4fcb6a558ff54c1a"
 }

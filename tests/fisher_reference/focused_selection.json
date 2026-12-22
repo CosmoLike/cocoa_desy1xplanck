@@ -79,7 +79,7 @@
     "projects/desy1xplanck/tests/baseline_yamls/EXAMPLE_EMUL2_EVALUATE1.yaml": "fa507809c32b0c79d9c0dce61f9633e167f2ea16e3efc9da9787b7cb0b21b386",
     "projects/desy1xplanck/tests/fisher_reference/benchmark.yaml": "c4fe1e801981e6c3e60fe53b338305b1abb949ff2000ed7f4fcb6a558ff54c1a",
     "projects/desy1xplanck/tests/fisher_reference/bounded_covariance.txt": "ce9ae1208bd337d9267cafa94794b2007fd52bdc863d74bf0e42dbed2a82fc08",
-    "projects/desy1xplanck/tests/fisher_reference/reference.json": "570e870d5957e7deb506a5a5e1cf516dc58e88c29f6ffd5f9adb2e3254b9160f"
+    "projects/desy1xplanck/tests/fisher_reference/reference.json": "4effc89ef0f1e9964a6e13fa0389259b72fea94b5db4e83ff247a6d6cdcf830d"
   },
   "joint_95_limit": 28.869299430392633,
   "matched_EMUL2_example": "EXAMPLE_EMUL2_EVALUATE1.yaml",
