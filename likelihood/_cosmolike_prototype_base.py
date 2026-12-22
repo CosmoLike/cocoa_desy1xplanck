@@ -120,6 +120,9 @@ def with_omp_threads(fn):
 # DES_DZ_L1, DES_B1_1, ...); cosmic_shear.py and combo_2x2pt.py import it.
 survey = "DES"
 
+ACTIVE_LIKELIHOOD_ID = None
+
+
 class _cosmolike_prototype_base(DataSetLikelihood):
   """Shared machinery of every desy1xplanck likelihood class.
 
@@ -381,6 +384,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # the blocks of this probe combination (the mask entries of the other
     # blocks become zero); init_binning sets the n_theta angular bins
     # between theta_min_arcmin and theta_max_arcmin (arcmin).
+    global ACTIVE_LIKELIHOOD_ID
+    ACTIVE_LIKELIHOOD_ID = id(self)
     ci.initial_setup()
     ci.init_probes(possible_probes=self.probe)
     ci.init_binning(
@@ -1518,6 +1523,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       float, -chi2/2.
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     # CARMA borrows the array during scoring. Keep its storage alive even
     # when the native predictor returned a Python list.
     theory = np.require(
@@ -1562,6 +1572,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       numpy float64 array, full data-vector length (internal_get_datavector).
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     if 1 == self.use_emulator:
       # The emulator data-vector path was never ported to this project:
       # returning a placeholder here would feed a zero data vector to the
