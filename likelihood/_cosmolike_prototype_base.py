@@ -246,13 +246,14 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.probe = probe
     # Only probes with lens galaxies have a bias model and a stretch
     # parameter for each lens distribution.
-    self.has_lens_galaxies = probe not in ("xi", "3x2pt_ss_sk_sk", "2x2pt_ss_sk")
+    self.has_lens_galaxies = probe not in ("xi", "3x2pt_ss_sk_sk", "2x2pt_ss_sk", "2x2pt_ss_kk")
     self.data_vector_file = ini.relativeFileName('data_file')
     self.cov_file = ini.relativeFileName('cov_file')
     self.mask_file = ini.relativeFileName('mask_file')
-    self.lens_file = ini.relativeFileName('nz_lens_file')
     self.source_file = ini.relativeFileName('nz_source_file')
-    self.lens_ntomo = ini.int("lens_ntomo")
+    self.lens_ntomo = ini.int("lens_ntomo", 0)
+    self.lens_file = (ini.relativeFileName('nz_lens_file')
+                      if self.lens_ntomo > 0 else "")
     self.source_ntomo = ini.int("source_ntomo")
     self.ntheta = ini.int("n_theta")
     self.theta_min_arcmin = ini.float("theta_min_arcmin")
@@ -722,7 +723,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             source_multihisto_file = self.source_file,
             source_ntomo = int(self.source_ntomo),
         )
-        ci.init_lens_sample_size(int(self.lens_ntomo))
+        if self.lens_ntomo > 0:
+          ci.init_lens_sample_size(int(self.lens_ntomo))
         ci.init_source_sample_size(int(self.source_ntomo))
         ci.init_ntomo_powerspectra() # must be called after set_source/lens_size  
       else:
@@ -761,7 +763,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       # ...), 1 for b2, bs2 or b3 = derived from b1 (cosmolike/bias.c: b2
       # from the Lazeyras et al. 2016 fit, bs2 = -4/7 (b1 - 1), b3 =
       # b1 - 1). The yaml default [0, 0, 0, 1, 0] derives b3 from b1. The
-      # probes without lens galaxies (xi, 3x2pt_ss_sk_sk, 2x2pt_ss_sk) need
+      # probes without lens galaxies (xi, 3x2pt_ss_sk_sk, 2x2pt_ss_sk, 2x2pt_ss_kk) need
       # no galaxy bias.
       if self.has_lens_galaxies:
         ci.init_bias(bias_model=self.bias_model)
