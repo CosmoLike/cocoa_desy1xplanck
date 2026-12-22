@@ -147,8 +147,9 @@ growth_k: 0.05
 # theory route and run options
 # speed: cobaya's evaluations-per-second hint for sampler blocking
 speed: 1
-# use_emulator: theory route: 0 = Boltzmann code, 1 = data-vector emulators,
-# 2 = hybrid (emulated background and P(k), CosmoLike projections)
+# use_emulator: theory route: 0 = Boltzmann code, 2 = hybrid (emulated
+# background and P(k), CosmoLike projections); 1 (data-vector emulators)
+# is not available: this project ships no data-vector emulator.
 use_emulator: 0
 # debug: CosmoLike log level debug instead of info
 debug: False

@@ -134,9 +134,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                      2 = trained emulators replace CAMB for them (the
                      EXAMPLE_EMUL2 examples), cosmolike computes the rest;
                      1 = emulators of whole data-vector blocks (cosmic
-                     shear, ggl, wtheta): initialize and get_requirements
-                     carry a branch for it, but no method of this class
-                     reads those emulator results.
+                     shear, ggl, wtheta): not available here, because
+                     this project ships no data-vector emulator;
+                     initialize refuses the value.
     non_linear_emul  1 = EuclidEmulator2 boost below z = 10, the theory
                      code's nonlinear P(k) above; 2 = the theory code's
                      nonlinear P(k) everywhere.
@@ -584,15 +584,20 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         alpha = (nvar - nbins - 2.0)/(nvar - 1.0),
     )
 
-    # use_emulator = 1: the data-vector blocks come from emulators, so
-    # cosmolike needs only the n(z), the data files and coarse tables (the
-    # point-mass term of gamma_t, PM, needs the distances alone).
+    # This project ships no data-vector emulator, so use_emulator = 1 is
+    # refused here and again in get_datavector.
     if 1 == self.use_emulator:
       raise LoggedError(
           self.log,
           "use_emulator = 1 is not implemented in this project",
       )
 
+    # Set-up of the data-vector emulator route (use_emulator = 1), in
+    # which neural networks predict whole data-vector blocks, as in
+    # lsst_y1. This project ships no such emulator, so the raise above
+    # makes this block unreachable. It is kept as a template: it becomes
+    # live when the project ships data-vector emulators and the raises
+    # here in initialize and in get_datavector are removed.
     if 1 == self.use_emulator:
       ci.init_redshift_distributions_from_files(
           lens_multihisto_file=self.lens_file,
@@ -864,9 +869,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       Cl                        the CAMB path also asks for the TT
                                 spectrum up to l = 0 (see the note on
                                 that line).
-    use_emulator = 1 requests the data-vector emulator results
-    (cosmic_shear, ggl, wtheta) of the probe, plus H0 and chi(z) when the
-    probe has galaxy-galaxy lensing (the point-mass term).
+    use_emulator = 1 (not available here: initialize refuses it) would
+    request the data-vector emulator results (cosmic_shear, ggl, wtheta)
+    of the probe, plus H0 and chi(z) when the probe has galaxy-galaxy
+    lensing (the point-mass term).
 
     Returns:
       dict {quantity name: options}. With use_emulator = 1 only the

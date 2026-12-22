@@ -26,8 +26,9 @@ likelihood:
     kmax_boltzmann: 7.5
 
     # theory route and run options
-    # use_emulator: theory route: 0 = Boltzmann code, 1 = data-vector emulators,
-    # 2 = hybrid (emulated background and P(k), CosmoLike projections)
+    # use_emulator: theory route: 0 = Boltzmann code, 2 = hybrid (emulated
+    # background and P(k), CosmoLike projections); 1 (data-vector emulators)
+    # is not available: this project ships no data-vector emulator.
     use_emulator: 2
 
 # The amplitude cut: every lens bin i keeps (A_s/A_s,fid)(b_i/b_i,fid)^2 <= 8,

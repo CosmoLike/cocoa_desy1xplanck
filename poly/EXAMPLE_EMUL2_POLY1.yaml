@@ -9,8 +9,9 @@ likelihood:
     path: ./external_modules/data/desy1xplanck
 
     # theory route and run options
-    # use_emulator: theory route: 0 = Boltzmann code, 1 = data-vector emulators,
-    # 2 = hybrid (emulated background and P(k), CosmoLike projections)
+    # use_emulator: theory route: 0 = Boltzmann code, 2 = hybrid (emulated
+    # background and P(k), CosmoLike projections); 1 (data-vector emulators)
+    # is not available: this project ships no data-vector emulator.
     use_emulator: 2
 
     # baryonic feedback
