@@ -38,8 +38,8 @@
   ],
   "extra_reference_draws": [],
   "physics": "HMCode2020; N_eff=3.046; live Evaluate priors",
-  "bank_sha256": "2ad0e4f03bc8f76d4d189520b02f95f742fc625002e07e0f7e32350444be8a59",
-  "source_reference_sha256": "1d53c96d78a7ec36237680da6d21ad89a6b3a18a61469ce89e56c839fdbe8c05",
-  "source_covariance_sha256": "4cd91d9da4474a6820b3265bbf7ea8da2fdde95194fec787af357b545ed8f4fd",
+  "bank_sha256": "ecdb5c78fd20107e5c161a936d618969229801b92ae98c0fa419860d3f2d6564",
+  "source_reference_sha256": "29969a02bc83b076647c6eb7ae1603afb1cdf961234cdf1fd726c14fa4e71532",
+  "source_covariance_sha256": "e2b2f73ad9c94be205241d165ede70efdb9cacb65a1b94310f1a1a62bdf4cf96",
   "source_benchmark_sha256": "e22fb286ca52a52ee6ddfd94065ab5af3bfd8c54d4b36a66198e17a3a73f596f"
 }
