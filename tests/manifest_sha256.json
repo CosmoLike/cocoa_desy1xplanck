@@ -62,9 +62,9 @@
     "frozen/data/nz_source_Y3_unblinded_02_26_21.txt": "c0dc83ea8dc125b2c8c6a9a852fda37fddff6c49ed41322119d7f7cb98880abb",
     "frozen/data/ones.mask": "1713aed4364d482046e5b0d0dab931a526d03a1093aafb21f0c35ef75a9a7cfa",
     "frozen/data/synthetic_desy1xplanck.dataset": "67223b5c069e862535e529d41c650e3cb6cb695663f8568034384f32ad8a006c",
-    "frozen/data/synthetic_desy1xplanck.modelvector": "4d8daccca21c3ccb3d13accabdf6122bace3523a5ab620c321181554666c336a",
+    "frozen/data/synthetic_desy1xplanck.modelvector": "0afba8ba52eb20d726318b47c7e351b632a357ce67dfdebede58fbc1ac85ff29",
     "frozen/data/tatt_desy1xplanck.dataset": "09b9b9682adc8ba3cb777684473c472563dd906aa727f1a6739c85a8612010f9",
-    "frozen/data/tatt_desy1xplanck.modelvector": "30f2a75e6dd97af0ede5f3bb1f8bd56d58b83f2eb5dd879abf6e117664facc26",
+    "frozen/data/tatt_desy1xplanck.modelvector": "9dd52dd0a87001d0c54e393ef91e4ec1c7bf3fb9d2a7122aaf410f6bd5a2ad61",
     "frozen/data/tatt_desy1xplanck_ones.dataset": "e133fd21b6db75cad2d4ec9cf5d19e6dc8a39c417f728e5efedb849f1e1c72c0",
     "frozen/frozen_config_emul2_example1.py": "8b086a2ffd24ccbe26f2ba1a4d25f2fee115c49c889bc2194f85c1938c13560b",
     "frozen/frozen_config_emul2_example2.py": "f45e4d87877791f20b9609ad51f7f816ad462c4d2ea2569626a901689389dc90",
@@ -72,6 +72,6 @@
     "frozen/frozen_config_example2.py": "d81bd20bca3e08705ae980e8c75e1f9ad416a1a4b3c2e196d99f87df4a679457",
     "frozen/frozen_config_example2_2x2pt.py": "719d1a16e7f78d69ca5598b9317b86843fc9026e1da98734eec5d2b7faaa46f3",
     "frozen/nmodels_example2.npz": "ac2cdd76cc678d15e3d19971d36c5a5781ae7c2af33b364529d1bf24d95068f3",
-    "frozen/reference_chi2.json": "53a81d3f6995c2df65ff3e6de12e45d34b49809be4bd0466934d6d2f7594a591"
+    "frozen/reference_chi2.json": "96be1a93973b7469ba8e8a639aaca68bac74add021dc684148c41134d5e61237"
   }
 }
