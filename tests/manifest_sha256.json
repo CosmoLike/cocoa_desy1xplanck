@@ -57,7 +57,7 @@
     "frozen/data/cmb_data/pttptt_agr2_CMBmarged/Ckk_bandpower_offset.txt": "68c7af2f365189ed2e7388f313b44ec1f66bab563f8f2ae1113a961dedf2847f",
     "frozen/data/cmb_data/pttptt_agr2_CMBmarged/binning_matrix_table.txt": "24c2f2d46ce099fe7306faf7ec5b382c3de0d2bfd13520976e90f586feb0076d",
     "frozen/data/cmb_data/pttptt_agr2_CMBmarged/binning_matrix_with_correction_table.txt": "a771ad1cf6468e937a537bd0f22a4a04eab3b65e7734424df6839fe36994b29f",
-    "frozen/data/higher_order_example2.modelvector": "d5157856abef6c23c344cc27959738f6923f159c806df6d75366de6186851181",
+    "frozen/data/higher_order_example2.modelvector": "d9bf41341d26f354570b9d7fdd671f6b034d9e80ba590b9eee2cf4329048d23b",
     "frozen/data/nz_maglim_Y3_unblinded_02_26_21.txt": "6981a3679c4f223c94d679146cbb4ec8987b11c3505f10ed5dc93ff78daeb862",
     "frozen/data/nz_redmagic_Y3_unblinded_02_24_21.txt": "b21e6d69c75dea383f96094b602c8d8ce680c19bc6424b5fd6dc66be52b298d2",
     "frozen/data/nz_source_Y3_unblinded_02_26_21.txt": "c0dc83ea8dc125b2c8c6a9a852fda37fddff6c49ed41322119d7f7cb98880abb",
@@ -75,7 +75,7 @@
     "frozen/frozen_config_example2_2x2pt.py": "719d1a16e7f78d69ca5598b9317b86843fc9026e1da98734eec5d2b7faaa46f3",
     "frozen/higher_order_example2.json": "03b5a9c9cd6f063c91c085cbaf1fec1621fe536b7bbc139c186323182f544e2f",
     "frozen/nmodels_example2.npz": "ac2cdd76cc678d15e3d19971d36c5a5781ae7c2af33b364529d1bf24d95068f3",
-    "frozen/reference_chi2.json": "508f1f6f9bd59e180d80dc690241e55f512a9113de1e998e0d4b9d008ac8d963",
+    "frozen/reference_chi2.json": "a83af2c56f5db19224ecb4f71a28bc4c7aff2a43b7be6cfc9ec04e47d65cc599",
     "frozen/strong_tatt_example2.json": "14bcfa50c554dbc844eb5c0e18fb4809ae398a6b978c0da425ef1a5aa8d6b001"
   }
 }
